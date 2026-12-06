@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:neon_tower/app/app.dart';
 import 'package:neon_tower/core/environment/app_environment.dart';
 import 'package:neon_tower/core/time/clock.dart';
+import 'package:neon_tower/infrastructure/ads/ads_gateway.dart';
+import 'package:neon_tower/infrastructure/ads/consent_service.dart';
 import 'package:neon_tower/infrastructure/audio/sound_service.dart';
 import 'package:neon_tower/infrastructure/database/app_database.dart';
 import 'package:neon_tower/infrastructure/haptics/haptics_service.dart';
@@ -33,14 +35,20 @@ List<Override> testOverrides(
   FakeSoundService? sound,
   DateTime Function()? clock,
   StoreGateway? store,
+  AdsGateway? ads,
+  ConsentService? consent,
+  AppEnvironment environment = AppEnvironment.development,
 }) => [
   sharedPreferencesProvider.overrideWithValue(preferences),
-  appEnvironmentProvider.overrideWithValue(AppEnvironment.development),
+  appEnvironmentProvider.overrideWithValue(environment),
   clockProvider.overrideWithValue(clock ?? () => testNow),
   hapticsServiceProvider.overrideWithValue(haptics ?? FakeHapticsService()),
   soundServiceProvider.overrideWithValue(sound ?? FakeSoundService()),
   // No StoreKit in tests.
   storeGatewayProvider.overrideWithValue(store ?? FakeStoreGateway()),
+  // No Google Mobile Ads / UMP in tests (default: no consent, so no ads).
+  adsGatewayProvider.overrideWithValue(ads ?? FakeAdsGateway()),
+  consentServiceProvider.overrideWithValue(consent ?? FakeConsentService()),
   // In-memory database (one per test app), closed with the container.
   appDatabaseProvider.overrideWith((ref) {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -55,9 +63,18 @@ ProviderContainer testContainer(
   SharedPreferences preferences, {
   List<Override> extra = const [],
   DateTime Function()? clock,
+  AdsGateway? ads,
+  ConsentService? consent,
+  AppEnvironment environment = AppEnvironment.development,
 }) => ProviderContainer(
   overrides: [
-    ...testOverrides(preferences, clock: clock),
+    ...testOverrides(
+      preferences,
+      clock: clock,
+      ads: ads,
+      consent: consent,
+      environment: environment,
+    ),
     ...extra,
   ],
 );
@@ -69,6 +86,8 @@ Widget testApp(
   FakeSoundService? sound,
   DateTime Function()? clock,
   StoreGateway? store,
+  AdsGateway? ads,
+  ConsentService? consent,
   List<Override> extra = const [],
 }) => ProviderScope(
   overrides: [
@@ -78,6 +97,8 @@ Widget testApp(
       sound: sound,
       clock: clock,
       store: store,
+      ads: ads,
+      consent: consent,
     ),
     ...extra,
   ],

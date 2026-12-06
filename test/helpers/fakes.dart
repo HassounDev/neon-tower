@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:neon_tower/infrastructure/ads/ads_gateway.dart';
+import 'package:neon_tower/infrastructure/ads/consent_service.dart';
 import 'package:neon_tower/infrastructure/audio/sound_service.dart';
 import 'package:neon_tower/infrastructure/backend/backend_api.dart';
 import 'package:neon_tower/infrastructure/haptics/haptics_service.dart';
@@ -110,4 +112,141 @@ class FakeBackendApi implements BackendApi {
 
   @override
   Future<List<PurchaseGrant>> creditedPurchases() async => credited;
+}
+
+/// Scripted ads SDK (no Google Mobile Ads in tests).
+class FakeAdsGateway implements AdsGateway {
+  FakeAdsGateway({this.fill = true});
+
+  /// Whether loads succeed.
+  bool fill;
+  int initializations = 0;
+  final rewardedLoads = <String>[];
+  final interstitialLoads = <String>[];
+  final shown = <String>[];
+  final disposed = <String>[];
+
+  /// How the next presentation behaves.
+  FakeShow nextShow = FakeShow.complete;
+
+  /// Pending loads when [holdLoads] is true (released by the test).
+  bool holdLoads = false;
+  final pending = <Completer<void>>[];
+
+  @override
+  Future<AdsSdkStatus> initialize({required List<String> testDeviceIds}) async {
+    initializations++;
+    return const AdsSdkStatus(
+      version: 'fake-13',
+      adapters: [
+        AdapterInfo(
+          name: 'GADMobileAds',
+          ready: true,
+          description: '',
+          latency: 0.1,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _maybeHold() async {
+    if (!holdLoads) return;
+    final c = Completer<void>();
+    pending.add(c);
+    await c.future;
+  }
+
+  @override
+  Future<FullScreenAd> loadInterstitial(String adUnitId) async {
+    interstitialLoads.add(adUnitId);
+    await _maybeHold();
+    if (!fill) throw const AdLoadException('3 no fill');
+    return _FakeAd(this, 'interstitial');
+  }
+
+  @override
+  Future<RewardedAd> loadRewarded(String adUnitId) async {
+    rewardedLoads.add(adUnitId);
+    await _maybeHold();
+    if (!fill) throw const AdLoadException('3 no fill');
+    return _FakeAd(this, 'rewarded');
+  }
+
+  @override
+  Future<String?> openAdInspector() async => null;
+}
+
+enum FakeShow {
+  /// Shown, reward granted (rewarded), dismissed.
+  complete,
+
+  /// Shown, reward callback fired twice, dismissed.
+  duplicateReward,
+
+  /// Shown and closed before the reward.
+  closeEarly,
+
+  /// Fails to show.
+  failToShow,
+}
+
+class _FakeAd implements FullScreenAd, RewardedAd {
+  _FakeAd(this._gateway, this.kind);
+
+  final FakeAdsGateway _gateway;
+  final String kind;
+
+  @override
+  Future<void> show(
+    FullScreenCallbacks callbacks, {
+    void Function()? onEarnedReward,
+  }) async {
+    final mode = _gateway.nextShow;
+    if (mode == FakeShow.failToShow) {
+      callbacks.onFailedToShow('fake failure');
+      return;
+    }
+    _gateway.shown.add(kind);
+    callbacks.onShown?.call();
+    if (mode == FakeShow.complete) onEarnedReward?.call();
+    if (mode == FakeShow.duplicateReward) {
+      onEarnedReward?.call();
+      onEarnedReward?.call();
+    }
+    callbacks.onDismissed();
+  }
+
+  @override
+  Future<void> dispose() async => _gateway.disposed.add(kind);
+}
+
+/// Scripted UMP.
+class FakeConsentService implements ConsentService {
+  FakeConsentService({this.result = denied});
+
+  static const denied = ConsentState(status: ConsentStatus.required);
+  static const granted = ConsentState(
+    status: ConsentStatus.obtained,
+    canRequestAds: true,
+    privacyOptionsRequired: true,
+  );
+
+  ConsentState result;
+  ConsentState? afterPrivacyOptions;
+  int gathers = 0;
+  ConsentDebug? lastDebug;
+
+  @override
+  Future<ConsentState> gather(ConsentDebug debug) async {
+    gathers++;
+    lastDebug = debug;
+    return result;
+  }
+
+  @override
+  Future<ConsentState> showPrivacyOptions() async =>
+      result = afterPrivacyOptions ?? result;
+
+  @override
+  Future<void> reset() async => result = denied;
 }
