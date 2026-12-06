@@ -82,7 +82,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String gameBest(int score) {
-    return 'Best $score';
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'Best $scoreString';
   }
 
   @override
@@ -188,4 +192,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String profilePlayTimeValue(int hours, int minutes) {
     return '$hours h $minutes min';
   }
+
+  @override
+  String get walletTitle => 'Wallet';
+
+  @override
+  String get walletCoins => 'Coins';
+
+  @override
+  String get walletGems => 'Gems';
+
+  @override
+  String get walletHistory => 'History';
+
+  @override
+  String get walletEmptyHistory => 'No transactions yet. Play to earn Coins!';
+
+  @override
+  String get walletExchange => 'Exchange Gems';
+
+  @override
+  String walletExchangeRate(int gems, int coins) {
+    final intl.NumberFormat gemsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String gemsString = gemsNumberFormat.format(gems);
+    final intl.NumberFormat coinsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String coinsString = coinsNumberFormat.format(coins);
+
+    return '$gemsString Gems = $coinsString Coins';
+  }
+
+  @override
+  String get walletLess => 'Fewer Gems';
+
+  @override
+  String get walletMore => 'More Gems';
+
+  @override
+  String get walletExchangeAction => 'Exchange';
+
+  @override
+  String walletExchangeDone(int gems, int coins) {
+    final intl.NumberFormat gemsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String gemsString = gemsNumberFormat.format(gems);
+    final intl.NumberFormat coinsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String coinsString = coinsNumberFormat.format(coins);
+
+    return '$gemsString Gems exchanged for $coinsString Coins';
+  }
+
+  @override
+  String get walletNotEnoughGems => 'Not enough Gems';
+
+  @override
+  String walletNotEnough(String currency) {
+    return 'Not enough $currency';
+  }
+
+  @override
+  String get ledgerReward => 'Run reward';
+
+  @override
+  String get ledgerDaily => 'Daily reward';
+
+  @override
+  String get ledgerMilestone => 'Milestone';
+
+  @override
+  String get ledgerPurchase => 'Store purchase';
+
+  @override
+  String get ledgerSpend => 'Spent in game';
+
+  @override
+  String get ledgerExchange => 'Exchange';
+
+  @override
+  String get ledgerRefund => 'Refund';
+
+  @override
+  String get ledgerAdjustment => 'Adjustment';
 }

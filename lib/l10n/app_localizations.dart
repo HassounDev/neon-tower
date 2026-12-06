@@ -433,6 +433,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hours} h {minutes} min'**
   String profilePlayTimeValue(int hours, int minutes);
+
+  /// Wallet screen title / balance button label.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get walletTitle;
+
+  /// Soft currency name.
+  ///
+  /// In en, this message translates to:
+  /// **'Coins'**
+  String get walletCoins;
+
+  /// Premium currency name.
+  ///
+  /// In en, this message translates to:
+  /// **'Gems'**
+  String get walletGems;
+
+  /// Section: list of wallet transactions.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get walletHistory;
+
+  /// Empty wallet history.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet. Play to earn Coins!'**
+  String get walletEmptyHistory;
+
+  /// Title of the Gems to Coins exchange card.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange Gems'**
+  String get walletExchange;
+
+  /// Current exchange rate.
+  ///
+  /// In en, this message translates to:
+  /// **'{gems} Gems = {coins} Coins'**
+  String walletExchangeRate(int gems, int coins);
+
+  /// Tooltip: decrease the Gems to exchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer Gems'**
+  String get walletLess;
+
+  /// Tooltip: increase the Gems to exchange.
+  ///
+  /// In en, this message translates to:
+  /// **'More Gems'**
+  String get walletMore;
+
+  /// Button: confirm the exchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange'**
+  String get walletExchangeAction;
+
+  /// Confirmation after an exchange.
+  ///
+  /// In en, this message translates to:
+  /// **'{gems} Gems exchanged for {coins} Coins'**
+  String walletExchangeDone(int gems, int coins);
+
+  /// Error: the exchange needs more Gems.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough Gems'**
+  String get walletNotEnoughGems;
+
+  /// Error: a purchase needs more of a currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough {currency}'**
+  String walletNotEnough(String currency);
+
+  /// History line: Coins earned in a run or level.
+  ///
+  /// In en, this message translates to:
+  /// **'Run reward'**
+  String get ledgerReward;
+
+  /// History line.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reward'**
+  String get ledgerDaily;
+
+  /// History line.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone'**
+  String get ledgerMilestone;
+
+  /// History line: currency bought with real money.
+  ///
+  /// In en, this message translates to:
+  /// **'Store purchase'**
+  String get ledgerPurchase;
+
+  /// History line: skin, Second Chance…
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in game'**
+  String get ledgerSpend;
+
+  /// History line: Gems exchanged for Coins.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange'**
+  String get ledgerExchange;
+
+  /// History line: refunded purchase reversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get ledgerRefund;
+
+  /// History line: correction.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get ledgerAdjustment;
 }
 
 class _AppLocalizationsDelegate

@@ -82,7 +82,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String gameBest(int score) {
-    return 'Record $score';
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'Record $scoreString';
   }
 
   @override
@@ -188,4 +192,90 @@ class AppLocalizationsFr extends AppLocalizations {
   String profilePlayTimeValue(int hours, int minutes) {
     return '$hours h $minutes min';
   }
+
+  @override
+  String get walletTitle => 'Portefeuille';
+
+  @override
+  String get walletCoins => 'Pièces';
+
+  @override
+  String get walletGems => 'Gemmes';
+
+  @override
+  String get walletHistory => 'Historique';
+
+  @override
+  String get walletEmptyHistory =>
+      'Aucune transaction. Jouez pour gagner des pièces !';
+
+  @override
+  String get walletExchange => 'Échanger des gemmes';
+
+  @override
+  String walletExchangeRate(int gems, int coins) {
+    final intl.NumberFormat gemsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String gemsString = gemsNumberFormat.format(gems);
+    final intl.NumberFormat coinsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String coinsString = coinsNumberFormat.format(coins);
+
+    return '$gemsString gemmes = $coinsString pièces';
+  }
+
+  @override
+  String get walletLess => 'Moins de gemmes';
+
+  @override
+  String get walletMore => 'Plus de gemmes';
+
+  @override
+  String get walletExchangeAction => 'Échanger';
+
+  @override
+  String walletExchangeDone(int gems, int coins) {
+    final intl.NumberFormat gemsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String gemsString = gemsNumberFormat.format(gems);
+    final intl.NumberFormat coinsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String coinsString = coinsNumberFormat.format(coins);
+
+    return '$gemsString gemmes échangées contre $coinsString pièces';
+  }
+
+  @override
+  String get walletNotEnoughGems => 'Pas assez de gemmes';
+
+  @override
+  String walletNotEnough(String currency) {
+    return 'Pas assez de $currency';
+  }
+
+  @override
+  String get ledgerReward => 'Gain de partie';
+
+  @override
+  String get ledgerDaily => 'Récompense du jour';
+
+  @override
+  String get ledgerMilestone => 'Palier';
+
+  @override
+  String get ledgerPurchase => 'Achat en boutique';
+
+  @override
+  String get ledgerSpend => 'Dépense en jeu';
+
+  @override
+  String get ledgerExchange => 'Échange';
+
+  @override
+  String get ledgerRefund => 'Remboursement';
+
+  @override
+  String get ledgerAdjustment => 'Ajustement';
 }

@@ -1,0 +1,12 @@
+# Code generation (Drift) — run with:
+#   dart run build_runner build --force-jit --delete-conflicting-outputs
+# Same setup as Muslim Prayer: generation is limited to the database file.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        generate_for:
+          - lib/infrastructure/database/app_database.dart
+      drift_dev:preparing_builder:
+        generate_for:
+          - lib/infrastructure/database/app_database.dart

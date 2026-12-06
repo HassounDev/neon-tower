@@ -10,6 +10,7 @@ import '../../../shared/theme/neon_spacing.dart';
 import '../../../shared/widgets/neon_background.dart';
 import '../../../shared/widgets/neon_button.dart';
 import '../../infinity/presentation/infinity_providers.dart';
+import '../../wallet/presentation/wallet_widgets.dart';
 
 /// Main menu: title, Play (Infinity), Levels, and the secondary sections.
 class HomeScreen extends ConsumerWidget {
@@ -28,13 +29,16 @@ class HomeScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: NeonSpacing.xl),
             child: Column(
               children: [
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: IconButton(
-                    tooltip: l10n.homeSettings,
-                    icon: const Icon(Icons.settings),
-                    onPressed: () => context.go(AppRoutes.settings),
-                  ),
+                Row(
+                  children: [
+                    WalletBar(onTap: () => context.go(AppRoutes.wallet)),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: l10n.homeSettings,
+                      icon: const Icon(Icons.settings),
+                      onPressed: () => context.go(AppRoutes.settings),
+                    ),
+                  ],
                 ),
                 const Spacer(flex: 2),
                 FittedBox(

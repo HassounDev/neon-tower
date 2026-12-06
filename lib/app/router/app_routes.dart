@@ -12,4 +12,5 @@ abstract final class AppRoutes {
   static const inventory = '/inventory';
   static const profile = '/profile';
   static const settings = '/settings';
+  static const wallet = '/wallet';
 }

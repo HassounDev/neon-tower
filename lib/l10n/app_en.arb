@@ -102,7 +102,8 @@
     "description": "Best Infinity score, under the current score.",
     "placeholders": {
       "score": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -265,5 +266,114 @@
         "type": "int"
       }
     }
+  },
+  "walletTitle": "Wallet",
+  "@walletTitle": {
+    "description": "Wallet screen title / balance button label."
+  },
+  "walletCoins": "Coins",
+  "@walletCoins": {
+    "description": "Soft currency name."
+  },
+  "walletGems": "Gems",
+  "@walletGems": {
+    "description": "Premium currency name."
+  },
+  "walletHistory": "History",
+  "@walletHistory": {
+    "description": "Section: list of wallet transactions."
+  },
+  "walletEmptyHistory": "No transactions yet. Play to earn Coins!",
+  "@walletEmptyHistory": {
+    "description": "Empty wallet history."
+  },
+  "walletExchange": "Exchange Gems",
+  "@walletExchange": {
+    "description": "Title of the Gems to Coins exchange card."
+  },
+  "walletExchangeRate": "{gems} Gems = {coins} Coins",
+  "@walletExchangeRate": {
+    "description": "Current exchange rate.",
+    "placeholders": {
+      "gems": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "coins": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "walletLess": "Fewer Gems",
+  "@walletLess": {
+    "description": "Tooltip: decrease the Gems to exchange."
+  },
+  "walletMore": "More Gems",
+  "@walletMore": {
+    "description": "Tooltip: increase the Gems to exchange."
+  },
+  "walletExchangeAction": "Exchange",
+  "@walletExchangeAction": {
+    "description": "Button: confirm the exchange."
+  },
+  "walletExchangeDone": "{gems} Gems exchanged for {coins} Coins",
+  "@walletExchangeDone": {
+    "description": "Confirmation after an exchange.",
+    "placeholders": {
+      "gems": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "coins": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "walletNotEnoughGems": "Not enough Gems",
+  "@walletNotEnoughGems": {
+    "description": "Error: the exchange needs more Gems."
+  },
+  "walletNotEnough": "Not enough {currency}",
+  "@walletNotEnough": {
+    "description": "Error: a purchase needs more of a currency.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerReward": "Run reward",
+  "@ledgerReward": {
+    "description": "History line: Coins earned in a run or level."
+  },
+  "ledgerDaily": "Daily reward",
+  "@ledgerDaily": {
+    "description": "History line."
+  },
+  "ledgerMilestone": "Milestone",
+  "@ledgerMilestone": {
+    "description": "History line."
+  },
+  "ledgerPurchase": "Store purchase",
+  "@ledgerPurchase": {
+    "description": "History line: currency bought with real money."
+  },
+  "ledgerSpend": "Spent in game",
+  "@ledgerSpend": {
+    "description": "History line: skin, Second Chance…"
+  },
+  "ledgerExchange": "Exchange",
+  "@ledgerExchange": {
+    "description": "History line: Gems exchanged for Coins."
+  },
+  "ledgerRefund": "Refund",
+  "@ledgerRefund": {
+    "description": "History line: refunded purchase reversed."
+  },
+  "ledgerAdjustment": "Adjustment",
+  "@ledgerAdjustment": {
+    "description": "History line: correction."
   }
 }

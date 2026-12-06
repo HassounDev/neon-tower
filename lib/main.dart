@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'core/environment/app_environment.dart';
+import 'features/wallet/presentation/wallet_providers.dart';
 import 'infrastructure/audio/sound_service.dart';
 import 'infrastructure/storage/shared_preferences_provider.dart';
 
@@ -33,5 +34,11 @@ Future<void> main() async {
       container: container,
       child: const NeonTowerApp(),
     ),
+  );
+
+  // Remote economy numbers: fetched after the first frame, never awaited;
+  // offline or without Firebase the stored / default values stay active.
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => container.read(economyConfigProvider.notifier).refresh().ignore(),
   );
 }

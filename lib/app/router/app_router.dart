@@ -9,6 +9,7 @@ import '../../features/levels/presentation/level_play_screen.dart';
 import '../../features/levels/presentation/levels_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/wallet/presentation/wallet_screen.dart';
 import '../../shared/widgets/placeholder_screen.dart';
 import 'app_routes.dart';
 
@@ -65,6 +66,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: child(AppRoutes.settings),
             builder: (context, state) => const SettingsScreen(),
+          ),
+          GoRoute(
+            path: child(AppRoutes.wallet),
+            builder: (context, state) => const WalletScreen(),
           ),
         ],
       ),
