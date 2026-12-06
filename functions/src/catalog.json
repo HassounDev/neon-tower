@@ -1,0 +1,15 @@
+{
+  "_comment": "Server-side grants of each App Store product. PROVISIONAL until D3 (final ids, quantities, prices). The app's display copy (lib/features/shop/domain/shop_catalog.dart) must match: test/features/shop/catalog_parity_test.dart.",
+  "bundleId": "com.allcomp.neontower",
+  "products": {
+    "com.allcomp.neontower.coins.small": { "coins": 5000, "gems": 0, "items": [] },
+    "com.allcomp.neontower.coins.medium": { "coins": 15000, "gems": 0, "items": [] },
+    "com.allcomp.neontower.coins.large": { "coins": 40000, "gems": 0, "items": [] },
+    "com.allcomp.neontower.gems.small": { "coins": 0, "gems": 50, "items": [] },
+    "com.allcomp.neontower.gems.medium": { "coins": 0, "gems": 150, "items": [] },
+    "com.allcomp.neontower.gems.large": { "coins": 0, "gems": 400, "items": [] },
+    "com.allcomp.neontower.bundle.starter": { "coins": 10000, "gems": 60, "items": ["skin.sunset"] },
+    "com.allcomp.neontower.bundle.mega": { "coins": 60000, "gems": 500, "items": [] },
+    "com.allcomp.neontower.promo.weekend": { "coins": 20000, "gems": 100, "items": [] }
+  }
+}

@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// NEON TOWER — Phase 3 (docs/PHASE3_PLAN.md §7).
+// Clients may only READ their own data; every write (wallet, ledger,
+// purchases) is done by Cloud Functions with the Admin SDK, which bypasses
+// these rules. Tested in functions/test/rules.test.ts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+
+      match /{document=**} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+    }
+
+    // Apple transactions: server only.
+    match /iapTransactions/{transactionId} {
+      allow read, write: if false;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

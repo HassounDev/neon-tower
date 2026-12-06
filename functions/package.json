@@ -1,0 +1,27 @@
+{
+  "name": "neon-tower-functions",
+  "private": true,
+  "description": "NEON TOWER Cloud Functions: purchase verification and crediting (Phase 3).",
+  "main": "lib/src/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit",
+    "test": "npm run build && node --test lib/test/",
+    "test:emulator": "firebase emulators:exec --only firestore --project demo-neon-tower \"npm test\""
+  },
+  "dependencies": {
+    "@apple/app-store-server-library": "3.1.0",
+    "firebase-admin": "13.10.0",
+    "firebase-functions": "7.4.0",
+    "uuid": "11.1.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.2",
+    "@types/node": "22.20.7",
+    "firebase": "12.19.0",
+    "typescript": "5.9.3"
+  }
+}
