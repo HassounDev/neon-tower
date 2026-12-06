@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:math';
 
 import 'block.dart';
@@ -62,10 +63,11 @@ class StackSimulation {
   GamePhase get phase => _phase;
 
   /// Index 0 is the base platform.
-  List<Block> get stack => List.unmodifiable(_stack);
+  /// Read-only view (no copy: the painter reads it every frame).
+  List<Block> get stack => UnmodifiableListView(_stack);
   Block get top => _stack.last;
   Block? get moving => _moving;
-  List<FallingPiece> get falling => List.unmodifiable(_falling);
+  List<FallingPiece> get falling => UnmodifiableListView(_falling);
 
   /// Blocks placed on the base.
   int get height => _stack.length - 1;

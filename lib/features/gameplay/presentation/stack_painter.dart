@@ -59,7 +59,11 @@ class StackPainter extends CustomPainter {
     // Visible blocks only.
     final stack = sim.stack;
     final h = rules.blockHeight;
-    for (var i = 1; i < stack.length; i++) {
+    // First level whose top can be on screen (the view starts at the camera,
+    // minus a margin for the space below the ground line).
+    final belowGround = (size.height - ground) / scale;
+    final first = max(1, ((camera - belowGround) / h).floor());
+    for (var i = first; i < stack.length; i++) {
       final block = stack[i];
       final rect = _rect(block, sim.bottomOf(i), h, sx, sy);
       if (rect.top > size.height || rect.bottom < 0) continue;
