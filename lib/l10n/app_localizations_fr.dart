@@ -144,4 +144,48 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get resultNewBest => 'Nouveau record !';
+
+  @override
+  String get infinityRunOver => 'Partie terminée';
+
+  @override
+  String get resultBestCombo => 'Meilleur combo';
+
+  @override
+  String get resultBest => 'Record';
+
+  @override
+  String get actionPlayAgain => 'Rejouer';
+
+  @override
+  String get actionHome => 'Accueil';
+
+  @override
+  String get profileBestScore => 'Record en mode Infini';
+
+  @override
+  String get profileStars => 'Étoiles';
+
+  @override
+  String get profileLevelsCompleted => 'Niveaux terminés';
+
+  @override
+  String get profileRuns => 'Parties jouées';
+
+  @override
+  String get profileBlocks => 'Blocs empilés';
+
+  @override
+  String get profilePerfects => 'Poses parfaites';
+
+  @override
+  String get profilePerfectRate => 'Taux de parfaits';
+
+  @override
+  String get profilePlayTime => 'Temps de jeu';
+
+  @override
+  String profilePlayTimeValue(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
 }

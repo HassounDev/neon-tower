@@ -41,5 +41,19 @@
   "resultHeight": "Hauteur",
   "resultScore": "Score",
   "resultPerfects": "Parfaits",
-  "resultNewBest": "Nouveau record !"
+  "resultNewBest": "Nouveau record !",
+  "infinityRunOver": "Partie terminée",
+  "resultBestCombo": "Meilleur combo",
+  "resultBest": "Record",
+  "actionPlayAgain": "Rejouer",
+  "actionHome": "Accueil",
+  "profileBestScore": "Record en mode Infini",
+  "profileStars": "Étoiles",
+  "profileLevelsCompleted": "Niveaux terminés",
+  "profileRuns": "Parties jouées",
+  "profileBlocks": "Blocs empilés",
+  "profilePerfects": "Poses parfaites",
+  "profilePerfectRate": "Taux de parfaits",
+  "profilePlayTime": "Temps de jeu",
+  "profilePlayTimeValue": "{hours} h {minutes} min"
 }

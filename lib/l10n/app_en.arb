@@ -201,5 +201,69 @@
   "resultNewBest": "New best!",
   "@resultNewBest": {
     "description": "Badge when a result beats the saved one."
+  },
+  "infinityRunOver": "Run over",
+  "@infinityRunOver": {
+    "description": "Result title at the end of an Infinity run."
+  },
+  "resultBestCombo": "Best combo",
+  "@resultBestCombo": {
+    "description": "Longest chain of consecutive perfect drops."
+  },
+  "resultBest": "Best",
+  "@resultBest": {
+    "description": "Result line: best Infinity score."
+  },
+  "actionPlayAgain": "Play again",
+  "@actionPlayAgain": {
+    "description": "Button: start a new run."
+  },
+  "actionHome": "Home",
+  "@actionHome": {
+    "description": "Button: back to the main menu."
+  },
+  "profileBestScore": "Best Infinity score",
+  "@profileBestScore": {
+    "description": "Profile statistic."
+  },
+  "profileStars": "Stars",
+  "@profileStars": {
+    "description": "Profile statistic: stars earned in levels."
+  },
+  "profileLevelsCompleted": "Levels completed",
+  "@profileLevelsCompleted": {
+    "description": "Profile statistic."
+  },
+  "profileRuns": "Runs played",
+  "@profileRuns": {
+    "description": "Profile statistic: finished runs in all modes."
+  },
+  "profileBlocks": "Blocks stacked",
+  "@profileBlocks": {
+    "description": "Profile statistic."
+  },
+  "profilePerfects": "Perfect drops",
+  "@profilePerfects": {
+    "description": "Profile statistic."
+  },
+  "profilePerfectRate": "Perfect rate",
+  "@profilePerfectRate": {
+    "description": "Profile statistic: share of perfect drops."
+  },
+  "profilePlayTime": "Play time",
+  "@profilePlayTime": {
+    "description": "Profile statistic."
+  },
+  "profilePlayTimeValue": "{hours} h {minutes} min",
+  "@profilePlayTimeValue": {
+    "description": "Play time value.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

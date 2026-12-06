@@ -349,6 +349,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New best!'**
   String get resultNewBest;
+
+  /// Result title at the end of an Infinity run.
+  ///
+  /// In en, this message translates to:
+  /// **'Run over'**
+  String get infinityRunOver;
+
+  /// Longest chain of consecutive perfect drops.
+  ///
+  /// In en, this message translates to:
+  /// **'Best combo'**
+  String get resultBestCombo;
+
+  /// Result line: best Infinity score.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get resultBest;
+
+  /// Button: start a new run.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get actionPlayAgain;
+
+  /// Button: back to the main menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get actionHome;
+
+  /// Profile statistic.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Infinity score'**
+  String get profileBestScore;
+
+  /// Profile statistic: stars earned in levels.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars'**
+  String get profileStars;
+
+  /// Profile statistic.
+  ///
+  /// In en, this message translates to:
+  /// **'Levels completed'**
+  String get profileLevelsCompleted;
+
+  /// Profile statistic: finished runs in all modes.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs played'**
+  String get profileRuns;
+
+  /// Profile statistic.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks stacked'**
+  String get profileBlocks;
+
+  /// Profile statistic.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect drops'**
+  String get profilePerfects;
+
+  /// Profile statistic: share of perfect drops.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect rate'**
+  String get profilePerfectRate;
+
+  /// Profile statistic.
+  ///
+  /// In en, this message translates to:
+  /// **'Play time'**
+  String get profilePlayTime;
+
+  /// Play time value.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String profilePlayTimeValue(int hours, int minutes);
 }
 
 class _AppLocalizationsDelegate

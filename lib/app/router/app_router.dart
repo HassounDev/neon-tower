@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/infinity/presentation/infinity_screen.dart';
 import '../../features/levels/presentation/level_play_screen.dart';
 import '../../features/levels/presentation/levels_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../shared/widgets/placeholder_screen.dart';
 import 'app_routes.dart';
@@ -13,7 +15,7 @@ import 'app_routes.dart';
 /// The app router, created once for the app's lifetime (settings changes
 /// rebuild `MaterialApp.router` without recreating it).
 ///
-/// Screens of later phases are [PlaceholderScreen]s until implemented.
+/// Shop, missions and inventory are [PlaceholderScreen]s until Phases 3–4.
 final appRouterProvider = Provider<GoRouter>((ref) {
   String child(String path) => path.substring(1); // '/shop' → 'shop'
 
@@ -34,11 +36,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.home,
         builder: (context, state) => const HomeScreen(),
         routes: [
-          // Phase 2: the game screen.
-          placeholder(
-            AppRoutes.playInfinity,
-            (l) => l.modeInfinity,
-            Icons.all_inclusive,
+          GoRoute(
+            path: child(AppRoutes.playInfinity),
+            builder: (context, state) => const InfinityScreen(),
           ),
           GoRoute(
             path: child(AppRoutes.levels),
@@ -58,7 +58,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             (l) => l.homeInventory,
             Icons.inventory_2,
           ),
-          placeholder(AppRoutes.profile, (l) => l.homeProfile, Icons.person),
+          GoRoute(
+            path: child(AppRoutes.profile),
+            builder: (context, state) => const ProfileScreen(),
+          ),
           GoRoute(
             path: child(AppRoutes.settings),
             builder: (context, state) => const SettingsScreen(),

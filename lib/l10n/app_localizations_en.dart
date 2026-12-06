@@ -144,4 +144,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultNewBest => 'New best!';
+
+  @override
+  String get infinityRunOver => 'Run over';
+
+  @override
+  String get resultBestCombo => 'Best combo';
+
+  @override
+  String get resultBest => 'Best';
+
+  @override
+  String get actionPlayAgain => 'Play again';
+
+  @override
+  String get actionHome => 'Home';
+
+  @override
+  String get profileBestScore => 'Best Infinity score';
+
+  @override
+  String get profileStars => 'Stars';
+
+  @override
+  String get profileLevelsCompleted => 'Levels completed';
+
+  @override
+  String get profileRuns => 'Runs played';
+
+  @override
+  String get profileBlocks => 'Blocks stacked';
+
+  @override
+  String get profilePerfects => 'Perfect drops';
+
+  @override
+  String get profilePerfectRate => 'Perfect rate';
+
+  @override
+  String get profilePlayTime => 'Play time';
+
+  @override
+  String profilePlayTimeValue(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
@@ -8,15 +9,17 @@ import '../../../shared/theme/neon_glow.dart';
 import '../../../shared/theme/neon_spacing.dart';
 import '../../../shared/widgets/neon_background.dart';
 import '../../../shared/widgets/neon_button.dart';
+import '../../infinity/presentation/infinity_providers.dart';
 
 /// Main menu: title, Play (Infinity), Levels, and the secondary sections.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final best = ref.watch(bestScoreControllerProvider);
 
     return Scaffold(
       body: NeonBackground(
@@ -57,7 +60,20 @@ class HomeScreen extends StatelessWidget {
                   icon: Icons.play_arrow_rounded,
                   onPressed: () => context.go(AppRoutes.playInfinity),
                 ),
-                const SizedBox(height: NeonSpacing.lg),
+                SizedBox(
+                  height: NeonSpacing.xl,
+                  child: best > 0
+                      ? Center(
+                          child: Text(
+                            l10n.gameBest(best).toUpperCase(),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: NeonColors.textSecondary,
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
+                const SizedBox(height: NeonSpacing.sm),
                 NeonButton(
                   label: l10n.homeLevels,
                   icon: Icons.layers,

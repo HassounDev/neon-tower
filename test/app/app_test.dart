@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neon_tower/app/app.dart';
 import 'package:neon_tower/features/home/presentation/home_screen.dart';
+import 'package:neon_tower/features/infinity/data/shared_prefs_best_score_repository.dart';
+import 'package:neon_tower/features/infinity/presentation/infinity_screen.dart';
+import 'package:neon_tower/features/levels/presentation/levels_screen.dart';
+import 'package:neon_tower/features/profile/presentation/profile_screen.dart';
 import 'package:neon_tower/features/settings/data/shared_prefs_settings_repository.dart';
 import 'package:neon_tower/features/settings/presentation/settings_screen.dart';
 import 'package:neon_tower/shared/widgets/placeholder_screen.dart';
@@ -40,30 +44,37 @@ void main() {
     expect(find.text('Empile. Brille. Grimpe.'), findsOneWidget);
   });
 
-  testWidgets('Play opens the Infinity route and Back returns home', (
-    tester,
-  ) async {
+  testWidgets('Play starts an Infinity run; Quit returns home', (tester) async {
     usePhoneSize(tester);
     await tester.pumpWidget(testApp(await testPreferences()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('PLAY'));
-    await tester.pumpAndSettle();
-    expect(find.byType(PlaceholderScreen), findsOneWidget);
-    expect(find.text('Infinity'), findsOneWidget);
+    // The game loop always ticks: pump instead of settling.
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(find.byType(InfinityScreen), findsOneWidget);
+    expect(find.text('TAP TO START'), findsOneWidget);
 
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(200, 500));
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pump();
+    await tester.tap(find.text('QUIT'));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
     expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(InfinityScreen), findsNothing);
   });
 
   for (final (label, title) in [
     ('Shop', 'Shop'),
     ('Missions', 'Missions'),
     ('Inventory', 'Inventory'),
-    ('Profile', 'Profile'),
   ]) {
-    testWidgets('$label shortcut opens its screen', (tester) async {
+    testWidgets('$label shortcut opens its (Phase 3–4) screen', (tester) async {
       usePhoneSize(tester);
       await tester.pumpWidget(testApp(await testPreferences()));
       await tester.pumpAndSettle();
@@ -74,6 +85,35 @@ void main() {
       expect(find.widgetWithText(AppBar, title), findsOneWidget);
     });
   }
+
+  testWidgets('Profile and Levels shortcuts open their screens', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    await tester.pumpWidget(testApp(await testPreferences()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileScreen), findsOneWidget);
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('LEVELS'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LevelsScreen), findsOneWidget);
+  });
+
+  testWidgets('home shows the best Infinity score once there is one', (
+    tester,
+  ) async {
+    usePhoneSize(tester);
+    await tester.pumpWidget(
+      testApp(await testPreferences({SharedPrefsBestScoreRepository.key: 42})),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('BEST 42'), findsOneWidget);
+  });
 
   testWidgets('settings button opens Settings', (tester) async {
     usePhoneSize(tester);
