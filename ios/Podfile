@@ -46,5 +46,11 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+    # Pods (including Flutter's own) declare older minimums such as 13.0,
+    # which current Xcode releases reject ("supported deployment target
+    # versions is 15.0 to …"): align every pod with the app's 15.0.
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
   end
 end

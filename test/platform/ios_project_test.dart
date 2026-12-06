@@ -26,9 +26,17 @@ void main() {
     final targets = settings('IPHONEOS_DEPLOYMENT_TARGET');
     expect(targets, hasLength(3), reason: 'Debug, Release, Profile');
     expect(targets, everyElement('15.0'));
+    final podfile = File('ios/Podfile').readAsStringSync();
+    expect(podfile, contains("platform :ios, '15.0'"));
+    // Every pod target too: current Xcode rejects pods below 15.0 (first
+    // Codemagic build, 2026-12-06).
     expect(
-      File('ios/Podfile').readAsStringSync(),
-      contains("platform :ios, '15.0'"),
+      podfile,
+      contains("config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'"),
+    );
+    expect(
+      File('ios/Flutter/AppFrameworkInfo.plist').readAsStringSync(),
+      matches(RegExp(r'<key>MinimumOSVersion</key>\s*<string>15\.0<')),
     );
   });
 

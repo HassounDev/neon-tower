@@ -8,6 +8,20 @@ Decisions (2026-12-06): dedicated App Store Connect API key for NEON TOWER;
 separate distribution certificate and provisioning profile (nothing shared
 with Muslim Prayer).
 
+## Progress
+
+| Step | Status |
+|---|---|
+| 1. Bundle ID `com.allcomp.neontower` (In-App Purchase) | ✅ Done 2026-12-06 |
+| 2. App record — store name **Neon Tower Stack** ("NEON TOWER" was already taken), English (U.S.), SKU `neon-tower-ios`, Apple ID 6843640434 | ✅ Done 2026-12-06 |
+| Codemagic app `neon-tower` (Flutter, reads `codemagic.yaml`); group `neon_tower_firebase` created with `FIREBASE_PLACEHOLDER=none` | ✅ Done 2026-12-06 |
+| 3–4. API key, certificate key | ⏳ To do (you) |
+| 5. Group `neon_tower_app_store`: created by adding its first variable (Codemagic has no empty groups) | ⏳ To do (you) |
+| 6. First build | ⏳ After 3–5 |
+
+The home-screen name on the iPhone stays **NEON TOWER** (`CFBundleDisplayName`);
+only the App Store name differs.
+
 ## 1. Register the bundle ID — developer.apple.com
 
 Certificates, Identifiers & Profiles → Identifiers → **+** → App IDs → App:
