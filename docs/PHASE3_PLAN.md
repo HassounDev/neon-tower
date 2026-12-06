@@ -1,6 +1,8 @@
 # Phase 3 — Economy & Monetization: implementation plan
 
-Status: **proposed, awaiting approval** (2026-12-06). Builds on
+Status: **D1 and D2 approved 2026-12-06; steps 3.1–3.5 authorised.** D3, D4
+and A1–A7 remain pending: no Firebase project, Blaze, real App Store product
+or purchase credential until you approve them. Builds on
 IAP_ARCHITECTURE.md and FIREBASE_ARCHITECTURE.md; nothing here changes the
 approved architecture.
 
@@ -123,7 +125,7 @@ total, versus tens of thousands of Coins. Gems stay rare, as required.
 Currency only buys optional items (§5); balancing is revisited with data in
 Phase 5.
 
-## 5. What currency buys (sinks): decision needed
+## 5. What currency buys (sinks): approved (D2)
 
 Without sinks currency has no purpose. Proposal for Phase 3, all optional:
 
@@ -135,6 +137,13 @@ Without sinks currency has no purpose. Proposal for Phase 3, all optional:
 
 The engine stays deterministic: Second Chance is a new engine action
 (`revive()`), unit-tested like the rest.
+
+Fairness rules (approved conditions): at most one Second Chance per run;
+never required to complete a level; **a run that used it is marked
+`revived` and cannot earn 2–3 stars, raise the Infinity best score or unlock
+milestones** (it still completes a level for unlocking, with 1 star, and
+pays the normal per-block run coins). 300 Coins = 3 Gems at the default
+exchange rate.
 
 ## 6. Apple In-App Purchases
 
@@ -270,8 +279,8 @@ shown as unavailable) without any approval beyond this plan.
 
 | # | Item | Type | When |
 |---|---|---|---|
-| D1 | Approve this plan and the economy numbers (§4) | Decision | Now |
-| D2 | Approve the sinks (§5): skins + Second Chance, or another choice | Decision | Now (blocks 3.3) |
+| D1 | Plan and economy numbers (§4) | ✅ Approved 2026-12-06 (baseline; stays configurable) | — |
+| D2 | Sinks (§5): skins + Second Chance | ✅ Approved 2026-12-06 | — |
 | D3 | Approve product ids, grants and price points (§6) | Decision | Before 3.8 |
 | D4 | Promotions: visibility only (default) or server-enforced windows | Decision | Before 3.5 |
 | A1 | Create Firebase projects `neon-tower-dev` / `neon-tower-prod` (free Spark plan), enable Anonymous Auth and Remote Config, add the iOS app, send me nothing secret: the plist files go into Codemagic variables | Manual + approval | Before 3.6 |
