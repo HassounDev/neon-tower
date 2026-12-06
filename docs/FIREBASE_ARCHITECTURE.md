@@ -14,7 +14,9 @@ sign-in enabled with auto clean-up **off** (clean-up would delete the
 accounts that own purchases), and Remote Config with an empty template (the
 app's defaults apply). `.firebaserc` aliases: `dev`, `prod`; the default stays
 `demo-neon-tower` so an alias-less command never touches a real project. The
-Google account is now at its project limit.
+Google account is now at its project limit. **Blaze** enabled on
+`neon-tower-dev` (2026-12-06) with a €25/month budget alert; prod stays on
+Spark until release preparation.
 
 Original plan:
 
