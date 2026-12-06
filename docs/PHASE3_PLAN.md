@@ -1,6 +1,6 @@
 # Phase 3 — Economy & Monetization: implementation plan
 
-Status: **D1 and D2 approved 2026-12-06; steps 3.1–3.5 authorised.** D3, D4
+Status: **D1, D2 and D3 approved 2026-12-06; steps 3.1–3.5 authorised.** D4
 and A1–A7 remain pending: no Firebase project, Blaze, real App Store product
 or purchase credential until you approve them. Builds on
 IAP_ARCHITECTURE.md and FIREBASE_ARCHITECTURE.md; nothing here changes the
@@ -176,7 +176,7 @@ exchange rate.
 
 ## 6. Apple In-App Purchases
 
-### Product identifiers (proposed; created in App Store Connect only after approval)
+### Product identifiers (approved, D3 2026-12-06; created in App Store Connect at step 3.8)
 
 | Product ID | Type | Grant (server-side table) | Suggested price |
 |---|---|---|---|
@@ -310,7 +310,7 @@ shown as unavailable) without any approval beyond this plan.
 |---|---|---|---|
 | D1 | Plan and economy numbers (§4) | ✅ Approved 2026-12-06 (baseline; stays configurable) | — |
 | D2 | Sinks (§5): skins + Second Chance | ✅ Approved 2026-12-06 | — |
-| D3 | Approve product ids, grants and price points (§6) | Decision | Before 3.8 |
+| D3 | Product ids, grants and price points (§6) | ✅ Approved 2026-12-06, as proposed | — |
 | D4 | Promotions: visibility only (default) or server-enforced windows | Decision | Before 3.5 |
 | A1 | Create Firebase projects `neon-tower-dev` / `neon-tower-prod` (free Spark plan), enable Anonymous Auth and Remote Config, add the iOS app, send me nothing secret: the plist files go into Codemagic variables | Manual + approval | Before 3.6 |
 | A2 | **Enable Blaze** on both projects (required to deploy Cloud Functions and use Secret Manager), with a budget alert | Paid service | Before 3.7 |

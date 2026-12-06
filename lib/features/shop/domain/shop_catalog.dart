@@ -74,7 +74,7 @@ class Promotion {
 }
 
 /// The packs on sale. Product ids follow docs/PHASE3_PLAN.md §6; they are
-/// **provisional until D3** (final ids, quantities and price points).
+/// approved as final (D3, 2026-12-06). Prices are set in App Store Connect.
 class ShopCatalog {
   const ShopCatalog(this.packs);
 

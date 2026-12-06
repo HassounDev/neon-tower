@@ -1,5 +1,5 @@
 {
-  "_comment": "Server-side grants of each App Store product. PROVISIONAL until D3 (final ids, quantities, prices). The app's display copy (lib/features/shop/domain/shop_catalog.dart) must match: test/features/shop/catalog_parity_test.dart.",
+  "_comment": "Server-side grants of each App Store product. Approved (D3, 2026-12-06): final ids and quantities; prices are set in App Store Connect. The app's display copy (lib/features/shop/domain/shop_catalog.dart) must match: test/features/shop/catalog_parity_test.dart.",
   "bundleId": "com.allcomp.neontower",
   "products": {
     "com.allcomp.neontower.coins.small": { "coins": 5000, "gems": 0, "items": [] },
