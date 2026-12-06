@@ -92,6 +92,22 @@ void main() {
     );
   });
 
+  test('Firebase config build phase and SDK pin', () {
+    expect(project, contains('/* Firebase config */ = {'));
+    expect(project, contains(r'scripts/firebase_config.sh'));
+    final script = File('ios/scripts/firebase_config.sh');
+    expect(script.existsSync(), isTrue);
+    expect(script.readAsStringSync(), contains('FIREBASE_ENV'));
+    expect(
+      File('ios/Podfile').readAsStringSync(),
+      contains(r"$FirebaseSDKVersion = '12.19.0'"),
+    );
+    // Codemagic tells the script which project each workflow builds for.
+    final codemagic = File('codemagic.yaml').readAsStringSync();
+    expect(codemagic, contains('FIREBASE_ENV: dev'));
+    expect(codemagic, contains('FIREBASE_ENV: prod'));
+  });
+
   test('Flutter pinned to the version CI and Codemagic use', () {
     const pinned = '3.38.10';
     for (final file in [

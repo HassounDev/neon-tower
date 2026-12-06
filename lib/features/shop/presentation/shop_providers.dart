@@ -13,12 +13,13 @@ final shopCatalogProvider = Provider<ShopCatalog>((ref) => ShopCatalog.bundled);
 /// approved 2026-12-06): the server never refuses a valid paid transaction.
 const promotionsParameter = 'shop_promotions';
 
-final promotionsProvider = Provider<List<Promotion>>(
-  (ref) => Promotion.parseList(
+final promotionsProvider = Provider<List<Promotion>>((ref) {
+  ref.watch(remoteConfigRevisionProvider);
+  return Promotion.parseList(
     ref.watch(remoteConfigServiceProvider).getString(promotionsParameter),
     ref.watch(shopCatalogProvider).productIds,
-  ),
-);
+  );
+});
 
 /// App Store products with Apple's localized prices, by id. Empty when the
 /// store is unavailable or the products do not exist in App Store Connect.

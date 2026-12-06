@@ -41,6 +41,11 @@ dependencies:
   # App Store purchases (StoreKit 2 via in_app_purchase_storekit 0.4.13, the
   # newest usable on Flutter 3.38). Credited only after server verification.
   in_app_purchase: ^3.3.1
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  cloud_functions: ^7.0.1
+  firebase_remote_config: ^7.0.1
+  uuid: ^4.5.1
 
   # Added when used (docs/IMPLEMENTATION_ROADMAP.md): Firebase from step 3.6
   # (core, auth, functions, remote config), Firestore and the rest in

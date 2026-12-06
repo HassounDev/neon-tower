@@ -2,18 +2,30 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
 import '../storage/shared_preferences_provider.dart';
+import 'auth_service.dart';
 
-/// The token that binds App Store transactions to this player
-/// (`appAccountToken`, a UUID). Until Firebase Authentication arrives
-/// (step 3.6) it is a random per-install UUID kept on the device.
+/// The token that binds App Store transactions to the player
+/// (`appAccountToken`, a UUID).
+///
+/// Signed in: `UUIDv5(uid, namespace)` — exactly what the server expects
+/// (functions/src/purchases.ts), so a transaction can only be credited to
+/// the account that made it. Without an account (no backend), a random
+/// per-install UUID; purchases are disabled then anyway.
 class AccountIdentity {
-  AccountIdentity(this._prefs, [Random? random])
+  AccountIdentity(this._prefs, {this.uid, Random? random})
     : _random = random ?? Random.secure();
 
   final SharedPreferences _prefs;
+  final String? uid;
   final Random _random;
+
+  /// Must equal ACCOUNT_TOKEN_NAMESPACE in functions/src/purchases.ts
+  /// (checked by test/infrastructure/account_identity_test.dart). Never
+  /// change it.
+  static const namespace = '3072322c-ead0-44a7-8b64-cc6718c0eb9f';
 
   static const key = 'account.token';
 
@@ -21,7 +33,11 @@ class AccountIdentity {
     r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
   );
 
+  static String tokenForUid(String uid) => const Uuid().v5(namespace, uid);
+
   String get accountToken {
+    final uid = this.uid;
+    if (uid != null) return tokenForUid(uid);
     final saved = _prefs.get(key);
     if (saved is String && _uuid.hasMatch(saved)) return saved;
     final token = _uuidV4();
@@ -40,5 +56,8 @@ class AccountIdentity {
 }
 
 final accountIdentityProvider = Provider<AccountIdentity>(
-  (ref) => AccountIdentity(ref.watch(sharedPreferencesProvider)),
+  (ref) => AccountIdentity(
+    ref.watch(sharedPreferencesProvider),
+    uid: ref.watch(authUidProvider).value,
+  ),
 );

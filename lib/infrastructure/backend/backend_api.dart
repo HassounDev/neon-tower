@@ -1,5 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../auth/auth_service.dart';
+import '../firebase/firebase_initializer.dart';
+import '../remote_config/remote_config_service.dart';
+import 'functions_backend_api.dart';
+
 /// What the server credited for one verified purchase.
 class PurchaseGrant {
   const PurchaseGrant({
@@ -60,8 +65,8 @@ abstract interface class BackendApi {
   Future<List<PurchaseGrant>> creditedPurchases();
 }
 
-/// No backend configured (Firebase arrives in step 3.6): nothing can be
-/// verified, so nothing purchased is ever credited.
+/// No backend (no Firebase, not signed in, or purchases switched off):
+/// nothing can be verified, so nothing purchased is ever credited.
 class NoBackendApi implements BackendApi {
   const NoBackendApi();
 
@@ -79,4 +84,26 @@ class NoBackendApi implements BackendApi {
   Future<List<PurchaseGrant>> creditedPurchases() async => const [];
 }
 
-final backendApiProvider = Provider<BackendApi>((ref) => const NoBackendApi());
+/// Remote Config switch for store purchases (default off): turned on once
+/// the functions are deployed and the products exist (steps 3.7–3.8).
+const purchasesEnabledParameter = 'purchases_enabled';
+
+final purchasesEnabledProvider = Provider<bool>((ref) {
+  ref.watch(remoteConfigRevisionProvider);
+  return ref
+          .watch(remoteConfigServiceProvider)
+          .getString(purchasesEnabledParameter)
+          .trim()
+          .toLowerCase() ==
+      'true';
+});
+
+/// Cloud Functions when Firebase is ready, the player is signed in and
+/// purchases are switched on; otherwise no backend.
+final backendApiProvider = Provider<BackendApi>((ref) {
+  final ready =
+      ref.watch(firebaseAvailableProvider) &&
+      ref.watch(authUidProvider).value != null &&
+      ref.watch(purchasesEnabledProvider);
+  return ready ? FunctionsBackendApi() : const NoBackendApi();
+});

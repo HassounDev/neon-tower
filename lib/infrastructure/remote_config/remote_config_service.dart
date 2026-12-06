@@ -1,8 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/environment/app_environment.dart';
+import '../firebase/firebase_initializer.dart';
+import 'firebase_remote_config_service.dart';
+
 /// Remote configuration source, independent of the SDK (same contract as
-/// Muslim Prayer). The Firebase adapter and the remote game configuration
-/// (defaults → last valid → fetched and validated) arrive in Phase 4.
+/// Muslim Prayer). Parameters: `economy_config`, `shop_promotions`,
+/// `purchases_enabled` (docs/FIREBASE_ARCHITECTURE.md §6).
 abstract interface class RemoteConfigService {
   /// Registers the in-app defaults.
   Future<void> setDefaults(Map<String, String> defaults);
@@ -32,6 +36,22 @@ class NoopRemoteConfigService implements RemoteConfigService {
   String getString(String key) => _values[key] ?? '';
 }
 
+/// Firebase Remote Config once Firebase is ready; in-app defaults before
+/// and without it.
 final remoteConfigServiceProvider = Provider<RemoteConfigService>(
-  (ref) => NoopRemoteConfigService(),
+  (ref) => ref.watch(firebaseAvailableProvider)
+      ? FirebaseRemoteConfigService(ref.watch(appEnvironmentProvider))
+      : NoopRemoteConfigService(),
 );
+
+/// Increments each time fetched values were activated: providers that read
+/// remote values watch it to refresh.
+final remoteConfigRevisionProvider =
+    NotifierProvider<RemoteConfigRevision, int>(RemoteConfigRevision.new);
+
+class RemoteConfigRevision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}

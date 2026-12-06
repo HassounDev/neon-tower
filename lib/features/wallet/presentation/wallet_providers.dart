@@ -44,10 +44,13 @@ class EconomyConfigController extends Notifier<EconomyConfig> {
   @override
   EconomyConfig build() => ref.read(economyConfigRepositoryProvider).initial();
 
-  /// Background refresh; never throws.
+  /// Background refresh (also activates every other Remote Config value);
+  /// never throws.
   Future<void> refresh() async {
     final next = await ref.read(economyConfigRepositoryProvider).refresh(state);
-    if (ref.mounted) state = next;
+    if (!ref.mounted) return;
+    state = next;
+    ref.read(remoteConfigRevisionProvider.notifier).bump();
   }
 }
 

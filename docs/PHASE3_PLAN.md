@@ -18,16 +18,17 @@ credentials).
 | 3.2 Rewards | ✅ Runs, levels, stars, milestones, 7-day daily reward; result panels show earnings | `lib/features/rewards` |
 | 3.3 Sinks | ✅ 7 skins + Locker; Second Chance (engine `revive()`, fairness rules enforced) | `lib/features/inventory`, `gameplay` |
 | 3.4 Shop & purchases | ✅ StoreKit 2 gateway, `PurchaseCoordinator` (server-verified crediting, unfinished on transient failure, reconciliation), shop with packs / bundles / promotions (visibility), fakes | `lib/features/shop`, `lib/features/purchases`, `lib/infrastructure/{store,backend,auth}` |
+| 3.6 Firebase client | ✅ firebase_core 5.1.0, firebase_auth 7.0.1, cloud_functions 7.0.1, firebase_remote_config 7.0.1 (iOS SDK pinned 12.19.0 like Muslim Prayer); background `FirebaseInitializer`; anonymous sign-in; `appAccountToken` = UUIDv5(uid) (tested equal to the server); Remote Config for `economy_config`, `shop_promotions`, `purchases_enabled`; `FunctionsBackendApi`; "Firebase config" Xcode build phase | `lib/infrastructure/{firebase,auth,backend,remote_config}`, `ios/scripts/firebase_config.sh` |
 | 3.5 Backend | ✅ Functions `verifyPurchase`, `listPurchases`, `appStoreNotifications`; `firestore.rules`; unit tests (local) + Firestore-emulator crediting / rules tests (GitHub Actions `functions.yml`) | `functions/`, `firestore.rules` |
 
 Notes:
 
-- The app has **no backend yet** (`NoBackendApi`): packs show "Unavailable" and
-  nothing purchased can be credited until step 3.6.
-- `appAccountToken`: the server expects `UUIDv5(uid, namespace)`
-  (`functions/src/purchases.ts`). Until Firebase Auth arrives (3.6) the app
-  sends a per-install UUID, so even a real transaction could not be credited;
-  3.6 switches the app to the uid-derived token.
+- Purchases stay **off** until the Remote Config switch `purchases_enabled`
+  is set to `true` (after steps 3.7–3.8): until then the backend is
+  `NoBackendApi`, packs show "Unavailable" and nothing can be credited.
+- `appAccountToken`: `UUIDv5(uid, namespace)` on both sides (app and
+  `functions/src/purchases.ts`, kept equal by a test). Without an account the
+  app uses a per-install UUID, but purchases are disabled then.
 - Apple root certificates (public files from apple.com/certificateauthority)
   are needed in `functions/certs/` at 3.7; without them the function refuses
   to verify (fail-safe).
