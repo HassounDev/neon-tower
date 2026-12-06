@@ -16,7 +16,11 @@ Hard rules for this workstream:
 - No paid service, and no third-party commercial agreement (AdMob terms,
   AppLovin, Unity, Meta), without explicit approval.
 
-Status: **plan, waiting for approval** (decisions AD1–AD7, §10).
+Status (2026-12-06): **Ads.2 implemented on `feature/ads`** (Google test
+IDs only; production hard switch off), waiting for TestFlight acceptance.
+Decisions: AD1, AD3, AD4, AD5 approved; AD2 conditional; AD6 pending account
+verification; AD7 approved in principle (§10). `main` is not merged without
+approval.
 
 ---
 
@@ -35,7 +39,8 @@ Status: **plan, waiting for approval** (decisions AD1–AD7, §10).
 | Second Chance | `SecondChancePanel` (gameplay/presentation) pays Coins or Gems through `WalletService`. `StackSimulation.canRevive` already allows **one revive per run**. A revived run is capped at 1 star (Levels) and never sets a best score (Infinity). |
 | Results | Level and Infinity screens show a `ResultPanel` after `_onFinished`. Leaving that panel (Retry / Next / Back) is the natural break for an interstitial. |
 | Muslim Prayer | Has a full AdMob + UMP implementation (`lib/features/ads`, docs/ADMOB_AND_ADVERTISING.md): policy engine, managers, consent service, load timeout, test-ID enforcement. It has **no mediation**. Its design is reused (patterns only, no code or credentials copied). |
-| AdMob account | The Google account signed in in the browser has **no AdMob account**. AdMob offers to create one linked to the existing **AdSense publisher account** (Morocco, EUR payments, individual). Creating it means accepting the AdMob terms, so it is **your** step (AD6). Muslim Prayer's doc also records its AdMob access as unavailable. |
+| AdMob account (update) | Activated by the owner on 2026-12-06 (Google account `ucf.hassoun@…`). AdMob › Payments shows the payments account **"AdSense (Morocco)"** (publisher `pub-9541787435036345`, individual, EUR). The owner's tax residence is France: a payments profile's country cannot be edited in place, so this must be resolved (keep, or close and recreate in France) **before** any app, ad unit or earnings (AD6). Nothing was changed. |
+| AdMob account (initial) | The Google account signed in in the browser has **no AdMob account**. AdMob offers to create one linked to the existing **AdSense publisher account** (Morocco, EUR payments, individual). Creating it means accepting the AdMob terms, so it is **your** step (AD6). Muslim Prayer's doc also records its AdMob access as unavailable. |
 
 ---
 
@@ -167,7 +172,8 @@ No ATT package: the ATT prompt is triggered by UMP's IDFA explainer message
   - `ios-release` (prod) uses the real App ID from a Codemagic variable,
     once approved.
 - `GADDelayAppMeasurementInit` = true.
-- `NSUserTrackingUsageDescription` (if AD2).
+- No `NSUserTrackingUsageDescription` (AD2: ATT only if the final setup
+  requires tracking; checked by the platform test).
 - `SKAdNetworkItems`: Google's list, plus AppLovin's list at Ads.5. A test
   checks that the list is present and has no duplicates.
 
@@ -195,8 +201,11 @@ privacy label is updated in Phase 6.
 2. `loadAndShowConsentFormIfRequired`. In the EEA, UK and Switzerland this
    shows the GDPR form with all active partners. In US regulated states it
    applies the US message.
-3. iOS: the UMP **IDFA explainer**, then Apple's ATT prompt (if AD2). ATT is
-   shown only after the GDPR choice, and only once.
+3. iOS ATT (**AD2, conditional**): not requested in Ads.2. It is added only
+   if the final configuration (AppLovin and the other partners) actually
+   needs tracking covered by ATT; then through UMP's IDFA explainer, after
+   and separate from the GDPR choice. Without ATT, ads are served without the
+   IDFA.
 4. If `canRequestAds()` → `MobileAds.initialize()`, then preload rewarded
    and interstitial. Otherwise, no ad request at all.
 
@@ -291,8 +300,9 @@ never bypass consent, test-mode or hard bounds):
 }
 ```
 
-- Bounds: `every_completed_runs` 2–20, `min_interval_seconds` 30–3600,
-  `first_after_completed_runs` 0–50.
+- Bounds (AD4 values are the minimums: Remote Config can only make
+  interstitials rarer): `every_completed_runs` 3–20,
+  `min_interval_seconds` 60–3600, `first_after_completed_runs` 3–50.
 - Development builds **always** use Google's demo unit ids and ignore
   `ad_units_ios`. Production rejects demo-publisher ids.
 - Default when absent or invalid: everything **off**.
@@ -300,6 +310,30 @@ never bypass consent, test-mode or hard bounds):
 ---
 
 ## 7. TestFlight testing plan
+
+**Ads.2 acceptance checklist (12 points).** Build from `feature/ads`, dev
+Firebase, Google test App ID and test units (every ad shows a "Test Ad"
+label). The tester is in France, so the real UMP geography is the EEA.
+
+| # | Test | Pass criteria |
+|---|---|---|
+| 1 | Fresh install (delete the app first), launch | Google's consent form appears after the home screen; the game is usable meanwhile |
+| 2 | Reinstall, choose "Do not consent" / manage options → reject all | Settings › Ads diagnostics: *Can request ads* false, no loads; Second Chance shows only Coins / Gems / No thanks |
+| 3 | No ATT | Apple's "Allow tracking" prompt never appears (AD2) |
+| 4 | Consent, then miss in a level → *Watch an ad to continue* → watch to the end | Game continues once; the level can complete with 1 star max; Coins / Gems unchanged |
+| 5 | Miss → watch → close the ad early (if the test ad allows) | No revive; "The ad was not finished" note; the panel options remain |
+| 6 | Airplane mode, relaunch, miss | *Ad unavailable* (disabled); Coins / Gems / No thanks work |
+| 7 | Revive with the ad, then miss again | No Second Chance panel (one per run) |
+| 8 | Play 9 short runs (Levels or Infinity), leaving each result with Retry / Next / Home | Interstitial when leaving results after runs 3, 6, 9 (≥ 60 s apart); never during play or over Second Chance |
+| 9 | Remote Config (dev) `ads_config.interstitial.every_completed_runs: 5`, relaunch | New frequency (diagnostics shows 5) |
+| 10 | Remote Config (dev) `ads_config.enabled: false`, relaunch | No consent form, no ad requests, no ad option |
+| 11 | Settings › Ads diagnostics | Consent state, SDK version, adapter list (Google ready), placements, pacing; *Open Ad Inspector* opens it or shows Google's reason (it may require a registered test device) |
+| 12 | Settings › Ad privacy choices | Google's privacy options form opens; withdrawing consent removes the ad option at once |
+
+Tests 9–10 change `ads_config` on the **dev** Remote Config only (asked before
+doing it) and are reverted afterwards.
+
+Original plan by build:
 
 All dev TestFlight builds use Google's **sample App ID and demo units**
 (labelled "Test Ad"), so no real ad is ever served during development.
@@ -337,7 +371,7 @@ SDK is never touched in tests. They cover:
 | Step | Scope | Needs you |
 |---|---|---|
 | **Ads.1** | This plan + roadmap/doc updates | Approve AD1–AD7 |
-| **Ads.2** | AdMob core with **Google demo IDs** (no account needed): gateway, UMP and ATT, policy, `ads_config`, rewarded Second Chance, interstitial pacing, diagnostics, tests, plist and platform tests. TestFlight build. | Nothing (fully covered by your authorization) |
+| **Ads.2** ✅ implemented | AdMob core with **Google test IDs** (no account needed): gateway, UMP (no ATT, AD2), policy, `ads_config`, rewarded Second Chance, interstitial pacing, diagnostics + Ad Inspector, fakes and tests, plist and platform tests. TestFlight build. | TestFlight acceptance (§7 checklist) |
 | **Ads.3** | AdMob account activation; app, ad units, Privacy & messaging, blocking controls | AdMob terms (AD6); confirm each form |
 | **Ads.4** | Production plumbing: real App ID in `ios-release` only, `ads_config` on prod Remote Config (off), SKAdNetwork list, app-ads.txt, test-device verification. `productionAdsApproved` stays false. | Domain for app-ads.txt (AD7) |
 | **Ads.5** | AppLovin bidding: account, adapter, mediation groups, Ad Inspector test on TestFlight | AppLovin terms (approval) |
@@ -362,7 +396,19 @@ TestFlight. Codemagic can build the branch on demand.
 
 ---
 
-## 10. Decisions to approve
+## 10. Decisions
+
+Approved 2026-12-06: **AD1** (AdMob + AppLovin; start with AdMob only;
+AppLovin after partner setup and testing; Unity evaluated 2–4 weeks after
+launch; Meta optional), **AD3** (no SSV for Second Chance; SSV mandatory for
+any persistent reward), **AD4** (rules above), **AD5** (G). **AD2**
+conditional: UMP first, ATT only if the final configuration requires
+tracking, GDPR consent and ATT kept separate. **AD6** pending account
+verification (see §0: Morocco payments profile vs French tax residence; no
+profile created or changed without approval). **AD7** approved in principle:
+the domain is chosen later.
+
+Original proposal:
 
 | # | Decision | Recommendation |
 |---|---|---|
@@ -373,3 +419,28 @@ TestFlight. Codemagic can build the branch on demand.
 | **AD5** | Max ad content rating | **G** |
 | **AD6** | AdMob account | Activate on the current Google account, linked to the existing AdSense publisher profile (you accept the terms) |
 | **AD7** | Developer website for app-ads.txt (and App Store marketing URL) | Your domain; needed before production, not for Ads.2 |
+
+---
+
+## 11. Ads.2 implementation (2026-12-06, branch `feature/ads`)
+
+| Layer | Files |
+|---|---|
+| Infrastructure (only `google_mobile_ads` importers) | `lib/infrastructure/ads/ads_gateway.dart` (interface, `NoAdsGateway`), `google_ads_gateway.dart` (SDK, content rating G, adapter statuses, Ad Inspector), `consent_service.dart`, `google_consent_service.dart` (UMP) |
+| Domain (pure Dart) | `lib/features/ads/domain/ads_config.dart` (schema, bounds, defaults), `ad_policy.dart` (`productionAdsApproved = false`, test IDs, unit selection, block reasons), `interstitial_pacing.dart` |
+| Data | `lib/features/ads/data/ads_state_repository.dart` (pacing survives restarts) |
+| Presentation | `ads_providers.dart` (`adsConfigProvider`, `AdsController`: consent → SDK → preload, 30 s load timeout, backoff 30 s → 10 min, 1 h expiry, late answers disposed, reward once per run, pacing), `rewarded_second_chance_button.dart`, `ads_diagnostics_screen.dart` (development only, `/settings/ads`) |
+| Wiring | `SecondChancePanel.extraAction` (gameplay stays ads-free); Level and Infinity screens: `recordCompletedRun` on results, `maybeShowInterstitial` before Retry / Next / Home; Settings: *Ad privacy choices* (when UMP requires it) and diagnostics (development); `main.dart`: ads start after the online start-up, resume listener |
+| iOS | `Info.plist`: `GADApplicationIdentifier = $(GAD_APPLICATION_IDENTIFIER)`, `GADDelayAppMeasurementInit`; `ios/Flutter/{Debug,Release}.xcconfig`: Google's sample App ID |
+| Tests | `test/features/ads/` (domain, controller, widgets) with `FakeAdsGateway` / `FakeConsentService`; architecture rule (SDK only in `infrastructure/ads`); platform test (plist, sample App ID, no ATT, exact pin, no adapters) |
+
+Not changed: economy (`EconomyConfig`, prices, wallet), purchases, Second
+Chance prices and fairness rules, Apple IAP workstream.
+
+Known limits:
+
+- The Ad Inspector may refuse to open unless the iPhone is a registered test
+  device. Its id is only visible in Xcode logs, or after AdMob test-device
+  registration (Ads.3).
+- UMP debug geography (`UMP_FORCE_EEA`) also needs a test device id; in
+  France the real geography already shows the GDPR form.
