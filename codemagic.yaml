@@ -95,6 +95,8 @@ workflows:
         BUNDLE_ID: com.allcomp.neontower
         # Acceptance builds talk to the development backend (sandbox IAP).
         FIREBASE_TARGET: dev
+        # Read by ios/scripts/firebase_config.sh (Release would pick prod).
+        FIREBASE_ENV: dev
     triggering:
       events:
         - tag
@@ -124,6 +126,7 @@ workflows:
       vars:
         BUNDLE_ID: com.allcomp.neontower
         FIREBASE_TARGET: prod
+        FIREBASE_ENV: prod
     scripts:
       - *install
       - *analyze_test

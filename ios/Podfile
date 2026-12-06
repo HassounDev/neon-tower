@@ -8,6 +8,12 @@ source 'https://cdn.cocoapods.org/'
 # (test/platform/ios_project_test.dart checks both).
 platform :ios, '15.0'
 
+# Firebase iOS SDK version used by all FlutterFire plugins (same pin as
+# Muslim Prayer): firebase_core 5.1.0 defaults to 12.19.3, a patch release
+# whose pods were only partly published, so `pod install` fails; 12.19.0 is
+# complete. Remove when a FlutterFire release pins a complete version.
+$FirebaseSDKVersion = '12.19.0'
+
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 
