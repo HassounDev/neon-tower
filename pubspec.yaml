@@ -4,7 +4,7 @@ publish_to: 'none'
 
 # build-name -> CFBundleShortVersionString, build-number -> CFBundleVersion
 # (Codemagic overrides the build number with $BUILD_NUMBER).
-version: 0.2.0+1
+version: 0.3.0+1
 
 environment:
   # Pinned like Muslim Prayer: the development Mac (macOS 13) cannot run
@@ -30,22 +30,28 @@ dependencies:
   # Sound effects (pooled, low-latency players). 6.7.1 is the newest release
   # usable on Flutter 3.38.
   audioplayers: ^6.7.1
+  # Wallet ledger (Phase 3): Drift on SQLite. drift 2.31.0 + sqlite3 2.x is
+  # the newest pair the pinned SDK resolves (sqlite3 3.x needs newer build
+  # hooks) — same as Muslim Prayer.
   drift: ^2.31.0
   sqlite3: ^2.9.4
   sqlite3_flutter_libs: ^0.5.42
   path_provider: ^2.1.6
   path: ^1.9.1
+  # App Store purchases (StoreKit 2 via in_app_purchase_storekit 0.4.13, the
+  # newest usable on Flutter 3.38). Credited only after server verification.
   in_app_purchase: ^3.3.1
 
-  # Added in later phases (docs/IMPLEMENTATION_ROADMAP.md), only when used:
-  # drift, in_app_purchase and the minimal Firebase backend (Phase 3),
-  # the rest of Firebase (Phases 4-5).
+  # Added when used (docs/IMPLEMENTATION_ROADMAP.md): Firebase from step 3.6
+  # (core, auth, functions, remote config), Firestore and the rest in
+  # Phases 4-5.
   # Never in the MVP: google_mobile_ads (no advertising).
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Drift code generation (build.yaml).
   drift_dev: ^2.31.0
   build_runner: ^2.15.1
 

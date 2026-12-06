@@ -10,6 +10,35 @@ Legend: **[Free]** can be built and tested without any account change ·
 **[Approval]** needs your explicit go-ahead (paid service, real products,
 credentials).
 
+## 0. Implementation status (steps 3.1–3.5, 2026-12-06)
+
+| Step | Status | Where |
+|---|---|---|
+| 3.1 Wallet | ✅ Drift ledger (drift 2.31.0 / sqlite3 2.9.4), balances = sum of ledger, idempotent ids, atomic debits, exchange, wallet screen | `lib/features/wallet`, `lib/infrastructure/database` |
+| 3.2 Rewards | ✅ Runs, levels, stars, milestones, 7-day daily reward; result panels show earnings | `lib/features/rewards` |
+| 3.3 Sinks | ✅ 7 skins + Locker; Second Chance (engine `revive()`, fairness rules enforced) | `lib/features/inventory`, `gameplay` |
+| 3.4 Shop & purchases | ✅ StoreKit 2 gateway, `PurchaseCoordinator` (server-verified crediting, unfinished on transient failure, reconciliation), shop with packs / bundles / promotions (visibility), fakes | `lib/features/shop`, `lib/features/purchases`, `lib/infrastructure/{store,backend,auth}` |
+| 3.5 Backend | ✅ Functions `verifyPurchase`, `listPurchases`, `appStoreNotifications`; `firestore.rules`; unit tests (local) + Firestore-emulator crediting / rules tests (GitHub Actions `functions.yml`) | `functions/`, `firestore.rules` |
+
+Notes:
+
+- The app has **no backend yet** (`NoBackendApi`): packs show "Unavailable" and
+  nothing purchased can be credited until step 3.6.
+- `appAccountToken`: the server expects `UUIDv5(uid, namespace)`
+  (`functions/src/purchases.ts`). Until Firebase Auth arrives (3.6) the app
+  sends a per-install UUID, so even a real transaction could not be credited;
+  3.6 switches the app to the uid-derived token.
+- Apple root certificates (public files from apple.com/certificateauthority)
+  are needed in `functions/certs/` at 3.7; without them the function refuses
+  to verify (fail-safe).
+- `npm audit --omit=dev`: 8 *moderate* findings, all one advisory (`uuid`
+  < 11.1.1, missing buffer bounds check when a `buf` argument is passed) in
+  Google's transitive client libraries; our direct `uuid` is 11.1.1 and no
+  code path passes a buffer. npm's suggested fix downgrades firebase-admin to
+  10.x, so it is not applied; re-check when firebase-admin updates.
+- The Firestore emulator in firebase-tools 15 needs **Java 21**; this Mac has
+  Java 17, so emulator tests run in GitHub Actions (A8 below).
+
 ## 1. Starting point (code reviewed)
 
 | Existing piece | Used by Phase 3 for |
@@ -289,4 +318,5 @@ shown as unavailable) without any approval beyond this plan.
 | A4 | Create the IAP products in App Store Connect (I can fill the forms in the browser once D3 is approved; you confirm each) | Real products | 3.8 |
 | A5 | In-App Purchase key (.p8) + key id + issuer id → Secret Manager (you paste it) | Credential | 3.7 |
 | A6 | Sandbox tester Apple Account(s) | Account creation (you) | 3.8 |
+| A8 | Java 21 (e.g. Temurin 21) on the Mac to run the Firestore emulator tests locally; until then they run only in GitHub Actions | Tool install | Optional |
 | A7 | Node.js 22 on the Mac for the Functions emulator to match the Node 22 runtime (Node 20.19.4 installed; 20 is end-of-life). Alternative: keep Node 20 locally, emulator warns but runs | Tool install | Before 3.5 |

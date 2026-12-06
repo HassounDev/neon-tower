@@ -265,3 +265,26 @@ lib/
     ├── home/       presentation: main menu
     └── settings/   sound, haptics, language
 ```
+
+## 13. Phase 3 additions (steps 3.1–3.5)
+
+```
+lib/infrastructure/
+├── database/   AppDatabase (Drift): ledger_entries, processed_purchases, inventory_items
+├── store/      StoreGateway → in_app_purchase (StoreKit 2)
+├── backend/    BackendApi → NoBackendApi until step 3.6 (Cloud Functions callable)
+└── auth/       AccountIdentity (appAccountToken; uid-derived from 3.6)
+lib/features/
+├── wallet/     domain (shared): Balance, LedgerEntry, WalletService, EconomyConfig
+├── rewards/    RewardPolicy, DailyRewardCalendar, daily reward sheet
+├── inventory/  skins, Locker, equipped skin
+├── purchases/  PurchaseCoordinator (data), events (domain), controller
+└── shop/       ShopCatalog, promotions, shop screen
+functions/      verifyPurchase, listPurchases, appStoreNotifications (+ tests)
+firestore.rules clients read own data only; all writes by Functions
+```
+
+Key rule: **purchased currency is credited only after server verification**
+(`PurchaseCoordinator` → `BackendApi.verifyPurchase` → Firestore transaction
+keyed by the Apple transaction id), and the App Store transaction is
+finished only after crediting or a definitive rejection.
