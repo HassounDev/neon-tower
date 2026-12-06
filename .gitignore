@@ -46,6 +46,9 @@ app.*.map.json
 *.p12
 *.p8
 *.cer
+# Exception: Apple's PUBLIC root certificates, used by Cloud Functions to
+# verify App Store transactions (functions/certs/README.md).
+!functions/certs/*.cer
 *.mobileprovision
 # Firebase per-environment client config is injected locally / by CI
 # (docs/FIREBASE_ARCHITECTURE.md).
