@@ -2,7 +2,7 @@
 
 TestFlight is the only way to run NEON TOWER on a device: the development Mac
 has no Xcode (docs/PROJECT_AUDIT.md). Every step below is done by you in
-Apple's / Codemagic's web consoles; nothing here has been done yet.
+Apple's / Codemagic's web consoles (all completed 2026-12-06, see Progress).
 
 Decisions (2026-12-06): dedicated App Store Connect API key for NEON TOWER;
 separate distribution certificate and provisioning profile (nothing shared
@@ -15,12 +15,19 @@ with Muslim Prayer).
 | 1. Bundle ID `com.allcomp.neontower` (In-App Purchase) | ✅ Done 2026-12-06 |
 | 2. App record — store name **Neon Tower Stack** ("NEON TOWER" was already taken), English (U.S.), SKU `neon-tower-ios`, Apple ID 6843640434 | ✅ Done 2026-12-06 |
 | Codemagic app `neon-tower` (Flutter, reads `codemagic.yaml`); group `neon_tower_firebase` created with `FIREBASE_PLACEHOLDER=none` | ✅ Done 2026-12-06 |
-| 3–4. API key, certificate key | ⏳ To do (you) |
-| 5. Group `neon_tower_app_store`: created by adding its first variable (Codemagic has no empty groups) | ⏳ To do (you) |
-| 6. First build | ⏳ After 3–5 |
+| 3–5. API key, certificate key, Codemagic secrets | ✅ Done 2026-12-06 |
+| 6. First build: 0.1.0 (3) installed and launching on iPhone via TestFlight | ✅ Done 2026-12-06 |
 
 The home-screen name on the iPhone stays **NEON TOWER** (`CFBundleDisplayName`);
 only the App Store name differs.
+
+## Lessons from the first builds (Xcode 27.2 on Codemagic)
+
+- Every pod must target iOS 15.0 (Podfile `post_install`), otherwise the
+  archive fails with "supported deployment target versions is 15.0 to …".
+- Apps built with the iOS 27 SDK must use the UIScene lifecycle
+  (`UIApplicationSceneManifest` + `FlutterSceneDelegate`), otherwise they
+  open to nothing. Both are guarded by `test/platform/ios_project_test.dart`.
 
 ## 1. Register the bundle ID — developer.apple.com
 
