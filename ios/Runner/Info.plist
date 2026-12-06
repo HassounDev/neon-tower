@@ -59,5 +59,14 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<!-- Google Mobile Ads (docs/ADS_PLAN.md): App ID from the build
+	     configuration (ios/Flutter/*.xcconfig, GAD_APPLICATION_IDENTIFIER);
+	     the SDK requires one at launch. The ads SDK never starts app
+	     measurement. No App Tracking Transparency prompt (AD2: only if the
+	     final configuration requires tracking). -->
+	<key>GADApplicationIdentifier</key>
+	<string>$(GAD_APPLICATION_IDENTIFIER)</string>
+	<key>GADDelayAppMeasurementInit</key>
+	<true/>
 </dict>
 </plist>

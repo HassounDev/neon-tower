@@ -37,6 +37,9 @@ void main() {
       violations({
         'lib/app/app.dart': ['lib/features/x/presentation/a.dart'],
         'lib/core/l10n/l10n.dart': ['lib/l10n/app_localizations.dart'],
+        'lib/infrastructure/ads/google_ads_gateway.dart': [
+          'package:google_mobile_ads/google_mobile_ads.dart',
+        ],
         'lib/shared/w.dart': ['lib/core/l10n/l10n.dart'],
         'lib/features/x/domain/a.dart': ['dart:math', 'lib/core/x.dart'],
         'lib/features/x/data/a.dart': [
@@ -111,8 +114,10 @@ const _sharedDomains = [
 
 bool _isSharedDomain(String path) => _sharedDomains.any(path.startsWith);
 
-/// Banned SDK packages anywhere (no ads in the MVP) or in gameplay.
-const _bannedEverywhere = ['package:google_mobile_ads/'];
+/// The ads SDK is confined to lib/infrastructure/ads (docs/ADS_PLAN.md §1);
+/// other SDKs are banned in gameplay.
+const _adsSdk = 'package:google_mobile_ads/';
+const _adsInfrastructure = 'lib/infrastructure/ads/';
 const _bannedInGameplay = [
   'package:firebase_',
   'package:cloud_',
@@ -139,7 +144,9 @@ List<String> violations(Map<String, List<String>> imports) {
       void fail(String rule) => found.add('$from → $to: $rule');
       final target = _featureOf(to);
 
-      if (_bannedEverywhere.any(to.startsWith)) fail('no advertising SDK');
+      if (to.startsWith(_adsSdk) && !from.startsWith(_adsInfrastructure)) {
+        fail('the ads SDK is used only in infrastructure/ads');
+      }
 
       if (from.startsWith('lib/core/') &&
           (to.startsWith('lib/features/') ||

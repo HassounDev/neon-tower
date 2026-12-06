@@ -46,11 +46,14 @@ dependencies:
   cloud_functions: ^7.0.1
   firebase_remote_config: ^7.0.1
   uuid: ^4.5.1
+  # Ads (docs/ADS_PLAN.md): AdMob with mediation + Google UMP consent. Exact
+  # pin, same version as Muslim Prayer (iOS Google-Mobile-Ads-SDK 13.x).
+  # Imported only in lib/infrastructure/ads. Mediation adapters
+  # (gma_mediation_*) are added per network after approval.
+  google_mobile_ads: 9.2.0
 
-  # Added when used (docs/IMPLEMENTATION_ROADMAP.md): Firebase from step 3.6
-  # (core, auth, functions, remote config), Firestore and the rest in
-  # Phases 4-5.
-  # Never in the MVP: google_mobile_ads (no advertising).
+  # Added when used (docs/IMPLEMENTATION_ROADMAP.md): Firestore and the rest
+  # in Phases 4-5.
 
 dev_dependencies:
   flutter_test:
