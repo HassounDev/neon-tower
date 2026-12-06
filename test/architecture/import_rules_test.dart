@@ -43,6 +43,9 @@ void main() {
           'lib/features/x/domain/b.dart',
           'lib/infrastructure/storage/s.dart',
         ],
+        'lib/features/levels/domain/a.dart': [
+          'lib/features/gameplay/domain/game_rules.dart',
+        ],
         'lib/features/x/presentation/a.dart': [
           'lib/features/x/data/b.dart',
           'lib/features/y/presentation/y_providers.dart',
@@ -97,6 +100,10 @@ String _resolve(String from, String relative) {
   }
   return segments.join('/');
 }
+
+/// The game engine's pure domain is shared: levels, Infinity Mode, profile
+/// (and later rewards / missions) build on its rules, events and results.
+const _engineDomain = 'lib/features/gameplay/domain/';
 
 /// Banned SDK packages anywhere (no ads in the MVP) or in gameplay.
 const _bannedEverywhere = ['package:google_mobile_ads/'];
@@ -155,6 +162,7 @@ List<String> violations(Map<String, List<String>> imports) {
               to == 'dart:ui' ||
               (to.startsWith('lib/') &&
                   !to.startsWith('lib/core/') &&
+                  !to.startsWith(_engineDomain) &&
                   !to.startsWith('lib/features/$feature/domain/')))) {
         fail('domain is pure Dart');
       }
@@ -163,7 +171,8 @@ List<String> violations(Map<String, List<String>> imports) {
       }
       if (target.feature != null &&
           target.feature != feature &&
-          target.layer != 'presentation') {
+          target.layer != 'presentation' &&
+          !to.startsWith(_engineDomain)) {
         fail("only another feature's providers (presentation) may be used");
       }
       if (to.startsWith('lib/app/') && to != 'lib/app/router/app_routes.dart') {

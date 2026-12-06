@@ -69,6 +69,12 @@ lib/
 | `core`, `shared` | Flutter, packages (shared only) | `features`, `infrastructure` |
 | `app` | everything | — |
 
+**Shared engine domain (Phase 2):** `features/gameplay/domain` is pure Dart and
+is the one feature domain other features may import (levels, Infinity Mode,
+profile, later rewards and missions build on `GameRules`, `GameEvent` and
+`RunResult`). Every other cross-feature dependency still goes through
+presentation providers.
+
 Gameplay emits domain events (`RunFinished`, `PerfectStack`, …); sound,
 haptics, rewards and missions subscribe in their presentation/providers. That
 keeps the engine free of side effects.
