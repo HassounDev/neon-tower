@@ -9,8 +9,8 @@ import '../domain/shop_catalog.dart';
 
 final shopCatalogProvider = Provider<ShopCatalog>((ref) => ShopCatalog.bundled);
 
-/// Remote Config parameter with the promotion windows (visibility only,
-/// D4 pending).
+/// Remote Config parameter with the promotion windows. Visibility only (D4,
+/// approved 2026-12-06): the server never refuses a valid paid transaction.
 const promotionsParameter = 'shop_promotions';
 
 final promotionsProvider = Provider<List<Promotion>>(
