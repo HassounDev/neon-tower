@@ -26,7 +26,7 @@ decisions are unchanged (ARCHITECTURE.md).
 |---|---|---|
 | **0** Audit & architecture | ✅ Done 2026-12-06 | Environment audit, Muslim Prayer analysis, architecture, CI/CD, Firebase and IAP designs |
 | **1** Project foundation | ✅ Done 2026-12-06 | iOS-only Flutter project, architecture skeleton, theme, navigation, settings, tests, GitHub Actions, Codemagic, first TestFlight build 0.1.0 (3) |
-| **2** Complete game experience | 🚧 In progress | Core gameplay engine; rendering and animations; levels and world progression; Infinity Mode; local progression persistence; sound and haptics; complete playable game |
+| **2** Complete game experience | ✅ Implemented 2026-12-06 — awaiting your acceptance on TestFlight | Core gameplay engine; rendering and animations; levels and world progression; Infinity Mode; local progression persistence; sound and haptics; complete playable game |
 | **3** Economy & monetization | Planned | Coins and Gems wallet; earning and spending; Gems → Coins exchange; shop; Coins / Gems packs; combined bundles; promotional offers; Apple In-App Purchases; StoreKit Sandbox testing; server-side purchase verification |
 | **4** Backend & engagement | Planned | Firebase Authentication, Firestore, Cloud Functions, Remote Config; cloud player synchronization; account recovery with Sign in with Apple; daily rewards; missions; loyalty and engagement features |
 | **5** Analytics & optimization | Planned | Firebase Analytics (consent-gated) and crash reporting; gameplay and economy balancing; performance optimization; retention metrics; security review; complete regression testing |

@@ -4,7 +4,7 @@ publish_to: 'none'
 
 # build-name -> CFBundleShortVersionString, build-number -> CFBundleVersion
 # (Codemagic overrides the build number with $BUILD_NUMBER).
-version: 0.1.0+1
+version: 0.2.0+1
 
 environment:
   # Pinned like Muslim Prayer: the development Mac (macOS 13) cannot run

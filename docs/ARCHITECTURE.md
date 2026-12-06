@@ -1,7 +1,9 @@
-# NEON TOWER — Architecture [Proposed]
+# NEON TOWER — Architecture
 
 Derived from Muslim Prayer's actual architecture
-(MUSLIM_PRAYER_ARCHITECTURE_ANALYSIS.md). Nothing here is implemented yet.
+(MUSLIM_PRAYER_ARCHITECTURE_ANALYSIS.md). Phases 1–2 are implemented (§12
+summarises what exists); sections about the wallet, backend and purchases
+are still the plan for Phases 3–5.
 
 ## 1. Principles
 
@@ -166,6 +168,23 @@ approach cannot hold 60 fps, or if later levels need many interacting objects.
 - Every function takes `GameConfig` + seeded RNG → reproducible tests and replays
   (a replay = seed + tap timestamps, usable later for server-side score checks).
 
+### 5.4 As implemented (Phase 2)
+
+| Piece | File | Notes |
+|---|---|---|
+| Rules | `gameplay/domain/game_rules.dart` | World 100 units wide, block 8 units high; speed = base + perBlock × height, capped; perfect tolerance in units; regrowth every 3 consecutive perfects |
+| Engine | `gameplay/domain/stack_simulation.dart` | `tap()` / `step(dt)` only; phases ready → playing → failed / completed; emits `GameEvent`s; `result` → `RunResult` |
+| Fixed step | `gameplay/domain/fixed_timestep.dart` | 120 Hz steps, max 8 per frame |
+| Loop + effects | `gameplay/presentation/game_controller.dart` | Simulation + particles + flash; `repaint` ticks per frame, `hud` changes on events only |
+| Rendering | `gameplay/presentation/stack_painter.dart` | Draws only on-screen blocks; blur glow on the top 12 |
+| Widget | `gameplay/presentation/game_view.dart` | `Ticker` (muted while paused), tap input, HUD, pause and auto-pause |
+| Feedback | `gameplay/presentation/game_feedback.dart` | Events → `SoundService` / `HapticsService`, gated by Settings |
+
+The state-management plan below (§7) was simplified when implemented: the
+run lives in a plain `GameController` owned by `GameView` (not a Riverpod
+notifier), because it changes 120 times a second; Riverpod holds what
+outlives a run (settings, level progress, best score, statistics).
+
 ## 6. Dependency injection
 
 Same as Muslim Prayer: manual Riverpod `Provider<Interface>`; SDK-backed
@@ -186,15 +205,19 @@ platform seam via `test/helpers/test_app.dart`.
 
 ## 8. Navigation
 
-`go_router 17.5.0`, `appRouterProvider`, `AppRoutes` constants. Routes: `/`
-(home), `/play/infinity`, `/play/level/:id`, `/levels`, `/shop`, `/shop/:tab`,
+`go_router 17.5.0`, `appRouterProvider`, `AppRoutes` constants. Implemented:
+`/` (home), `/play/infinity`, `/levels`, `/levels/:id` (locked or unknown ids
+return to the map), `/profile`, `/settings`; `/shop`, `/missions`, `/inventory`
+are placeholders until Phases 3–4. Planned: `/shop/:tab`,
 `/missions`, `/inventory`, `/profile`, `/settings/*`. Game routes are full screen;
 no tab shell unless the Phase 1 UX requires it. A first-run redirect is
 added only if onboarding exists.
 
 ## 9. Local persistence
 
-- `shared_preferences`: settings, consent, best score, level progress (small).
+- `shared_preferences` (implemented): `settings.*`, `levels.stars` (JSON
+  `{levelId: stars}`), `infinity.best`, `profile.stats` (JSON). Corrupted or
+  wrongly typed values read as defaults (tested).
 - Drift (`drift 2.35.4`, same toolchain as Muslim Prayer): `ledger_entries`,
   `sync_outbox`, `inventory_items`, `mission_progress`, `processed_transactions`
   — needs transactions and migrations.
@@ -220,3 +243,23 @@ keeps entries). See FIREBASE_ARCHITECTURE.md.
 
 No mocking package (Muslim Prayer uses hand-written fakes); add `mocktail` only
 if fakes become unwieldy.
+
+## 12. Implemented so far (Phases 1–2)
+
+```
+lib/
+├── app/            app.dart, router/ (home, levels, level, infinity, profile, settings, placeholders)
+├── core/           environment, time (clock), l10n
+├── shared/         theme (neon palette, glow, spacing, typography), widgets (NeonButton,
+│                   NeonBackground, ResultPanel, StarRow, state views, PlaceholderScreen)
+├── infrastructure/ storage (prefs), haptics (Flutter), audio (audioplayers + generated
+│                   WAVs), analytics + remote config (mock adapters)
+└── features/
+    ├── gameplay/   domain: engine · presentation: controller, painter, view, feedback
+    ├── levels/     domain: definition, catalog, progress · data: 30 bundled levels, prefs
+    │               · presentation: level map, level play
+    ├── infinity/   domain: rules, best-score repo · data: prefs · presentation: screen
+    ├── profile/    domain: stats · data: prefs · presentation: profile screen
+    ├── home/       presentation: main menu
+    └── settings/   sound, haptics, language
+```
