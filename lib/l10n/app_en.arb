@@ -121,5 +121,85 @@
   "gameQuit": "Quit",
   "@gameQuit": {
     "description": "Button: leave the run."
+  },
+  "worldNeonCity": "Neon City",
+  "@worldNeonCity": {
+    "description": "Name of world 1."
+  },
+  "worldLaserHarbor": "Laser Harbor",
+  "@worldLaserHarbor": {
+    "description": "Name of world 2."
+  },
+  "worldQuantumCore": "Quantum Core",
+  "@worldQuantumCore": {
+    "description": "Name of world 3."
+  },
+  "levelLabel": "Level {number}",
+  "@levelLabel": {
+    "description": "Level number shown during play.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "levelTileLabel": "{world}, level {number}, {stars} stars",
+  "@levelTileLabel": {
+    "description": "Screen-reader label of an unlocked level tile.",
+    "placeholders": {
+      "world": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      },
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "levelTileLocked": "{world}, level {number}, locked",
+  "@levelTileLocked": {
+    "description": "Screen-reader label of a locked level tile.",
+    "placeholders": {
+      "world": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "levelComplete": "Level complete",
+  "@levelComplete": {
+    "description": "Result title when the target height is reached."
+  },
+  "levelFailed": "Tower collapsed",
+  "@levelFailed": {
+    "description": "Result title when a block misses the tower."
+  },
+  "levelNext": "Next level",
+  "@levelNext": {
+    "description": "Button: play the following level."
+  },
+  "levelStarGoals": "Perfects for 2★ · 3★",
+  "@levelStarGoals": {
+    "description": "Result line: perfect drops needed for two and three stars."
+  },
+  "resultHeight": "Height",
+  "@resultHeight": {
+    "description": "Result line: blocks placed."
+  },
+  "resultScore": "Score",
+  "@resultScore": {
+    "description": "Result line: points of the run."
+  },
+  "resultPerfects": "Perfects",
+  "@resultPerfects": {
+    "description": "Result line: perfect drops."
+  },
+  "resultNewBest": "New best!",
+  "@resultNewBest": {
+    "description": "Badge when a result beats the saved one."
   }
 }

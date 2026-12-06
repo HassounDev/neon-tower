@@ -265,6 +265,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quit'**
   String get gameQuit;
+
+  /// Name of world 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Neon City'**
+  String get worldNeonCity;
+
+  /// Name of world 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Laser Harbor'**
+  String get worldLaserHarbor;
+
+  /// Name of world 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantum Core'**
+  String get worldQuantumCore;
+
+  /// Level number shown during play.
+  ///
+  /// In en, this message translates to:
+  /// **'Level {number}'**
+  String levelLabel(int number);
+
+  /// Screen-reader label of an unlocked level tile.
+  ///
+  /// In en, this message translates to:
+  /// **'{world}, level {number}, {stars} stars'**
+  String levelTileLabel(String world, int number, int stars);
+
+  /// Screen-reader label of a locked level tile.
+  ///
+  /// In en, this message translates to:
+  /// **'{world}, level {number}, locked'**
+  String levelTileLocked(String world, int number);
+
+  /// Result title when the target height is reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Level complete'**
+  String get levelComplete;
+
+  /// Result title when a block misses the tower.
+  ///
+  /// In en, this message translates to:
+  /// **'Tower collapsed'**
+  String get levelFailed;
+
+  /// Button: play the following level.
+  ///
+  /// In en, this message translates to:
+  /// **'Next level'**
+  String get levelNext;
+
+  /// Result line: perfect drops needed for two and three stars.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfects for 2★ · 3★'**
+  String get levelStarGoals;
+
+  /// Result line: blocks placed.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get resultHeight;
+
+  /// Result line: points of the run.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get resultScore;
+
+  /// Result line: perfect drops.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfects'**
+  String get resultPerfects;
+
+  /// Badge when a result beats the saved one.
+  ///
+  /// In en, this message translates to:
+  /// **'New best!'**
+  String get resultNewBest;
 }
 
 class _AppLocalizationsDelegate

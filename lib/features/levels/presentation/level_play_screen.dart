@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/router/app_routes.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../shared/theme/neon_colors.dart';
+import '../../../shared/theme/neon_spacing.dart';
+import '../../../shared/widgets/neon_background.dart';
+import '../../../shared/widgets/neon_button.dart';
+import '../../../shared/widgets/result_panel.dart';
+import '../../../shared/widgets/star_row.dart';
+import '../../gameplay/domain/run_result.dart';
+import '../../gameplay/presentation/game_view.dart';
+import '../../profile/presentation/profile_providers.dart';
+import '../domain/level_definition.dart';
+import 'levels_providers.dart';
+import 'levels_screen.dart';
+import 'world_theme.dart';
+
+/// Plays one level, then shows the stars (or the failure) with next steps.
+class LevelPlayScreen extends ConsumerStatefulWidget {
+  const LevelPlayScreen({super.key, required this.levelId});
+
+  final String levelId;
+
+  @override
+  ConsumerState<LevelPlayScreen> createState() => _LevelPlayScreenState();
+}
+
+class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
+  int _attempt = 0;
+  RunResult? _result;
+  int _stars = 0;
+  bool _improved = false;
+
+  @override
+  void didUpdateWidget(LevelPlayScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // "Next level" reuses this screen with another id: start fresh.
+    if (oldWidget.levelId != widget.levelId) {
+      _attempt = 0;
+      _result = null;
+      _stars = 0;
+      _improved = false;
+    }
+  }
+
+  Future<void> _onFinished(LevelDefinition level, RunResult result) async {
+    final stars = level.starsFor(result);
+    setState(() {
+      _result = result;
+      _stars = stars;
+    });
+    final improved = await ref
+        .read(levelProgressControllerProvider.notifier)
+        .record(level.id, stars);
+    await ref.read(playerStatsControllerProvider.notifier).record(result);
+    if (mounted && improved) setState(() => _improved = true);
+  }
+
+  void _retry() => setState(() {
+    _attempt++;
+    _result = null;
+    _stars = 0;
+    _improved = false;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final catalog = ref.watch(levelCatalogProvider);
+    final progress = ref.watch(levelProgressControllerProvider);
+    final level = catalog.byId(widget.levelId);
+    // Unknown or still locked (e.g. a stale deep link): back to the map.
+    if (level == null || !isLevelPlayable(catalog, progress, level.id)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go(AppRoutes.levels);
+      });
+      return const Scaffold(body: NeonBackground(child: SizedBox.expand()));
+    }
+
+    final theme = WorldTheme.of(level.world);
+    final result = _result;
+    return Scaffold(
+      body: NeonBackground(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            GameView(
+              key: ValueKey('${level.id}#$_attempt'),
+              rules: level.toRules(),
+              seed: catalog.indexOf(level.id) * 7919 + _attempt,
+              palette: theme.palette,
+              onFinished: (r) => _onFinished(level, r),
+              onQuit: () => context.go(AppRoutes.levels),
+            ),
+            SafeArea(
+              child: Align(
+                alignment: AlignmentDirectional.topEnd,
+                child: Padding(
+                  padding: const EdgeInsets.all(NeonSpacing.md),
+                  child: Text(
+                    context.l10n.levelLabel(level.number),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelMedium?.copyWith(color: theme.accent),
+                  ),
+                ),
+              ),
+            ),
+            if (result != null) _resultPanel(context, level, result),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _resultPanel(
+    BuildContext context,
+    LevelDefinition level,
+    RunResult result,
+  ) {
+    final l10n = context.l10n;
+    final next = ref.read(levelCatalogProvider).next(level.id);
+    if (!result.completed) {
+      return ResultPanel(
+        title: l10n.levelFailed,
+        color: NeonColors.danger,
+        content: [
+          ResultLine(
+            label: l10n.resultHeight,
+            value: '${result.height} / ${level.targetHeight}',
+          ),
+          ResultLine(label: l10n.resultScore, value: '${result.score}'),
+        ],
+        actions: [
+          NeonButton(
+            label: l10n.actionRetry,
+            icon: Icons.refresh_rounded,
+            onPressed: _retry,
+          ),
+          NeonButton(
+            label: l10n.homeLevels,
+            icon: Icons.layers,
+            variant: NeonButtonVariant.secondary,
+            color: NeonColors.violet,
+            onPressed: () => context.go(AppRoutes.levels),
+          ),
+        ],
+      );
+    }
+    return ResultPanel(
+      title: l10n.levelComplete,
+      color: WorldTheme.of(level.world).accent,
+      content: [
+        StarRow(stars: _stars, size: 44),
+        if (_improved) ...[
+          const SizedBox(height: NeonSpacing.sm),
+          Text(
+            l10n.resultNewBest.toUpperCase(),
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(color: NeonColors.coin),
+          ),
+        ],
+        const SizedBox(height: NeonSpacing.lg),
+        ResultLine(label: l10n.resultScore, value: '${result.score}'),
+        ResultLine(
+          label: l10n.resultPerfects,
+          value: '${result.perfects} / ${result.height}',
+        ),
+        ResultLine(
+          label: l10n.levelStarGoals,
+          value: '${level.twoStarPerfects} · ${level.threeStarPerfects}',
+        ),
+      ],
+      actions: [
+        if (next != null)
+          NeonButton(
+            label: l10n.levelNext,
+            icon: Icons.arrow_forward_rounded,
+            onPressed: () => context.go(AppRoutes.level(next.id)),
+          ),
+        NeonButton(
+          label: l10n.actionRetry,
+          icon: Icons.refresh_rounded,
+          variant: NeonButtonVariant.secondary,
+          onPressed: _retry,
+        ),
+        NeonButton(
+          label: l10n.homeLevels,
+          icon: Icons.layers,
+          variant: NeonButtonVariant.secondary,
+          color: NeonColors.violet,
+          onPressed: () => context.go(AppRoutes.levels),
+        ),
+      ],
+    );
+  }
+}

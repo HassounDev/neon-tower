@@ -4,6 +4,9 @@ abstract final class AppRoutes {
   static const home = '/';
   static const playInfinity = '/play/infinity';
   static const levels = '/levels';
+
+  /// `/levels/<id>`: plays one level (Back returns to the map).
+  static String level(String id) => '/levels/$id';
   static const shop = '/shop';
   static const missions = '/missions';
   static const inventory = '/inventory';

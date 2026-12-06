@@ -96,4 +96,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameQuit => 'Quit';
+
+  @override
+  String get worldNeonCity => 'Neon City';
+
+  @override
+  String get worldLaserHarbor => 'Laser Harbor';
+
+  @override
+  String get worldQuantumCore => 'Quantum Core';
+
+  @override
+  String levelLabel(int number) {
+    return 'Level $number';
+  }
+
+  @override
+  String levelTileLabel(String world, int number, int stars) {
+    return '$world, level $number, $stars stars';
+  }
+
+  @override
+  String levelTileLocked(String world, int number) {
+    return '$world, level $number, locked';
+  }
+
+  @override
+  String get levelComplete => 'Level complete';
+
+  @override
+  String get levelFailed => 'Tower collapsed';
+
+  @override
+  String get levelNext => 'Next level';
+
+  @override
+  String get levelStarGoals => 'Perfects for 2★ · 3★';
+
+  @override
+  String get resultHeight => 'Height';
+
+  @override
+  String get resultScore => 'Score';
+
+  @override
+  String get resultPerfects => 'Perfects';
+
+  @override
+  String get resultNewBest => 'New best!';
 }

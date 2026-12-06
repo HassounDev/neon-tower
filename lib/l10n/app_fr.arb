@@ -27,5 +27,19 @@
   "gamePause": "Pause",
   "gamePaused": "Pause",
   "gameResume": "Reprendre",
-  "gameQuit": "Quitter"
+  "gameQuit": "Quitter",
+  "worldNeonCity": "Néon City",
+  "worldLaserHarbor": "Port Laser",
+  "worldQuantumCore": "Cœur Quantique",
+  "levelLabel": "Niveau {number}",
+  "levelTileLabel": "{world}, niveau {number}, {stars} étoiles",
+  "levelTileLocked": "{world}, niveau {number}, verrouillé",
+  "levelComplete": "Niveau terminé",
+  "levelFailed": "La tour s’est effondrée",
+  "levelNext": "Niveau suivant",
+  "levelStarGoals": "Parfaits pour 2★ · 3★",
+  "resultHeight": "Hauteur",
+  "resultScore": "Score",
+  "resultPerfects": "Parfaits",
+  "resultNewBest": "Nouveau record !"
 }

@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/levels/presentation/level_play_screen.dart';
+import '../../features/levels/presentation/levels_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../shared/widgets/placeholder_screen.dart';
 import 'app_routes.dart';
@@ -38,7 +40,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             (l) => l.modeInfinity,
             Icons.all_inclusive,
           ),
-          placeholder(AppRoutes.levels, (l) => l.homeLevels, Icons.layers),
+          GoRoute(
+            path: child(AppRoutes.levels),
+            builder: (context, state) => const LevelsScreen(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (context, state) =>
+                    LevelPlayScreen(levelId: state.pathParameters['id']!),
+              ),
+            ],
+          ),
           placeholder(AppRoutes.shop, (l) => l.homeShop, Icons.storefront),
           placeholder(AppRoutes.missions, (l) => l.homeMissions, Icons.flag),
           placeholder(
