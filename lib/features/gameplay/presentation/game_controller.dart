@@ -88,6 +88,16 @@ class GameController {
     _consumeEvents();
   }
 
+  /// Second Chance: continues a failed run (once); the result will be
+  /// reported again when the continued run ends.
+  void revive() {
+    if (!simulation.canRevive) return;
+    simulation.revive();
+    _overFor = 0;
+    _reported = false;
+    _consumeEvents();
+  }
+
   /// Advances by [seconds] of real time.
   void advance(double seconds) {
     final steps = _timestep.advance(seconds);
@@ -142,7 +152,7 @@ class GameController {
             spread: rules.worldWidth * 0.6,
             speed: 90,
           );
-        case RunStarted() || TowerRegrew() || RunFailed():
+        case RunStarted() || TowerRegrew() || RunFailed() || RunRevived():
           break;
       }
     }

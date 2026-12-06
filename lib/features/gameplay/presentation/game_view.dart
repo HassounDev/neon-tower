@@ -14,6 +14,19 @@ import 'game_controller.dart';
 import 'game_feedback.dart';
 import 'stack_painter.dart';
 
+/// Lets the parent act on a running [GameView] (Second Chance).
+class GameViewHandle {
+  void Function()? _revive;
+
+  /// Continues the failed run; false if the view is gone.
+  bool revive() {
+    final revive = _revive;
+    if (revive == null) return false;
+    revive();
+    return true;
+  }
+}
+
 /// One playable run: game loop, tap input, rendering, HUD and pause.
 ///
 /// The parent shows the result when [onFinished] fires and restarts by
@@ -27,6 +40,7 @@ class GameView extends ConsumerStatefulWidget {
     required this.onQuit,
     this.palette = NeonColors.blockCycle,
     this.bestScore,
+    this.handle,
   });
 
   final GameRules rules;
@@ -37,6 +51,8 @@ class GameView extends ConsumerStatefulWidget {
 
   /// Shown under the score in endless runs.
   final int? bestScore;
+
+  final GameViewHandle? handle;
 
   @override
   ConsumerState<GameView> createState() => _GameViewState();
@@ -60,10 +76,12 @@ class _GameViewState extends ConsumerState<GameView>
     );
     _ticker = createTicker(_onTick)..start();
     WidgetsBinding.instance.addObserver(this);
+    widget.handle?._revive = _controller.revive;
   }
 
   @override
   void dispose() {
+    widget.handle?._revive = null;
     WidgetsBinding.instance.removeObserver(this);
     _ticker.dispose();
     _controller.dispose();

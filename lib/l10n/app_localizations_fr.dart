@@ -299,4 +299,77 @@ class AppLocalizationsFr extends AppLocalizations {
   String dailyDay(int day) {
     return 'Jour $day';
   }
+
+  @override
+  String get skinNeon => 'Néon';
+
+  @override
+  String get skinSunset => 'Crépuscule';
+
+  @override
+  String get skinIce => 'Glace';
+
+  @override
+  String get skinToxic => 'Toxique';
+
+  @override
+  String get skinGold => 'Or';
+
+  @override
+  String get skinPrism => 'Prisme';
+
+  @override
+  String get skinAurora => 'Aurore';
+
+  @override
+  String get skinVoid => 'Néant';
+
+  @override
+  String get lockerExplanation =>
+      'Les skins changent les couleurs de votre tour dans tous les modes. Ils sont purement esthétiques.';
+
+  @override
+  String get lockerEquip => 'Équiper';
+
+  @override
+  String get lockerEquipped => 'Équipé';
+
+  @override
+  String get shopBuy => 'Acheter';
+
+  @override
+  String shopConfirmBuy(String amount, String currency) {
+    return 'Acheter pour $amount $currency ?';
+  }
+
+  @override
+  String shopBought(String item) {
+    return '$item débloqué et équipé';
+  }
+
+  @override
+  String get actionCancel => 'Annuler';
+
+  @override
+  String get secondChanceTitle => 'Seconde chance ?';
+
+  @override
+  String get secondChanceExplanation =>
+      'Continuez cette tour une fois avec un nouveau bloc.';
+
+  @override
+  String get secondChanceLevelNote =>
+      'Une partie continuée ne peut terminer le niveau qu’avec 1 étoile.';
+
+  @override
+  String get secondChanceInfinityNote =>
+      'Une partie continuée ne peut pas établir de nouveau record.';
+
+  @override
+  String secondChancePay(String amount, String currency) {
+    return 'Continuer · $amount $currency';
+  }
+
+  @override
+  String get secondChanceDecline => 'Non merci';
 }

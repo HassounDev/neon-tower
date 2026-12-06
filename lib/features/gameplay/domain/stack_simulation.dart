@@ -53,6 +53,7 @@ class StackSimulation {
   double _elapsed = 0;
 
   GamePhase _phase = GamePhase.ready;
+  bool _revived = false;
   int _score = 0;
   int _combo = 0;
   int _maxCombo = 0;
@@ -77,6 +78,13 @@ class StackSimulation {
   int get perfects => _perfects;
   double get speed => _speed;
 
+  /// Second Chance was used in this run.
+  bool get revived => _revived;
+
+  /// Second Chance is possible: the run just failed and was never revived
+  /// (at most once per run).
+  bool get canRevive => _phase == GamePhase.failed && !_revived;
+
   /// World y at the bottom of the view (smoothed).
   double get cameraY => _cameraY;
   double get elapsed => _elapsed;
@@ -91,6 +99,7 @@ class StackSimulation {
     maxCombo: _maxCombo,
     completed: _phase == GamePhase.completed,
     duration: Duration(microseconds: (_elapsed * 1e6).round()),
+    revived: _revived,
   );
 
   /// Events since the last call.
@@ -114,6 +123,18 @@ class StackSimulation {
       case GamePhase.failed || GamePhase.completed:
         break;
     }
+  }
+
+  /// Second Chance: after a miss, play continues on the same tower with a
+  /// fresh block (the missed one has fallen away). Ignored unless
+  /// [canRevive]. The combo restarts; the score is kept.
+  void revive() {
+    if (!canRevive) return;
+    _revived = true;
+    _phase = GamePhase.playing;
+    _combo = 0;
+    _events.add(const RunRevived());
+    _spawn();
   }
 
   // --- Time ------------------------------------------------------------------------

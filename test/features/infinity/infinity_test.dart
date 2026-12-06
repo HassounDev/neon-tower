@@ -66,13 +66,30 @@ void main() {
     }
 
     // Instant taps: the trimmed blocks soon miss the tower.
-    for (var i = 0; i < 15 && find.text('RUN OVER').evaluate().isEmpty; i++) {
+    for (
+      var i = 0;
+      i < 15 && find.text('SECOND CHANCE?').evaluate().isEmpty;
+      i++
+    ) {
       await tester.tapAt(const Offset(200, 500));
       for (var f = 0; f < 6; f++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
     }
     for (var i = 0; i < 80; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    // A miss first offers Second Chance (no Coins yet: only "No thanks").
+    expect(find.text('SECOND CHANCE?'), findsOneWidget);
+    expect(
+      find.text('A continued run cannot set a new best score.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('NO THANKS'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
     expect(find.text('RUN OVER'), findsOneWidget);

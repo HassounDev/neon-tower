@@ -239,6 +239,36 @@ void main() {
     });
   });
 
+  group('second chance', () {
+    test('continues a failed run once, keeping score and tower', () {
+      final sim = started(r: const GameRules(startWidth: 6));
+      sim.tap(); // miss
+      expect(sim.canRevive, isTrue);
+      sim.drainEvents();
+      sim.revive();
+      expect(sim.phase, GamePhase.playing);
+      expect(sim.revived, isTrue);
+      expect(sim.moving, isNotNull);
+      expect(sim.drainEvents(), [isA<RunRevived>()]);
+      sim.tap(); // misses again
+      expect(sim.phase, GamePhase.failed);
+      expect(sim.canRevive, isFalse, reason: 'at most once per run');
+      sim.revive();
+      expect(sim.phase, GamePhase.failed);
+      expect(sim.result.revived, isTrue);
+    });
+
+    test('is impossible while playing or after completing', () {
+      final sim = started(r: const GameRules(targetHeight: 1));
+      expect(sim.canRevive, isFalse);
+      tapPerfect(sim);
+      expect(sim.phase, GamePhase.completed);
+      sim.revive();
+      expect(sim.phase, GamePhase.completed);
+      expect(sim.result.revived, isFalse);
+    });
+  });
+
   test('deterministic: same seed and same tap steps give the same run', () {
     StackSimulation play(int seed) {
       final sim = StackSimulation(rules: rules, seed: seed)..tap();

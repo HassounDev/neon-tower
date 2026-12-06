@@ -13,6 +13,8 @@ import '../../../shared/widgets/neon_button.dart';
 import '../../../shared/widgets/result_panel.dart';
 import '../../gameplay/domain/run_result.dart';
 import '../../gameplay/presentation/game_view.dart';
+import '../../gameplay/presentation/second_chance_panel.dart';
+import '../../inventory/presentation/inventory_providers.dart';
 import '../../levels/presentation/levels_providers.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../rewards/presentation/rewards_providers.dart';
@@ -35,6 +37,29 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
   RunResult? _result;
   bool _newBest = false;
   Reward _reward = Reward.none;
+  GameViewHandle _handle = GameViewHandle();
+
+  /// A failed run waiting for the Second Chance decision.
+  RunResult? _pendingFailure;
+
+  void _onRunEnded(RunResult result) {
+    if (!result.revived) {
+      setState(() => _pendingFailure = result);
+      return;
+    }
+    _onFinished(result);
+  }
+
+  void _revive() {
+    setState(() => _pendingFailure = null);
+    _handle.revive();
+  }
+
+  void _declineSecondChance() {
+    final failure = _pendingFailure;
+    setState(() => _pendingFailure = null);
+    if (failure != null) _onFinished(failure);
+  }
 
   /// A different tower every run (seeded from the clock; fixed in tests).
   int _newSeed() =>
@@ -69,6 +94,8 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
     _result = null;
     _newBest = false;
     _reward = Reward.none;
+    _pendingFailure = null;
+    _handle = GameViewHandle();
   });
 
   @override
@@ -85,9 +112,20 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
               rules: InfinityMode.rules,
               seed: _seed,
               bestScore: best,
-              onFinished: _onFinished,
+              palette: paletteFor(
+                ref.watch(equippedSkinProvider),
+                NeonColors.blockCycle,
+              ),
+              handle: _handle,
+              onFinished: _onRunEnded,
               onQuit: () => context.go(AppRoutes.home),
             ),
+            if (_pendingFailure != null)
+              SecondChancePanel(
+                fairnessNote: context.l10n.secondChanceInfinityNote,
+                onRevive: _revive,
+                onDecline: _declineSecondChance,
+              ),
             if (result != null) _resultPanel(context, result, best),
           ],
         ),

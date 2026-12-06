@@ -53,3 +53,8 @@ final class RunFailed extends GameEvent {
 final class TargetReached extends GameEvent {
   const TargetReached();
 }
+
+/// The player used Second Chance: the run continues after a miss.
+final class RunRevived extends GameEvent {
+  const RunRevived();
+}

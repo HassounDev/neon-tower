@@ -404,5 +404,110 @@
         "type": "int"
       }
     }
+  },
+  "skinNeon": "Neon",
+  "@skinNeon": {
+    "description": "Default skin name."
+  },
+  "skinSunset": "Sunset",
+  "@skinSunset": {
+    "description": "Skin name."
+  },
+  "skinIce": "Ice",
+  "@skinIce": {
+    "description": "Skin name."
+  },
+  "skinToxic": "Toxic",
+  "@skinToxic": {
+    "description": "Skin name."
+  },
+  "skinGold": "Gold",
+  "@skinGold": {
+    "description": "Skin name."
+  },
+  "skinPrism": "Prism",
+  "@skinPrism": {
+    "description": "Premium skin name."
+  },
+  "skinAurora": "Aurora",
+  "@skinAurora": {
+    "description": "Premium skin name."
+  },
+  "skinVoid": "Void",
+  "@skinVoid": {
+    "description": "Premium skin name."
+  },
+  "lockerExplanation": "Skins change the colours of your tower in every mode. They are purely cosmetic.",
+  "@lockerExplanation": {
+    "description": "Locker intro text."
+  },
+  "lockerEquip": "Equip",
+  "@lockerEquip": {
+    "description": "Button: use this owned skin."
+  },
+  "lockerEquipped": "Equipped",
+  "@lockerEquipped": {
+    "description": "The skin in use."
+  },
+  "shopBuy": "Buy",
+  "@shopBuy": {
+    "description": "Button: confirm buying an item."
+  },
+  "shopConfirmBuy": "Buy for {amount} {currency}?",
+  "@shopConfirmBuy": {
+    "description": "Purchase confirmation with virtual currency.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "shopBought": "{item} unlocked and equipped",
+  "@shopBought": {
+    "description": "After buying a skin.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "actionCancel": "Cancel",
+  "@actionCancel": {
+    "description": "Generic cancel button."
+  },
+  "secondChanceTitle": "Second Chance?",
+  "@secondChanceTitle": {
+    "description": "Offer after a miss."
+  },
+  "secondChanceExplanation": "Continue this tower once with a new block.",
+  "@secondChanceExplanation": {
+    "description": "What Second Chance does."
+  },
+  "secondChanceLevelNote": "A continued run can complete the level with 1 star only.",
+  "@secondChanceLevelNote": {
+    "description": "Fairness limit in levels."
+  },
+  "secondChanceInfinityNote": "A continued run cannot set a new best score.",
+  "@secondChanceInfinityNote": {
+    "description": "Fairness limit in Infinity Mode."
+  },
+  "secondChancePay": "Continue · {amount} {currency}",
+  "@secondChancePay": {
+    "description": "Button: pay to continue.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "secondChanceDecline": "No thanks",
+  "@secondChanceDecline": {
+    "description": "Button: show the result instead."
   }
 }

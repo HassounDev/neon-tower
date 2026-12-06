@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:neon_tower/app/router/app_routes.dart';
@@ -9,6 +10,9 @@ import 'package:neon_tower/features/levels/presentation/level_play_screen.dart';
 import 'package:neon_tower/features/levels/presentation/levels_providers.dart';
 import 'package:neon_tower/features/levels/presentation/levels_screen.dart';
 import 'package:neon_tower/features/profile/data/shared_prefs_player_stats_repository.dart';
+import 'package:neon_tower/features/wallet/domain/economy_config.dart';
+import 'package:neon_tower/features/wallet/domain/wallet.dart';
+import 'package:neon_tower/features/wallet/presentation/wallet_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/test_app.dart';
@@ -132,6 +136,78 @@ void main() {
     expect(find.text('Level 2'), findsOneWidget);
     expect(find.text('LEVEL COMPLETE'), findsNothing);
     expect(find.text('TAP TO START'), findsOneWidget);
+  });
+
+  testWidgets('Second Chance: pay 300 Coins, continue, finish with 1 star', (
+    tester,
+  ) async {
+    // Level 1 of a catalog where the first block always misses, then (after
+    // the revive) every drop is perfect.
+    final missThenPerfect = LevelCatalog([
+      LevelDefinition(
+        id: LevelDefinition.idFor(1, 1),
+        world: 1,
+        number: 1,
+        targetHeight: 2,
+        startWidth: 6,
+        baseSpeed: 30,
+        speedPerBlock: 0,
+        maxSpeed: 30,
+        perfectTolerance: 0.01,
+        twoStarPerfects: 1,
+        threeStarPerfects: 2,
+      ),
+    ]);
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final prefs = await testPreferences();
+    await tester.pumpWidget(
+      testApp(
+        prefs,
+        extra: [levelCatalogProvider.overrideWithValue(missThenPerfect)],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Navigator).first),
+    );
+    await tester.runAsync(
+      () => container
+          .read(walletServiceProvider)
+          .grant(
+            id: 'seed',
+            kind: LedgerKind.adjustment,
+            reward: const Reward(coins: 300),
+            sourceRef: 'test',
+          ),
+    );
+    GoRouter.of(
+      tester.element(find.byType(Navigator).first),
+    ).go(AppRoutes.level('w1-l01'));
+    await transition(tester);
+
+    await tester.tapAt(const Offset(200, 500)); // start
+    await frames(tester, 3);
+    await tester.tapAt(const Offset(200, 500)); // miss
+    await frames(tester, 80);
+    expect(find.text('SECOND CHANCE?'), findsOneWidget);
+    expect(
+      find.text('A continued run can complete the level with 1 star only.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('CONTINUE · 300 COINS'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await frames(tester, 5);
+    expect(find.text('SECOND CHANCE?'), findsNothing);
+    expect(
+      (await tester.runAsync(
+        () => container.read(ledgerRepositoryProvider).balance(),
+      ))!.coins,
+      0,
+    );
   });
 
   testWidgets('quit from the pause menu returns to the map', (tester) async {

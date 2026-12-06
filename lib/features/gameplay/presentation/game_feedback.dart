@@ -31,6 +31,7 @@ class GameFeedback {
         TowerRegrew() => (SoundEffect.regrow, null),
         RunFailed() => (SoundEffect.gameOver, haptics.heavy),
         TargetReached() => (SoundEffect.levelComplete, haptics.medium),
+        RunRevived() => (SoundEffect.regrow, haptics.medium),
       };
       if (soundEnabled) sound.play(effect).ignore();
       if (hapticsEnabled && haptic != null) haptic().ignore();

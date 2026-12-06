@@ -14,7 +14,9 @@ import '../../../shared/widgets/result_panel.dart';
 import '../../../shared/widgets/star_row.dart';
 import '../../gameplay/domain/run_result.dart';
 import '../../gameplay/presentation/game_view.dart';
+import '../../gameplay/presentation/second_chance_panel.dart';
 import '../../infinity/presentation/infinity_providers.dart';
+import '../../inventory/presentation/inventory_providers.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../rewards/presentation/rewards_providers.dart';
 import '../../wallet/domain/economy_config.dart';
@@ -40,6 +42,10 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
   int _stars = 0;
   bool _improved = false;
   Reward _reward = Reward.none;
+  GameViewHandle _handle = GameViewHandle();
+
+  /// A failed run waiting for the Second Chance decision.
+  RunResult? _pendingFailure;
 
   @override
   void didUpdateWidget(LevelPlayScreen oldWidget) {
@@ -51,7 +57,28 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
       _stars = 0;
       _improved = false;
       _reward = Reward.none;
+      _pendingFailure = null;
+      _handle = GameViewHandle();
     }
+  }
+
+  void _onRunEnded(LevelDefinition level, RunResult result) {
+    if (!result.completed && !result.revived) {
+      setState(() => _pendingFailure = result);
+      return;
+    }
+    _onFinished(level, result);
+  }
+
+  void _revive() {
+    setState(() => _pendingFailure = null);
+    _handle.revive();
+  }
+
+  void _declineSecondChance(LevelDefinition level) {
+    final failure = _pendingFailure;
+    setState(() => _pendingFailure = null);
+    if (failure != null) _onFinished(level, failure);
   }
 
   Future<void> _onFinished(LevelDefinition level, RunResult result) async {
@@ -93,6 +120,8 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
     _stars = 0;
     _improved = false;
     _reward = Reward.none;
+    _pendingFailure = null;
+    _handle = GameViewHandle();
   });
 
   @override
@@ -119,8 +148,12 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
               key: ValueKey('${level.id}#$_attempt'),
               rules: level.toRules(),
               seed: catalog.indexOf(level.id) * 7919 + _attempt,
-              palette: theme.palette,
-              onFinished: (r) => _onFinished(level, r),
+              palette: paletteFor(
+                ref.watch(equippedSkinProvider),
+                theme.palette,
+              ),
+              handle: _handle,
+              onFinished: (r) => _onRunEnded(level, r),
               onQuit: () => context.go(AppRoutes.levels),
             ),
             SafeArea(
@@ -137,6 +170,12 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
                 ),
               ),
             ),
+            if (_pendingFailure != null)
+              SecondChancePanel(
+                fairnessNote: context.l10n.secondChanceLevelNote,
+                onRevive: _revive,
+                onDecline: () => _declineSecondChance(level),
+              ),
             if (result != null) _resultPanel(context, level, result),
           ],
         ),

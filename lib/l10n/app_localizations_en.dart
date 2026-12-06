@@ -298,4 +298,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String dailyDay(int day) {
     return 'Day $day';
   }
+
+  @override
+  String get skinNeon => 'Neon';
+
+  @override
+  String get skinSunset => 'Sunset';
+
+  @override
+  String get skinIce => 'Ice';
+
+  @override
+  String get skinToxic => 'Toxic';
+
+  @override
+  String get skinGold => 'Gold';
+
+  @override
+  String get skinPrism => 'Prism';
+
+  @override
+  String get skinAurora => 'Aurora';
+
+  @override
+  String get skinVoid => 'Void';
+
+  @override
+  String get lockerExplanation =>
+      'Skins change the colours of your tower in every mode. They are purely cosmetic.';
+
+  @override
+  String get lockerEquip => 'Equip';
+
+  @override
+  String get lockerEquipped => 'Equipped';
+
+  @override
+  String get shopBuy => 'Buy';
+
+  @override
+  String shopConfirmBuy(String amount, String currency) {
+    return 'Buy for $amount $currency?';
+  }
+
+  @override
+  String shopBought(String item) {
+    return '$item unlocked and equipped';
+  }
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get secondChanceTitle => 'Second Chance?';
+
+  @override
+  String get secondChanceExplanation =>
+      'Continue this tower once with a new block.';
+
+  @override
+  String get secondChanceLevelNote =>
+      'A continued run can complete the level with 1 star only.';
+
+  @override
+  String get secondChanceInfinityNote =>
+      'A continued run cannot set a new best score.';
+
+  @override
+  String secondChancePay(String amount, String currency) {
+    return 'Continue · $amount $currency';
+  }
+
+  @override
+  String get secondChanceDecline => 'No thanks';
 }

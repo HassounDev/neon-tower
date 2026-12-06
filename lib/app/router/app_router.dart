@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/l10n/l10n.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/infinity/presentation/infinity_screen.dart';
+import '../../features/inventory/presentation/locker_screen.dart';
 import '../../features/levels/presentation/level_play_screen.dart';
 import '../../features/levels/presentation/levels_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -54,10 +55,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           placeholder(AppRoutes.shop, (l) => l.homeShop, Icons.storefront),
           placeholder(AppRoutes.missions, (l) => l.homeMissions, Icons.flag),
-          placeholder(
-            AppRoutes.inventory,
-            (l) => l.homeInventory,
-            Icons.inventory_2,
+          GoRoute(
+            path: child(AppRoutes.inventory),
+            builder: (context, state) => const LockerScreen(),
           ),
           GoRoute(
             path: child(AppRoutes.profile),

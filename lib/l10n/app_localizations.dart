@@ -595,6 +595,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Day {day}'**
   String dailyDay(int day);
+
+  /// Default skin name.
+  ///
+  /// In en, this message translates to:
+  /// **'Neon'**
+  String get skinNeon;
+
+  /// Skin name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get skinSunset;
+
+  /// Skin name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice'**
+  String get skinIce;
+
+  /// Skin name.
+  ///
+  /// In en, this message translates to:
+  /// **'Toxic'**
+  String get skinToxic;
+
+  /// Skin name.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get skinGold;
+
+  /// Premium skin name.
+  ///
+  /// In en, this message translates to:
+  /// **'Prism'**
+  String get skinPrism;
+
+  /// Premium skin name.
+  ///
+  /// In en, this message translates to:
+  /// **'Aurora'**
+  String get skinAurora;
+
+  /// Premium skin name.
+  ///
+  /// In en, this message translates to:
+  /// **'Void'**
+  String get skinVoid;
+
+  /// Locker intro text.
+  ///
+  /// In en, this message translates to:
+  /// **'Skins change the colours of your tower in every mode. They are purely cosmetic.'**
+  String get lockerExplanation;
+
+  /// Button: use this owned skin.
+  ///
+  /// In en, this message translates to:
+  /// **'Equip'**
+  String get lockerEquip;
+
+  /// The skin in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipped'**
+  String get lockerEquipped;
+
+  /// Button: confirm buying an item.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get shopBuy;
+
+  /// Purchase confirmation with virtual currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy for {amount} {currency}?'**
+  String shopConfirmBuy(String amount, String currency);
+
+  /// After buying a skin.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} unlocked and equipped'**
+  String shopBought(String item);
+
+  /// Generic cancel button.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// Offer after a miss.
+  ///
+  /// In en, this message translates to:
+  /// **'Second Chance?'**
+  String get secondChanceTitle;
+
+  /// What Second Chance does.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue this tower once with a new block.'**
+  String get secondChanceExplanation;
+
+  /// Fairness limit in levels.
+  ///
+  /// In en, this message translates to:
+  /// **'A continued run can complete the level with 1 star only.'**
+  String get secondChanceLevelNote;
+
+  /// Fairness limit in Infinity Mode.
+  ///
+  /// In en, this message translates to:
+  /// **'A continued run cannot set a new best score.'**
+  String get secondChanceInfinityNote;
+
+  /// Button: pay to continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue · {amount} {currency}'**
+  String secondChancePay(String amount, String currency);
+
+  /// Button: show the result instead.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get secondChanceDecline;
 }
 
 class _AppLocalizationsDelegate
