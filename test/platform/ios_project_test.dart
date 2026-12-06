@@ -40,6 +40,21 @@ void main() {
     );
   });
 
+  // Apps built with the iOS 27 SDK must use the UIScene lifecycle or they do
+  // not launch (TestFlight build 0.1.0 (2) opened to nothing, 2026-12-06).
+  test('UIScene lifecycle with FlutterSceneDelegate', () {
+    expect(infoPlist, contains('<key>UIApplicationSceneManifest</key>'));
+    expect(infoPlist, contains('<string>FlutterSceneDelegate</string>'));
+    final appDelegate = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    expect(appDelegate, contains('FlutterImplicitEngineDelegate'));
+    expect(
+      appDelegate,
+      contains(
+        'GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)',
+      ),
+    );
+  });
+
   test('iPhone only', () {
     final families = settings('TARGETED_DEVICE_FAMILY');
     expect(families, hasLength(3));
