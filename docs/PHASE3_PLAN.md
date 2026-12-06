@@ -19,6 +19,7 @@ credentials).
 | 3.3 Sinks | ✅ 7 skins + Locker; Second Chance (engine `revive()`, fairness rules enforced) | `lib/features/inventory`, `gameplay` |
 | 3.4 Shop & purchases | ✅ StoreKit 2 gateway, `PurchaseCoordinator` (server-verified crediting, unfinished on transient failure, reconciliation), shop with packs / bundles / promotions (visibility), fakes | `lib/features/shop`, `lib/features/purchases`, `lib/infrastructure/{store,backend,auth}` |
 | 3.6 Firebase client | ✅ firebase_core 5.1.0, firebase_auth 7.0.1, cloud_functions 7.0.1, firebase_remote_config 7.0.1 (iOS SDK pinned 12.19.0 like Muslim Prayer); background `FirebaseInitializer`; anonymous sign-in; `appAccountToken` = UUIDv5(uid) (tested equal to the server); Remote Config for `economy_config`, `shop_promotions`, `purchases_enabled`; `FunctionsBackendApi`; "Firebase config" Xcode build phase | `lib/infrastructure/{firebase,auth,backend,remote_config}`, `ios/scripts/firebase_config.sh` |
+| 3.7 Server online (dev) | ✅ 2026-12-06: Firestore `(default)` Standard in europe-west1 (production rules, no paid backups); rules + indexes deployed; `verifyPurchase`, `listPurchases`, `appStoreNotifications` deployed (Node 22, 2nd gen, europe-west1; image cleanup policy 1 day). Verified live: unauthenticated calls → 401, client Firestore read → 403, notification GET → 405 / forged → 400, signed-in forged transaction → `rejected: invalid signature`, `listPurchases` → empty. Notifications URL: `https://europe-west1-neon-tower-dev.cloudfunctions.net/appStoreNotifications` | `firebase deploy --project dev` |
 | 3.5 Backend | ✅ Functions `verifyPurchase`, `listPurchases`, `appStoreNotifications`; `firestore.rules`; unit tests (local) + Firestore-emulator crediting / rules tests (GitHub Actions `functions.yml`) | `functions/`, `firestore.rules` |
 
 Notes:
@@ -317,7 +318,7 @@ shown as unavailable) without any approval beyond this plan.
 | A2 | ✅ `neon-tower-dev` on Blaze (billing account "Mon compte de facturation", EUR), budget alert €25/month at 50/90/100 % — 2026-12-06; prod later | **Enable Blaze** on both projects (required to deploy Cloud Functions and use Secret Manager), with a budget alert | Paid service | Before 3.7 |
 | A3 | Paid Applications Agreement, banking and tax in App Store Connect | Financial (you only) | Before 3.8 |
 | A4 | Create the IAP products in App Store Connect (I can fill the forms in the browser once D3 is approved; you confirm each) | Real products | 3.8 |
-| A5 | In-App Purchase key (.p8) + key id + issuer id → Secret Manager (you paste it) | Credential | 3.7 |
+| A5 | Not needed for 3.7: verification uses Apple's public root certificates (`functions/certs/`); a key is only required to call the App Store Server API, which the app does not use yet | In-App Purchase key (.p8) + key id + issuer id → Secret Manager (you paste it) | Credential | 3.7 |
 | A6 | Sandbox tester Apple Account(s) | Account creation (you) | 3.8 |
 | A8 | Java 21 (e.g. Temurin 21) on the Mac to run the Firestore emulator tests locally; until then they run only in GitHub Actions | Tool install | Optional |
 | A7 | Node.js 22 on the Mac for the Functions emulator to match the Node 22 runtime (Node 20.19.4 installed; 20 is end-of-life). Alternative: keep Node 20 locally, emulator warns but runs | Tool install | Before 3.5 |
