@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'core/environment/app_environment.dart';
+import 'features/purchases/presentation/purchases_providers.dart';
 import 'features/wallet/presentation/wallet_providers.dart';
 import 'infrastructure/audio/sound_service.dart';
 import 'infrastructure/storage/shared_preferences_provider.dart';
@@ -26,6 +27,12 @@ Future<void> main() async {
     ],
   );
 
+  // App Store transactions are handled from the very start, so purchases
+  // re-delivered by StoreKit (interrupted, Ask to Buy) are never missed.
+  // Listened (not just read), like Muslim Prayer's privacy enforcer: the
+  // coordinator must stay alive for the whole session.
+  container.listen(purchaseCoordinatorProvider, (_, _) {});
+
   // Loads the sound effects in the background (first frame never waits).
   container.read(soundServiceProvider).preload().ignore();
 
@@ -38,7 +45,9 @@ Future<void> main() async {
 
   // Remote economy numbers: fetched after the first frame, never awaited;
   // offline or without Firebase the stored / default values stay active.
-  WidgetsBinding.instance.addPostFrameCallback(
-    (_) => container.read(economyConfigProvider.notifier).refresh().ignore(),
-  );
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    container.read(economyConfigProvider.notifier).refresh().ignore();
+    // Credits any purchase the server credited but this device missed.
+    container.read(purchaseCoordinatorProvider).reconcile().ignore();
+  });
 }

@@ -103,5 +103,21 @@
   "secondChanceLevelNote": "Une partie continuée ne peut terminer le niveau qu’avec 1 étoile.",
   "secondChanceInfinityNote": "Une partie continuée ne peut pas établir de nouveau record.",
   "secondChancePay": "Continuer · {amount} {currency}",
-  "secondChanceDecline": "Non merci"
+  "secondChanceDecline": "Non merci",
+  "shopOffers": "Offres spéciales",
+  "shopSkins": "Skins",
+  "shopPackCoins": "{amount} pièces",
+  "shopPackGems": "{amount} gemmes",
+  "shopStarterBundle": "Pack de départ",
+  "shopMegaBundle": "Méga pack",
+  "shopPromo": "Offre limitée",
+  "shopBestValue": "Meilleure offre",
+  "shopIncludesSkin": "Inclut le skin {skin}",
+  "shopUnavailable": "Indisponible",
+  "shopStoreUnavailable": "Les achats intégrés ne sont pas encore disponibles. Le reste de la boutique fonctionne avec les pièces et les gemmes.",
+  "shopAccountNotice": "Les pièces et gemmes achetées ne sont créditées qu’après confirmation du paiement par l’App Store.",
+  "shopPurchaseCredited": "Achat crédité : +{coins} pièces, +{gems} gemmes",
+  "shopPurchasePending": "En attente d’approbation…",
+  "shopPurchaseAwaiting": "Paiement reçu. Il sera crédité dès qu’il pourra être vérifié.",
+  "shopPurchaseFailed": "L’achat n’a pas pu aboutir."
 }

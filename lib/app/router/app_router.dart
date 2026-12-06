@@ -10,6 +10,7 @@ import '../../features/levels/presentation/level_play_screen.dart';
 import '../../features/levels/presentation/levels_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/shop/presentation/shop_screen.dart';
 import '../../features/wallet/presentation/wallet_screen.dart';
 import '../../shared/widgets/placeholder_screen.dart';
 import 'app_routes.dart';
@@ -17,7 +18,7 @@ import 'app_routes.dart';
 /// The app router, created once for the app's lifetime (settings changes
 /// rebuild `MaterialApp.router` without recreating it).
 ///
-/// Shop, missions and inventory are [PlaceholderScreen]s until Phases 3–4.
+/// Missions is a [PlaceholderScreen] until Phase 4.
 final appRouterProvider = Provider<GoRouter>((ref) {
   String child(String path) => path.substring(1); // '/shop' → 'shop'
 
@@ -53,7 +54,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          placeholder(AppRoutes.shop, (l) => l.homeShop, Icons.storefront),
+          GoRoute(
+            path: child(AppRoutes.shop),
+            builder: (context, state) => const ShopScreen(),
+          ),
           placeholder(AppRoutes.missions, (l) => l.homeMissions, Icons.flag),
           GoRoute(
             path: child(AppRoutes.inventory),

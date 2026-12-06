@@ -69,8 +69,8 @@ void main() {
     expect(find.byType(InfinityScreen), findsNothing);
   });
 
-  for (final (label, title) in [('Shop', 'Shop'), ('Missions', 'Missions')]) {
-    testWidgets('$label shortcut opens its (Phase 3–4) screen', (tester) async {
+  for (final (label, title) in [('Missions', 'Missions')]) {
+    testWidgets('$label shortcut opens its (Phase 4) screen', (tester) async {
       usePhoneSize(tester);
       await tester.pumpWidget(testApp(await testPreferences()));
       await tester.pumpAndSettle();

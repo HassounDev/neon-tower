@@ -509,5 +509,92 @@
   "secondChanceDecline": "No thanks",
   "@secondChanceDecline": {
     "description": "Button: show the result instead."
+  },
+  "shopOffers": "Special offers",
+  "@shopOffers": {
+    "description": "Shop section: bundles and promotions."
+  },
+  "shopSkins": "Skins",
+  "@shopSkins": {
+    "description": "Shop section: tower skins."
+  },
+  "shopPackCoins": "{amount} Coins",
+  "@shopPackCoins": {
+    "description": "Coins pack title.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPackGems": "{amount} Gems",
+  "@shopPackGems": {
+    "description": "Gems pack title.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shopStarterBundle": "Starter bundle",
+  "@shopStarterBundle": {
+    "description": "One-time bundle title."
+  },
+  "shopMegaBundle": "Mega bundle",
+  "@shopMegaBundle": {
+    "description": "Large bundle title."
+  },
+  "shopPromo": "Limited offer",
+  "@shopPromo": {
+    "description": "Promotional pack title."
+  },
+  "shopBestValue": "Best value",
+  "@shopBestValue": {
+    "description": "Highlight badge on a pack."
+  },
+  "shopIncludesSkin": "Includes the {skin} skin",
+  "@shopIncludesSkin": {
+    "description": "Bundle content line.",
+    "placeholders": {
+      "skin": {
+        "type": "String"
+      }
+    }
+  },
+  "shopUnavailable": "Unavailable",
+  "@shopUnavailable": {
+    "description": "Price button when a pack cannot be bought now."
+  },
+  "shopStoreUnavailable": "Store purchases are not available yet. Everything else in the shop works with Coins and Gems.",
+  "@shopStoreUnavailable": {
+    "description": "Notice while purchases cannot be verified."
+  },
+  "shopAccountNotice": "Purchased Coins and Gems are credited only after the App Store confirms the payment.",
+  "@shopAccountNotice": {
+    "description": "Footer explaining server verification."
+  },
+  "shopPurchaseCredited": "Purchase credited: +{coins} Coins, +{gems} Gems",
+  "@shopPurchaseCredited": {
+    "description": "After a verified purchase.",
+    "placeholders": {
+      "coins": {
+        "type": "String"
+      },
+      "gems": {
+        "type": "String"
+      }
+    }
+  },
+  "shopPurchasePending": "Waiting for approval…",
+  "@shopPurchasePending": {
+    "description": "Ask to Buy / pending payment."
+  },
+  "shopPurchaseAwaiting": "Payment received. It will be credited as soon as it can be verified.",
+  "@shopPurchaseAwaiting": {
+    "description": "Paid but verification deferred."
+  },
+  "shopPurchaseFailed": "The purchase could not be completed.",
+  "@shopPurchaseFailed": {
+    "description": "Purchase error."
   }
 }

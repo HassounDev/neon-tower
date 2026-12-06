@@ -372,4 +372,63 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get secondChanceDecline => 'Non merci';
+
+  @override
+  String get shopOffers => 'Offres spéciales';
+
+  @override
+  String get shopSkins => 'Skins';
+
+  @override
+  String shopPackCoins(String amount) {
+    return '$amount pièces';
+  }
+
+  @override
+  String shopPackGems(String amount) {
+    return '$amount gemmes';
+  }
+
+  @override
+  String get shopStarterBundle => 'Pack de départ';
+
+  @override
+  String get shopMegaBundle => 'Méga pack';
+
+  @override
+  String get shopPromo => 'Offre limitée';
+
+  @override
+  String get shopBestValue => 'Meilleure offre';
+
+  @override
+  String shopIncludesSkin(String skin) {
+    return 'Inclut le skin $skin';
+  }
+
+  @override
+  String get shopUnavailable => 'Indisponible';
+
+  @override
+  String get shopStoreUnavailable =>
+      'Les achats intégrés ne sont pas encore disponibles. Le reste de la boutique fonctionne avec les pièces et les gemmes.';
+
+  @override
+  String get shopAccountNotice =>
+      'Les pièces et gemmes achetées ne sont créditées qu’après confirmation du paiement par l’App Store.';
+
+  @override
+  String shopPurchaseCredited(String coins, String gems) {
+    return 'Achat crédité : +$coins pièces, +$gems gemmes';
+  }
+
+  @override
+  String get shopPurchasePending => 'En attente d’approbation…';
+
+  @override
+  String get shopPurchaseAwaiting =>
+      'Paiement reçu. Il sera crédité dès qu’il pourra être vérifié.';
+
+  @override
+  String get shopPurchaseFailed => 'L’achat n’a pas pu aboutir.';
 }

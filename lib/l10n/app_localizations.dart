@@ -721,6 +721,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No thanks'**
   String get secondChanceDecline;
+
+  /// Shop section: bundles and promotions.
+  ///
+  /// In en, this message translates to:
+  /// **'Special offers'**
+  String get shopOffers;
+
+  /// Shop section: tower skins.
+  ///
+  /// In en, this message translates to:
+  /// **'Skins'**
+  String get shopSkins;
+
+  /// Coins pack title.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} Coins'**
+  String shopPackCoins(String amount);
+
+  /// Gems pack title.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} Gems'**
+  String shopPackGems(String amount);
+
+  /// One-time bundle title.
+  ///
+  /// In en, this message translates to:
+  /// **'Starter bundle'**
+  String get shopStarterBundle;
+
+  /// Large bundle title.
+  ///
+  /// In en, this message translates to:
+  /// **'Mega bundle'**
+  String get shopMegaBundle;
+
+  /// Promotional pack title.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited offer'**
+  String get shopPromo;
+
+  /// Highlight badge on a pack.
+  ///
+  /// In en, this message translates to:
+  /// **'Best value'**
+  String get shopBestValue;
+
+  /// Bundle content line.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes the {skin} skin'**
+  String shopIncludesSkin(String skin);
+
+  /// Price button when a pack cannot be bought now.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get shopUnavailable;
+
+  /// Notice while purchases cannot be verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Store purchases are not available yet. Everything else in the shop works with Coins and Gems.'**
+  String get shopStoreUnavailable;
+
+  /// Footer explaining server verification.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased Coins and Gems are credited only after the App Store confirms the payment.'**
+  String get shopAccountNotice;
+
+  /// After a verified purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase credited: +{coins} Coins, +{gems} Gems'**
+  String shopPurchaseCredited(String coins, String gems);
+
+  /// Ask to Buy / pending payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval…'**
+  String get shopPurchasePending;
+
+  /// Paid but verification deferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received. It will be credited as soon as it can be verified.'**
+  String get shopPurchaseAwaiting;
+
+  /// Purchase error.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase could not be completed.'**
+  String get shopPurchaseFailed;
 }
 
 class _AppLocalizationsDelegate

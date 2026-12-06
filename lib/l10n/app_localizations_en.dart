@@ -371,4 +371,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get secondChanceDecline => 'No thanks';
+
+  @override
+  String get shopOffers => 'Special offers';
+
+  @override
+  String get shopSkins => 'Skins';
+
+  @override
+  String shopPackCoins(String amount) {
+    return '$amount Coins';
+  }
+
+  @override
+  String shopPackGems(String amount) {
+    return '$amount Gems';
+  }
+
+  @override
+  String get shopStarterBundle => 'Starter bundle';
+
+  @override
+  String get shopMegaBundle => 'Mega bundle';
+
+  @override
+  String get shopPromo => 'Limited offer';
+
+  @override
+  String get shopBestValue => 'Best value';
+
+  @override
+  String shopIncludesSkin(String skin) {
+    return 'Includes the $skin skin';
+  }
+
+  @override
+  String get shopUnavailable => 'Unavailable';
+
+  @override
+  String get shopStoreUnavailable =>
+      'Store purchases are not available yet. Everything else in the shop works with Coins and Gems.';
+
+  @override
+  String get shopAccountNotice =>
+      'Purchased Coins and Gems are credited only after the App Store confirms the payment.';
+
+  @override
+  String shopPurchaseCredited(String coins, String gems) {
+    return 'Purchase credited: +$coins Coins, +$gems Gems';
+  }
+
+  @override
+  String get shopPurchasePending => 'Waiting for approval…';
+
+  @override
+  String get shopPurchaseAwaiting =>
+      'Payment received. It will be credited as soon as it can be verified.';
+
+  @override
+  String get shopPurchaseFailed => 'The purchase could not be completed.';
 }
