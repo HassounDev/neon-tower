@@ -119,5 +119,10 @@
   "shopPurchaseCredited": "Achat crédité : +{coins} pièces, +{gems} gemmes",
   "shopPurchasePending": "En attente d’approbation…",
   "shopPurchaseAwaiting": "Paiement reçu. Il sera crédité dès qu’il pourra être vérifié.",
-  "shopPurchaseFailed": "L’achat n’a pas pu aboutir."
+  "shopPurchaseFailed": "L’achat n’a pas pu aboutir.",
+  "adsWatchToContinue": "Regarder une pub pour continuer",
+  "adsUnavailable": "Publicité indisponible",
+  "adsNotFinished": "La publicité n’a pas été terminée : pas de seconde chance.",
+  "settingsAdPrivacy": "Choix de confidentialité publicitaire",
+  "settingsAdsDiagnostics": "Diagnostic des publicités (développement)"
 }

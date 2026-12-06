@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router/app_routes.dart';
+import '../../../core/environment/app_environment.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../infrastructure/haptics/haptics_service.dart';
 import '../../../shared/theme/neon_spacing.dart';
 import '../../../shared/widgets/neon_background.dart';
+import '../../ads/presentation/ads_providers.dart';
 import '../domain/game_settings.dart';
 import 'settings_controller.dart';
 
@@ -16,6 +20,8 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
+    final ads = ref.watch(adsControllerProvider);
+    final development = ref.watch(appEnvironmentProvider).isDevelopment;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -65,6 +71,23 @@ class SettingsScreen extends ConsumerWidget {
                       controller.setLanguage(selection.single.language),
                 ),
               ),
+              // Required by UMP in GDPR regions: change or withdraw consent.
+              if (ads.consent.privacyOptionsRequired || development)
+                const Divider(height: NeonSpacing.xl),
+              if (ads.consent.privacyOptionsRequired)
+                ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: Text(l10n.settingsAdPrivacy),
+                  onTap: () => ref
+                      .read(adsControllerProvider.notifier)
+                      .showPrivacyOptions(),
+                ),
+              if (development)
+                ListTile(
+                  leading: const Icon(Icons.bug_report_outlined),
+                  title: Text(l10n.settingsAdsDiagnostics),
+                  onTap: () => context.go(AppRoutes.adsDiagnostics),
+                ),
             ],
           ),
         ),
