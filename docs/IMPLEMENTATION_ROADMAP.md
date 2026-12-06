@@ -30,6 +30,7 @@ decisions are unchanged (ARCHITECTURE.md).
 | **3** Economy & monetization | 🚧 Steps 3.1–3.7 implemented (server live on neon-tower-dev), awaiting your TestFlight review ([PHASE3_PLAN.md](PHASE3_PLAN.md)); D1–D4 approved; A1–A8 pending | Coins and Gems wallet; earning and spending; Gems → Coins exchange; shop; Coins / Gems packs; combined bundles; promotional offers; Apple In-App Purchases; StoreKit Sandbox testing; server-side purchase verification |
 | **4** Backend & engagement | Planned | Firebase Authentication, Firestore, Cloud Functions, Remote Config; cloud player synchronization; account recovery with Sign in with Apple; daily rewards; missions; loyalty and engagement features |
 | **5** Analytics & optimization | Planned | Firebase Analytics (consent-gated) and crash reporting; gameplay and economy balancing; performance optimization; retention metrics; security review; complete regression testing |
+| **Ads** (parallel workstream) | 🚧 Plan ready, awaiting approval of AD1–AD7 ([ADS_PLAN.md](ADS_PLAN.md)) | AdMob with mediation (AdMob + AppLovin at launch), UMP consent and ATT, rewarded Second Chance, paced interstitials after results, remote configuration, diagnostics. Started 2026-12-06, parallel to Phase 3.8; supersedes the earlier "no AdMob before Phase 4" rule |
 | **6** App Store launch | Planned | Final UI/UX polish; app icon and launch screen; App Store screenshots and metadata; privacy and compliance checks; TestFlight final acceptance; App Review submission; production release |
 
 ## Phase details
@@ -60,6 +61,13 @@ Phase 4: Phase 3 therefore introduces the minimal Firebase foundation
 part:** creating the Firebase projects and enabling the Blaze (billing) plan;
 App Store Connect Paid Applications Agreement, products and In-App Purchase
 key (credentials).
+
+### Workstream Ads — AdMob mediation
+
+Decided 2026-12-06: AdMob with mediation starts now, in parallel to Phase 3.8
+(Apple IAP, unchanged). It does not modify the economy or purchases. Steps
+Ads.1–Ads.5 and the decisions to approve are in [ADS_PLAN.md](ADS_PLAN.md).
+Production ads stay hard-disabled until launch approval (Phase 6).
 
 ### Phase 4 — Backend & engagement
 
@@ -105,4 +113,5 @@ submission and release.
 | R8 | Paid Apps Agreement / tax not ready blocks IAP testing | Medium / Medium | Start the agreement before Phase 3 |
 | R9 | App Review: currency/IAP rules, "copycat" concerns for a stacking game | Medium / Medium | Original art, levels/worlds, neon identity; no imitation of existing games |
 | R10 | Codemagic / macOS Actions minutes | Medium / Low | Builds on demand or on tags |
+| R12 | Ads hurt retention or break policy | Medium / Medium | Rewarded opt-in only; interstitial paced (1 per 3 runs) at natural breaks; remote kill switch ([ADS_PLAN.md](ADS_PLAN.md) §9) |
 | R11 | `xcode: latest` changes under us (Xcode 27 broke the first builds) | Medium / Medium | Platform tests guard pod targets and UIScene; read release notes when a build breaks |

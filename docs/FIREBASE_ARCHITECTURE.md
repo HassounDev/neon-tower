@@ -124,9 +124,10 @@ is for display only.
 
 Same consent-first model as Muslim Prayer (off until granted, whitelist of
 events). Candidate events: `run_end` (mode, height bucket), `level_complete`
-(level id), `shop_view`, `purchase_verified` (product id). No IDFA, no ATT
-prompt needed while no tracking/ads exist. Privacy label must be updated
-accordingly. [Manual]
+(level id), `shop_view`, `purchase_verified` (product id). Analytics never
+uses the IDFA and is independent of ads consent. The ATT prompt, if
+approved, belongs to the ads workstream (ADS_PLAN.md §5). Privacy label must
+be updated accordingly. [Manual]
 
 ## 8. Offline behaviour
 

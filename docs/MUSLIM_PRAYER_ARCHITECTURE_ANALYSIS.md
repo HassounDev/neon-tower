@@ -177,7 +177,7 @@ Codemagic signing flow; docs-per-topic in `docs/`.
 | Backend writes | none | Cloud Functions (wallet, IAP verification) | Server-authoritative economy. |
 | Firebase services | Core, Analytics, Crashlytics, Remote Config | + Auth (anonymous), Firestore, Functions | Sync + verification. |
 | Local DB | Drift for Quran data | Drift for wallet ledger / outbox / inventory | Transactions + migrations. |
-| Ads | AdMob (google_mobile_ads) | **None** in MVP | AdMob unavailable. |
+| Ads | AdMob (google_mobile_ads) | AdMob **with mediation** (decided 2026-12-06, see ADS_PLAN.md) | Originally none in MVP; superseded. |
 | Bottom tabs shell | yes | Probably not: game home → full-screen routes | Game UX; decided in Phase 1. |
 | Localization | 6 languages incl. RTL | Same mechanism; start with en + fr | Lower scope; mechanism kept. |
 | Architecture tests | none | Import-boundary test | Cheap guard for the separation rules. |
