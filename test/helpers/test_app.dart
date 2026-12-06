@@ -30,10 +30,11 @@ List<Override> testOverrides(
   SharedPreferences preferences, {
   FakeHapticsService? haptics,
   FakeSoundService? sound,
+  DateTime Function()? clock,
 }) => [
   sharedPreferencesProvider.overrideWithValue(preferences),
   appEnvironmentProvider.overrideWithValue(AppEnvironment.development),
-  clockProvider.overrideWithValue(() => testNow),
+  clockProvider.overrideWithValue(clock ?? () => testNow),
   hapticsServiceProvider.overrideWithValue(haptics ?? FakeHapticsService()),
   soundServiceProvider.overrideWithValue(sound ?? FakeSoundService()),
   // In-memory database (one per test app), closed with the container.
@@ -49,17 +50,24 @@ List<Override> testOverrides(
 ProviderContainer testContainer(
   SharedPreferences preferences, {
   List<Override> extra = const [],
-}) => ProviderContainer(overrides: [...testOverrides(preferences), ...extra]);
+  DateTime Function()? clock,
+}) => ProviderContainer(
+  overrides: [
+    ...testOverrides(preferences, clock: clock),
+    ...extra,
+  ],
+);
 
 /// The full app wired like `main()`.
 Widget testApp(
   SharedPreferences preferences, {
   FakeHapticsService? haptics,
   FakeSoundService? sound,
+  DateTime Function()? clock,
   List<Override> extra = const [],
 }) => ProviderScope(
   overrides: [
-    ...testOverrides(preferences, haptics: haptics, sound: sound),
+    ...testOverrides(preferences, haptics: haptics, sound: sound, clock: clock),
     ...extra,
   ],
   child: const NeonTowerApp(),

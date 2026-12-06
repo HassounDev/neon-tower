@@ -10,6 +10,7 @@ import '../../../shared/theme/neon_spacing.dart';
 import '../../../shared/widgets/neon_background.dart';
 import '../../../shared/widgets/neon_button.dart';
 import '../../infinity/presentation/infinity_providers.dart';
+import '../../rewards/presentation/daily_reward_sheet.dart';
 import '../../wallet/presentation/wallet_widgets.dart';
 
 /// Main menu: title, Play (Infinity), Levels, and the secondary sections.
@@ -33,6 +34,7 @@ class HomeScreen extends ConsumerWidget {
                   children: [
                     WalletBar(onTap: () => context.go(AppRoutes.wallet)),
                     const Spacer(),
+                    const DailyRewardButton(),
                     IconButton(
                       tooltip: l10n.homeSettings,
                       icon: const Icon(Icons.settings),

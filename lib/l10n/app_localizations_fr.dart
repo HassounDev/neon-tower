@@ -278,4 +278,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ledgerAdjustment => 'Ajustement';
+
+  @override
+  String get dailyTitle => 'Récompense du jour';
+
+  @override
+  String get dailyAvailable => 'Récompense du jour disponible';
+
+  @override
+  String get dailyExplanation =>
+      'Revenez chaque jour : le jour 7 donne des gemmes. Un jour manqué fait recommencer au jour 1.';
+
+  @override
+  String get dailyClaim => 'Récupérer';
+
+  @override
+  String get dailyComeBack => 'Revenez demain';
+
+  @override
+  String dailyDay(int day) {
+    return 'Jour $day';
+  }
 }

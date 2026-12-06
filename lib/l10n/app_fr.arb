@@ -76,5 +76,11 @@
   "ledgerSpend": "Dépense en jeu",
   "ledgerExchange": "Échange",
   "ledgerRefund": "Remboursement",
-  "ledgerAdjustment": "Ajustement"
+  "ledgerAdjustment": "Ajustement",
+  "dailyTitle": "Récompense du jour",
+  "dailyAvailable": "Récompense du jour disponible",
+  "dailyExplanation": "Revenez chaque jour : le jour 7 donne des gemmes. Un jour manqué fait recommencer au jour 1.",
+  "dailyClaim": "Récupérer",
+  "dailyComeBack": "Revenez demain",
+  "dailyDay": "Jour {day}"
 }

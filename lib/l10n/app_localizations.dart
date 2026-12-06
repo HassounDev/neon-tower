@@ -559,6 +559,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adjustment'**
   String get ledgerAdjustment;
+
+  /// Daily reward sheet title / button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reward'**
+  String get dailyTitle;
+
+  /// Tooltip when today's reward can be claimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reward ready'**
+  String get dailyAvailable;
+
+  /// Daily reward rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back every day: day 7 gives Gems. Missing a day restarts at day 1.'**
+  String get dailyExplanation;
+
+  /// Button: collect today's reward.
+  ///
+  /// In en, this message translates to:
+  /// **'Claim'**
+  String get dailyClaim;
+
+  /// Disabled button once today's reward is collected.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back tomorrow'**
+  String get dailyComeBack;
+
+  /// Day of the 7-day cycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String dailyDay(int day);
 }
 
 class _AppLocalizationsDelegate

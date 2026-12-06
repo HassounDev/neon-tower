@@ -375,5 +375,34 @@
   "ledgerAdjustment": "Adjustment",
   "@ledgerAdjustment": {
     "description": "History line: correction."
+  },
+  "dailyTitle": "Daily reward",
+  "@dailyTitle": {
+    "description": "Daily reward sheet title / button tooltip."
+  },
+  "dailyAvailable": "Daily reward ready",
+  "@dailyAvailable": {
+    "description": "Tooltip when today's reward can be claimed."
+  },
+  "dailyExplanation": "Come back every day: day 7 gives Gems. Missing a day restarts at day 1.",
+  "@dailyExplanation": {
+    "description": "Daily reward rules."
+  },
+  "dailyClaim": "Claim",
+  "@dailyClaim": {
+    "description": "Button: collect today's reward."
+  },
+  "dailyComeBack": "Come back tomorrow",
+  "@dailyComeBack": {
+    "description": "Disabled button once today's reward is collected."
+  },
+  "dailyDay": "Day {day}",
+  "@dailyDay": {
+    "description": "Day of the 7-day cycle.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
   }
 }

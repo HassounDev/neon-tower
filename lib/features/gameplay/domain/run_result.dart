@@ -7,6 +7,7 @@ class RunResult {
     required this.maxCombo,
     required this.completed,
     required this.duration,
+    this.revived = false,
   });
 
   /// Blocks placed on top of the base.
@@ -19,6 +20,11 @@ class RunResult {
   final bool completed;
   final Duration duration;
 
+  /// The run continued after a miss with Second Chance. Revived runs cannot
+  /// earn 2–3 stars, raise the best score or unlock milestones (fairness
+  /// rule, docs/PHASE3_PLAN.md §5).
+  final bool revived;
+
   @override
   bool operator ==(Object other) =>
       other is RunResult &&
@@ -27,14 +33,22 @@ class RunResult {
       other.perfects == perfects &&
       other.maxCombo == maxCombo &&
       other.completed == completed &&
-      other.duration == duration;
+      other.duration == duration &&
+      other.revived == revived;
 
   @override
-  int get hashCode =>
-      Object.hash(height, score, perfects, maxCombo, completed, duration);
+  int get hashCode => Object.hash(
+    height,
+    score,
+    perfects,
+    maxCombo,
+    completed,
+    duration,
+    revived,
+  );
 
   @override
   String toString() =>
       'RunResult(height $height, score $score, perfects $perfects, '
-      'maxCombo $maxCombo, completed $completed)';
+      'maxCombo $maxCombo, completed $completed, revived $revived)';
 }

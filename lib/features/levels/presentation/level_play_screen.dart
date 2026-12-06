@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,7 +14,11 @@ import '../../../shared/widgets/result_panel.dart';
 import '../../../shared/widgets/star_row.dart';
 import '../../gameplay/domain/run_result.dart';
 import '../../gameplay/presentation/game_view.dart';
+import '../../infinity/presentation/infinity_providers.dart';
 import '../../profile/presentation/profile_providers.dart';
+import '../../rewards/presentation/rewards_providers.dart';
+import '../../wallet/domain/economy_config.dart';
+import '../../wallet/presentation/wallet_widgets.dart';
 import '../domain/level_definition.dart';
 import 'levels_providers.dart';
 import 'levels_screen.dart';
@@ -33,6 +39,7 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
   RunResult? _result;
   int _stars = 0;
   bool _improved = false;
+  Reward _reward = Reward.none;
 
   @override
   void didUpdateWidget(LevelPlayScreen oldWidget) {
@@ -43,20 +50,41 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
       _result = null;
       _stars = 0;
       _improved = false;
+      _reward = Reward.none;
     }
   }
 
   Future<void> _onFinished(LevelDefinition level, RunResult result) async {
-    final stars = level.starsFor(result);
+    // Fairness: a run continued with Second Chance completes the level but
+    // earns at most one star.
+    final earned = level.starsFor(result);
+    final stars = result.revived ? min(earned, 1) : earned;
     setState(() {
       _result = result;
       _stars = stars;
     });
-    final improved = await ref
-        .read(levelProgressControllerProvider.notifier)
-        .record(level.id, stars);
+    final progress = ref.read(levelProgressControllerProvider.notifier);
+    final previousStars = ref
+        .read(levelProgressControllerProvider)
+        .starsOf(level.id);
+    final improved = await progress.record(level.id, stars);
     await ref.read(playerStatsControllerProvider.notifier).record(result);
-    if (mounted && improved) setState(() => _improved = true);
+    final reward = await ref
+        .read(runRewardsProvider)
+        .forLevel(
+          result: result,
+          levelId: level.id,
+          world: level.world,
+          previousStars: previousStars,
+          newStars: max(previousStars, stars),
+          infinityBest: ref.read(bestScoreControllerProvider),
+          totalStars: ref.read(levelProgressControllerProvider).totalStars,
+        );
+    if (!mounted) return;
+    setState(() {
+      _improved = improved;
+      _reward = reward;
+    });
   }
 
   void _retry() => setState(() {
@@ -64,6 +92,7 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
     _result = null;
     _stars = 0;
     _improved = false;
+    _reward = Reward.none;
   });
 
   @override
@@ -132,6 +161,10 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
             value: '${result.height} / ${level.targetHeight}',
           ),
           ResultLine(label: l10n.resultScore, value: '${result.score}'),
+          if (!_reward.isEmpty) ...[
+            const SizedBox(height: NeonSpacing.md),
+            RewardLine(coins: _reward.coins, gems: _reward.gems),
+          ],
         ],
         actions: [
           NeonButton(
@@ -162,6 +195,10 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
               context,
             ).textTheme.labelLarge?.copyWith(color: NeonColors.coin),
           ),
+        ],
+        if (!_reward.isEmpty) ...[
+          const SizedBox(height: NeonSpacing.md),
+          RewardLine(coins: _reward.coins, gems: _reward.gems),
         ],
         const SizedBox(height: NeonSpacing.lg),
         ResultLine(label: l10n.resultScore, value: '${result.score}'),

@@ -13,7 +13,11 @@ import '../../../shared/widgets/neon_button.dart';
 import '../../../shared/widgets/result_panel.dart';
 import '../../gameplay/domain/run_result.dart';
 import '../../gameplay/presentation/game_view.dart';
+import '../../levels/presentation/levels_providers.dart';
 import '../../profile/presentation/profile_providers.dart';
+import '../../rewards/presentation/rewards_providers.dart';
+import '../../wallet/domain/economy_config.dart';
+import '../../wallet/presentation/wallet_widgets.dart';
 import '../domain/infinity_mode.dart';
 import 'infinity_providers.dart';
 
@@ -30,6 +34,7 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
   int _attempt = 0;
   RunResult? _result;
   bool _newBest = false;
+  Reward _reward = Reward.none;
 
   /// A different tower every run (seeded from the clock; fixed in tests).
   int _newSeed() =>
@@ -37,11 +42,25 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
 
   Future<void> _onFinished(RunResult result) async {
     setState(() => _result = result);
-    final newBest = await ref
-        .read(bestScoreControllerProvider.notifier)
-        .record(result.score);
+    // Fairness: a run continued with Second Chance never sets a best score.
+    final newBest =
+        !result.revived &&
+        await ref
+            .read(bestScoreControllerProvider.notifier)
+            .record(result.score);
     await ref.read(playerStatsControllerProvider.notifier).record(result);
-    if (mounted && newBest) setState(() => _newBest = true);
+    final reward = await ref
+        .read(runRewardsProvider)
+        .forInfinity(
+          result: result,
+          infinityBest: ref.read(bestScoreControllerProvider),
+          totalStars: ref.read(levelProgressControllerProvider).totalStars,
+        );
+    if (!mounted) return;
+    setState(() {
+      _newBest = newBest;
+      _reward = reward;
+    });
   }
 
   void _retry() => setState(() {
@@ -49,6 +68,7 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
     _seed = _newSeed() + _attempt;
     _result = null;
     _newBest = false;
+    _reward = Reward.none;
   });
 
   @override
@@ -94,6 +114,10 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
             l10n.resultNewBest.toUpperCase(),
             style: theme.textTheme.labelLarge?.copyWith(color: NeonColors.coin),
           ),
+        if (!_reward.isEmpty) ...[
+          const SizedBox(height: NeonSpacing.md),
+          RewardLine(coins: _reward.coins, gems: _reward.gems),
+        ],
         const SizedBox(height: NeonSpacing.lg),
         ResultLine(label: l10n.resultHeight, value: '${result.height}'),
         ResultLine(label: l10n.resultPerfects, value: '${result.perfects}'),

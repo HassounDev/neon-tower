@@ -277,4 +277,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ledgerAdjustment => 'Adjustment';
+
+  @override
+  String get dailyTitle => 'Daily reward';
+
+  @override
+  String get dailyAvailable => 'Daily reward ready';
+
+  @override
+  String get dailyExplanation =>
+      'Come back every day: day 7 gives Gems. Missing a day restarts at day 1.';
+
+  @override
+  String get dailyClaim => 'Claim';
+
+  @override
+  String get dailyComeBack => 'Come back tomorrow';
+
+  @override
+  String dailyDay(int day) {
+    return 'Day $day';
+  }
 }
