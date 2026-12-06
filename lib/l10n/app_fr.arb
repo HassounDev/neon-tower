@@ -19,5 +19,13 @@
   "settingsLanguageSystem": "Système",
   "stateLoading": "Chargement…",
   "stateErrorTitle": "Une erreur est survenue",
-  "actionRetry": "Réessayer"
+  "actionRetry": "Réessayer",
+  "gameTapToStart": "Touchez pour commencer",
+  "gamePerfect": "Parfait",
+  "gamePerfectCombo": "Parfait ×{combo}",
+  "gameBest": "Record {score}",
+  "gamePause": "Pause",
+  "gamePaused": "Pause",
+  "gameResume": "Reprendre",
+  "gameQuit": "Quitter"
 }

@@ -21,6 +21,10 @@ class FakeHapticsService implements HapticsService {
 /// Records the sound effects the app asks for.
 class FakeSoundService implements SoundService {
   final played = <SoundEffect>[];
+  var preloaded = false;
+
+  @override
+  Future<void> preload() async => preloaded = true;
 
   @override
   Future<void> play(SoundEffect effect) async => played.add(effect);

@@ -1,43 +1,125 @@
 {
   "@@locale": "en",
   "appTitle": "NEON TOWER",
-  "@appTitle": { "description": "Game name. Kept in Latin capitals in every language." },
+  "@appTitle": {
+    "description": "Game name. Kept in Latin capitals in every language."
+  },
   "homeTagline": "Stack. Glow. Climb.",
-  "@homeTagline": { "description": "Short slogan under the title on the home screen." },
+  "@homeTagline": {
+    "description": "Short slogan under the title on the home screen."
+  },
   "homePlay": "Play",
-  "@homePlay": { "description": "Main button: starts an Infinity run." },
+  "@homePlay": {
+    "description": "Main button: starts an Infinity run."
+  },
   "homeLevels": "Levels",
-  "@homeLevels": { "description": "Button opening the level map." },
+  "@homeLevels": {
+    "description": "Button opening the level map."
+  },
   "homeShop": "Shop",
-  "@homeShop": { "description": "Button opening the shop." },
+  "@homeShop": {
+    "description": "Button opening the shop."
+  },
   "homeMissions": "Missions",
-  "@homeMissions": { "description": "Button opening daily and weekly missions." },
+  "@homeMissions": {
+    "description": "Button opening daily and weekly missions."
+  },
   "homeInventory": "Inventory",
-  "@homeInventory": { "description": "Button opening owned skins and boosters." },
+  "@homeInventory": {
+    "description": "Button opening owned skins and boosters."
+  },
   "homeProfile": "Profile",
-  "@homeProfile": { "description": "Button opening player statistics." },
+  "@homeProfile": {
+    "description": "Button opening player statistics."
+  },
   "homeSettings": "Settings",
-  "@homeSettings": { "description": "Tooltip / label of the settings button." },
+  "@homeSettings": {
+    "description": "Tooltip / label of the settings button."
+  },
   "modeInfinity": "Infinity",
-  "@modeInfinity": { "description": "Name of the endless game mode." },
+  "@modeInfinity": {
+    "description": "Name of the endless game mode."
+  },
   "comingSoonTitle": "Coming soon",
-  "@comingSoonTitle": { "description": "Title of a screen that is not built yet." },
+  "@comingSoonTitle": {
+    "description": "Title of a screen that is not built yet."
+  },
   "comingSoonMessage": "This floor of the tower is still under construction.",
-  "@comingSoonMessage": { "description": "Message of a screen that is not built yet." },
+  "@comingSoonMessage": {
+    "description": "Message of a screen that is not built yet."
+  },
   "settingsTitle": "Settings",
-  "@settingsTitle": { "description": "Settings screen title." },
+  "@settingsTitle": {
+    "description": "Settings screen title."
+  },
   "settingsSound": "Sound effects",
-  "@settingsSound": { "description": "Switch: game sound effects on/off." },
+  "@settingsSound": {
+    "description": "Switch: game sound effects on/off."
+  },
   "settingsHaptics": "Haptics",
-  "@settingsHaptics": { "description": "Switch: vibration feedback on/off." },
+  "@settingsHaptics": {
+    "description": "Switch: vibration feedback on/off."
+  },
   "settingsLanguage": "Language",
-  "@settingsLanguage": { "description": "Section title: app language." },
+  "@settingsLanguage": {
+    "description": "Section title: app language."
+  },
   "settingsLanguageSystem": "System",
-  "@settingsLanguageSystem": { "description": "Language option: follow the device language." },
+  "@settingsLanguageSystem": {
+    "description": "Language option: follow the device language."
+  },
   "stateLoading": "Loading…",
-  "@stateLoading": { "description": "Shown while content loads." },
+  "@stateLoading": {
+    "description": "Shown while content loads."
+  },
   "stateErrorTitle": "Something went wrong",
-  "@stateErrorTitle": { "description": "Title of a generic error state." },
+  "@stateErrorTitle": {
+    "description": "Title of a generic error state."
+  },
   "actionRetry": "Retry",
-  "@actionRetry": { "description": "Button: try the failed action again." }
+  "@actionRetry": {
+    "description": "Button: try the failed action again."
+  },
+  "gameTapToStart": "Tap to start",
+  "@gameTapToStart": {
+    "description": "Prompt before the first tap of a run."
+  },
+  "gamePerfect": "Perfect",
+  "@gamePerfect": {
+    "description": "Pop-up when a block lands exactly on the one below."
+  },
+  "gamePerfectCombo": "Perfect ×{combo}",
+  "@gamePerfectCombo": {
+    "description": "Pop-up for consecutive perfect drops.",
+    "placeholders": {
+      "combo": {
+        "type": "int"
+      }
+    }
+  },
+  "gameBest": "Best {score}",
+  "@gameBest": {
+    "description": "Best Infinity score, under the current score.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "gamePause": "Pause",
+  "@gamePause": {
+    "description": "Tooltip of the pause button."
+  },
+  "gamePaused": "Paused",
+  "@gamePaused": {
+    "description": "Title of the pause overlay."
+  },
+  "gameResume": "Resume",
+  "@gameResume": {
+    "description": "Button: continue the paused run."
+  },
+  "gameQuit": "Quit",
+  "@gameQuit": {
+    "description": "Button: leave the run."
+  }
 }

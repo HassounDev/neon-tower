@@ -217,6 +217,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get actionRetry;
+
+  /// Prompt before the first tap of a run.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to start'**
+  String get gameTapToStart;
+
+  /// Pop-up when a block lands exactly on the one below.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect'**
+  String get gamePerfect;
+
+  /// Pop-up for consecutive perfect drops.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect ×{combo}'**
+  String gamePerfectCombo(int combo);
+
+  /// Best Infinity score, under the current score.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {score}'**
+  String gameBest(int score);
+
+  /// Tooltip of the pause button.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get gamePause;
+
+  /// Title of the pause overlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get gamePaused;
+
+  /// Button: continue the paused run.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get gameResume;
+
+  /// Button: leave the run.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get gameQuit;
 }
 
 class _AppLocalizationsDelegate

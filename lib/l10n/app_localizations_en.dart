@@ -68,4 +68,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionRetry => 'Retry';
+
+  @override
+  String get gameTapToStart => 'Tap to start';
+
+  @override
+  String get gamePerfect => 'Perfect';
+
+  @override
+  String gamePerfectCombo(int combo) {
+    return 'Perfect ×$combo';
+  }
+
+  @override
+  String gameBest(int score) {
+    return 'Best $score';
+  }
+
+  @override
+  String get gamePause => 'Pause';
+
+  @override
+  String get gamePaused => 'Paused';
+
+  @override
+  String get gameResume => 'Resume';
+
+  @override
+  String get gameQuit => 'Quit';
 }
