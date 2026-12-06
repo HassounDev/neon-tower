@@ -1,0 +1,23 @@
+{
+  "@@locale": "fr",
+  "appTitle": "NEON TOWER",
+  "homeTagline": "Empile. Brille. Grimpe.",
+  "homePlay": "Jouer",
+  "homeLevels": "Niveaux",
+  "homeShop": "Boutique",
+  "homeMissions": "Missions",
+  "homeInventory": "Inventaire",
+  "homeProfile": "Profil",
+  "homeSettings": "Réglages",
+  "modeInfinity": "Infini",
+  "comingSoonTitle": "Bientôt disponible",
+  "comingSoonMessage": "Cet étage de la tour est encore en construction.",
+  "settingsTitle": "Réglages",
+  "settingsSound": "Effets sonores",
+  "settingsHaptics": "Vibrations",
+  "settingsLanguage": "Langue",
+  "settingsLanguageSystem": "Système",
+  "stateLoading": "Chargement…",
+  "stateErrorTitle": "Une erreur est survenue",
+  "actionRetry": "Réessayer"
+}

@@ -1,0 +1,82 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// Guards the iOS project decisions of Phase 1 (docs/PROJECT_AUDIT.md,
+/// approved 2026-12-06): iOS only, iPhone only, portrait, bundle ID
+/// com.allcomp.neontower, iOS 15.0 minimum (StoreKit 2, Firebase), no ads.
+void main() {
+  final project = File(
+    'ios/Runner.xcodeproj/project.pbxproj',
+  ).readAsStringSync();
+  final infoPlist = File('ios/Runner/Info.plist').readAsStringSync();
+
+  List<String> settings(String key) => RegExp(
+    '$key = ([^;]+);',
+  ).allMatches(project).map((m) => m.group(1)!.trim()).toList();
+
+  test('bundle identifier', () {
+    expect(settings('PRODUCT_BUNDLE_IDENTIFIER').toSet(), {
+      'com.allcomp.neontower',
+      'com.allcomp.neontower.RunnerTests',
+    });
+  });
+
+  test('iOS 15.0 deployment target in every configuration', () {
+    final targets = settings('IPHONEOS_DEPLOYMENT_TARGET');
+    expect(targets, hasLength(3), reason: 'Debug, Release, Profile');
+    expect(targets, everyElement('15.0'));
+    expect(
+      File('ios/Podfile').readAsStringSync(),
+      contains("platform :ios, '15.0'"),
+    );
+  });
+
+  test('iPhone only', () {
+    final families = settings('TARGETED_DEVICE_FAMILY');
+    expect(families, hasLength(3));
+    expect(families, everyElement('1'));
+  });
+
+  test('portrait only, NEON TOWER display name, export compliance', () {
+    final orientations = RegExp(
+      r'<key>UISupportedInterfaceOrientations</key>\s*<array>(.*?)</array>',
+      dotAll: true,
+    ).firstMatch(infoPlist)!.group(1)!;
+    expect(
+      RegExp(
+        r'<string>([^<]+)</string>',
+      ).allMatches(orientations).map((m) => m.group(1)),
+      ['UIInterfaceOrientationPortrait'],
+    );
+    expect(infoPlist, isNot(contains('UISupportedInterfaceOrientations~ipad')));
+    expect(
+      infoPlist,
+      matches(RegExp(r'<key>CFBundleDisplayName</key>\s*<string>NEON TOWER<')),
+    );
+    expect(
+      infoPlist,
+      matches(RegExp(r'<key>ITSAppUsesNonExemptEncryption</key>\s*<false/>')),
+    );
+  });
+
+  test('no Android platform and no advertising SDK', () {
+    expect(Directory('android').existsSync(), isFalse);
+    expect(infoPlist, isNot(contains('GADApplicationIdentifier')));
+    expect(
+      File('pubspec.yaml').readAsStringSync(),
+      isNot(matches(RegExp(r'^\s+google_mobile_ads:', multiLine: true))),
+    );
+  });
+
+  test('Flutter pinned to the version CI and Codemagic use', () {
+    const pinned = '3.38.10';
+    for (final file in [
+      '.github/workflows/ci.yml',
+      '.github/workflows/ios-build.yml',
+      'codemagic.yaml',
+    ]) {
+      expect(File(file).readAsStringSync(), contains(pinned), reason: file);
+    }
+  });
+}

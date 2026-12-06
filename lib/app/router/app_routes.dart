@@ -1,0 +1,12 @@
+/// Route paths. Navigate with `context.go(AppRoutes.x)`; never hardcode paths
+/// in widgets. Every screen is a child of home, so Back always returns there.
+abstract final class AppRoutes {
+  static const home = '/';
+  static const playInfinity = '/play/infinity';
+  static const levels = '/levels';
+  static const shop = '/shop';
+  static const missions = '/missions';
+  static const inventory = '/inventory';
+  static const profile = '/profile';
+  static const settings = '/settings';
+}

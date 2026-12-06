@@ -1,0 +1,9 @@
+# Flutter gen-l10n configuration. Run `flutter gen-l10n` (or `flutter pub get`)
+# to regenerate lib/l10n/app_localizations*.dart from the ARB files.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+# A unit test enforces that every ARB file has exactly the keys of app_en.arb.
+untranslated-messages-file: build/l10n_untranslated.json

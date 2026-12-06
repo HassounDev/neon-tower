@@ -1,0 +1,136 @@
+# Codemagic: signed iOS builds → TestFlight (the primary channel for all
+# device testing: gameplay, UI, performance, sound, haptics, IAP sandbox).
+# Setup: docs/CI_CD_ARCHITECTURE.md and docs/TESTFLIGHT_SETUP.md.
+#
+# Signing uses NEON TOWER's OWN App Store Connect API key and its own Apple
+# Distribution certificate (CERTIFICATE_PRIVATE_KEY generated for this app)
+# and App Store profile, created/reused through the API — nothing is stored
+# in the repository and nothing is shared with Muslim Prayer.
+#
+# Both workflows only upload to App Store Connect; neither submits the app
+# for review or releases it.
+
+definitions:
+  environment: &ios_environment
+    flutter: 3.38.10 # pinned — must match pubspec.yaml and GitHub Actions
+    xcode: latest
+    cocoapods: default
+
+  scripts:
+    - &install
+      name: Install dependencies
+      script: |
+        flutter pub get
+        # Refresh the CocoaPods spec index (recent pods).
+        pod repo update
+    - &analyze_test
+      name: Analyze and test
+      script: |
+        flutter analyze
+        flutter test
+    - &firebase_config
+      name: Firebase config (optional)
+      script: |
+        #!/usr/bin/env bash
+        # FIREBASE_TARGET = dev | prod. Without the variable for that target
+        # the app is built without Firebase, which is fully supported.
+        set -eu
+        VAR="FIREBASE_IOS_$(echo "$FIREBASE_TARGET" | tr '[:lower:]' '[:upper:]')_PLIST_B64"
+        VALUE="${!VAR:-}"
+        if [ -n "$VALUE" ]; then
+          mkdir -p "ios/Firebase/$FIREBASE_TARGET"
+          echo "$VALUE" | base64 --decode > "ios/Firebase/$FIREBASE_TARGET/GoogleService-Info.plist"
+          echo "Firebase ($FIREBASE_TARGET) configured."
+        else
+          echo "No Firebase config for $FIREBASE_TARGET: building without Firebase."
+        fi
+    - &signing
+      name: Set up code signing
+      script: |
+        set -euo pipefail
+        keychain initialize
+        # Creates the distribution certificate (from CERTIFICATE_PRIVATE_KEY)
+        # and the App Store profile on the first run, then reuses them.
+        app-store-connect fetch-signing-files "$BUNDLE_ID" \
+          --type IOS_APP_STORE \
+          --create
+        keychain add-certificates
+        xcode-project use-profiles
+        if ! grep -qF "$BUNDLE_ID" /Users/builder/export_options.plist; then
+          echo "ERROR: no App Store provisioning profile was applied for $BUNDLE_ID."
+          echo "Check the neon_tower_app_store variables (docs/TESTFLIGHT_SETUP.md)."
+          exit 1
+        fi
+    - &build_ipa
+      name: Build signed IPA
+      script: |
+        flutter build ipa --release \
+          --build-number="$BUILD_NUMBER" \
+          --dart-define=APP_ENV="$FIREBASE_TARGET" \
+          --export-options-plist=/Users/builder/export_options.plist
+
+  publishing: &publish_to_asc
+    app_store_connect:
+      api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+      key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+      issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+      # Internal testers get builds without Apple review. Set to true later
+      # to send builds to external testers (requires beta review).
+      submit_to_testflight: false
+
+workflows:
+  ios-testflight:
+    name: iOS → TestFlight (development backend)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      <<: *ios_environment
+      groups:
+        # APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_IDENTIFIER,
+        # APP_STORE_CONNECT_PRIVATE_KEY, CERTIFICATE_PRIVATE_KEY
+        - neon_tower_app_store
+        # FIREBASE_IOS_DEV_PLIST_B64, FIREBASE_IOS_PROD_PLIST_B64 (Phase 6)
+        - neon_tower_firebase
+      vars:
+        BUNDLE_ID: com.allcomp.neontower
+        # Acceptance builds talk to the development backend (sandbox IAP).
+        FIREBASE_TARGET: dev
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'v*'
+    scripts:
+      - *install
+      - *analyze_test
+      - *firebase_config
+      - *signing
+      - *build_ipa
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing: *publish_to_asc
+
+  ios-release:
+    name: iOS → App Store Connect (release candidate, production backend)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    # Manual only (no triggering block): start it from the Codemagic UI.
+    environment:
+      <<: *ios_environment
+      groups:
+        - neon_tower_app_store
+        - neon_tower_firebase
+      vars:
+        BUNDLE_ID: com.allcomp.neontower
+        FIREBASE_TARGET: prod
+    scripts:
+      - *install
+      - *analyze_test
+      - *firebase_config
+      - *signing
+      - *build_ipa
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing: *publish_to_asc

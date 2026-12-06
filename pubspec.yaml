@@ -1,0 +1,44 @@
+name: neon_tower
+description: "NEON TOWER: a neon block-stacking arcade game for iPhone."
+publish_to: 'none'
+
+# build-name -> CFBundleShortVersionString, build-number -> CFBundleVersion
+# (Codemagic overrides the build number with $BUILD_NUMBER).
+version: 0.1.0+1
+
+environment:
+  # Pinned like Muslim Prayer: the development Mac (macOS 13) cannot run
+  # Dart >= 3.11. See docs/SETUP.md before changing.
+  sdk: ^3.10.9
+  flutter: ">=3.38.0 <3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State management + dependency injection (manual providers, no codegen).
+  # 3.3.2 is the newest release usable on Flutter 3.38.
+  flutter_riverpod: ^3.3.2
+  # Declarative routing. 17.5.0 is the newest release usable on Flutter 3.38.
+  go_router: ^17.5.0
+  # Locale-aware formatting (version pinned by flutter_localizations).
+  intl: ^0.20.2
+  # Small key-value preferences (settings, consent).
+  shared_preferences: ^2.5.5
+
+  # Added in later phases (docs/IMPLEMENTATION_ROADMAP.md), only when used:
+  # drift (Phase 5), firebase_* / cloud_* (Phases 6-7), in_app_purchase
+  # (Phase 8), an audio package (Phase 3).
+  # Never in the MVP: google_mobile_ads (no advertising).
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # Generates AppLocalizations from lib/l10n/*.arb (see l10n.yaml).
+  generate: true
