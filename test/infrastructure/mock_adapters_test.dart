@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neon_tower/infrastructure/analytics/analytics_service.dart';
+import 'package:neon_tower/infrastructure/audio/audioplayers_sound_service.dart';
 import 'package:neon_tower/infrastructure/audio/sound_service.dart';
 import 'package:neon_tower/infrastructure/haptics/haptics_service.dart';
 import 'package:neon_tower/infrastructure/remote_config/remote_config_service.dart';
@@ -53,23 +54,29 @@ void main() {
     expect(config.getString('missing'), '');
   });
 
-  test('production wiring: platform haptics, mock backend adapters', () {
-    // No overrides: the providers exactly as main() gets them.
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
+  test(
+    'production wiring: platform haptics and audio, mock backend adapters',
+    () {
+      // No overrides: the providers exactly as main() gets them.
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-    expect(
-      container.read(hapticsServiceProvider),
-      isA<FlutterHapticsService>(),
-    );
-    expect(container.read(soundServiceProvider), isA<NoopSoundService>());
-    expect(
-      container.read(analyticsServiceProvider),
-      isA<NoopAnalyticsService>(),
-    );
-    expect(
-      container.read(remoteConfigServiceProvider),
-      isA<NoopRemoteConfigService>(),
-    );
-  });
+      expect(
+        container.read(hapticsServiceProvider),
+        isA<FlutterHapticsService>(),
+      );
+      expect(
+        container.read(soundServiceProvider),
+        isA<AudioplayersSoundService>(),
+      );
+      expect(
+        container.read(analyticsServiceProvider),
+        isA<NoopAnalyticsService>(),
+      );
+      expect(
+        container.read(remoteConfigServiceProvider),
+        isA<NoopRemoteConfigService>(),
+      );
+    },
+  );
 }

@@ -27,6 +27,9 @@ dependencies:
   intl: ^0.20.2
   # Small key-value preferences (settings, consent).
   shared_preferences: ^2.5.5
+  # Sound effects (pooled, low-latency players). 6.7.1 is the newest release
+  # usable on Flutter 3.38.
+  audioplayers: ^6.7.1
 
   # Added in later phases (docs/IMPLEMENTATION_ROADMAP.md), only when used:
   # drift, in_app_purchase and the minimal Firebase backend (Phase 3),
@@ -42,3 +45,6 @@ flutter:
   uses-material-design: true
   # Generates AppLocalizations from lib/l10n/*.arb (see l10n.yaml).
   generate: true
+  assets:
+    # Original synthesized effects (tool/generate_sounds.py).
+    - assets/sounds/
