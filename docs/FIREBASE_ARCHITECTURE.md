@@ -4,7 +4,19 @@ Philosophy copied from Muslim Prayer: Firebase is **optional at runtime**. The
 game starts, plays, earns and spends locally without configuration or network.
 No Firebase project has been created.
 
-## 1. Projects and configuration [Manual]
+## 1. Projects and configuration
+
+**Created 2026-12-06 (A1):** `neon-tower-dev` and `neon-tower-prod`, Spark
+(free) plan, Gemini in Firebase **off**, Google Analytics **off** (Phase 5,
+consent-gated). Each has the iOS app `com.allcomp.neontower` (App Store ID
+6843640434, nicknames "NEON TOWER (dev)" / "NEON TOWER (prod)"), **Anonymous**
+sign-in enabled with auto clean-up **off** (clean-up would delete the
+accounts that own purchases), and Remote Config with an empty template (the
+app's defaults apply). `.firebaserc` aliases: `dev`, `prod`; the default stays
+`demo-neon-tower` so an alias-less command never touches a real project. The
+Google account is now at its project limit.
+
+Original plan:
 
 | Environment | Proposed project | Used by |
 |---|---|---|

@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "demo-neon-tower"
+    "default": "demo-neon-tower",
+    "dev": "neon-tower-dev",
+    "prod": "neon-tower-prod"
   }
 }

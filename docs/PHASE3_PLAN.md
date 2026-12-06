@@ -312,7 +312,7 @@ shown as unavailable) without any approval beyond this plan.
 | D2 | Sinks (§5): skins + Second Chance | ✅ Approved 2026-12-06 | — |
 | D3 | Product ids, grants and price points (§6) | ✅ Approved 2026-12-06, as proposed | — |
 | D4 | Promotions | ✅ Approved 2026-12-06: visibility only (Remote Config windows hide/show promo packs; the server credits any valid Apple transaction, so a purchase made as a window closes is never refused after payment) | — |
-| A1 | Create Firebase projects `neon-tower-dev` / `neon-tower-prod` (free Spark plan), enable Anonymous Auth and Remote Config, add the iOS app, send me nothing secret: the plist files go into Codemagic variables | Manual + approval | Before 3.6 |
+| A1 | ✅ Projects created 2026-12-06 (see FIREBASE_ARCHITECTURE.md §1); remaining: the two plists into Codemagic `neon_tower_firebase` | Create Firebase projects `neon-tower-dev` / `neon-tower-prod` (free Spark plan), enable Anonymous Auth and Remote Config, add the iOS app, send me nothing secret: the plist files go into Codemagic variables | Manual + approval | Before 3.6 |
 | A2 | **Enable Blaze** on both projects (required to deploy Cloud Functions and use Secret Manager), with a budget alert | Paid service | Before 3.7 |
 | A3 | Paid Applications Agreement, banking and tax in App Store Connect | Financial (you only) | Before 3.8 |
 | A4 | Create the IAP products in App Store Connect (I can fill the forms in the browser once D3 is approved; you confirm each) | Real products | 3.8 |
