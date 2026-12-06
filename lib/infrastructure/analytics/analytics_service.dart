@@ -6,8 +6,8 @@
 ///   declared parameters only;
 /// - no identifiers, no advertising signals.
 ///
-/// Phase 1 ships the mock adapter only; the Firebase adapter arrives with the
-/// Firebase projects (Phase 6).
+/// The mock adapter is used until the Firebase adapter arrives (Phase 5,
+/// docs/IMPLEMENTATION_ROADMAP.md).
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,7 +21,7 @@ class AnalyticsEvent {
 }
 
 abstract final class AnalyticsEvents {
-  /// Custom events enabled in the app. Empty until Phase 6; adding one
+  /// Custom events enabled in the app. Empty until Phase 5; adding one
   /// requires documenting it in docs/FIREBASE_ARCHITECTURE.md.
   static const List<AnalyticsEvent> whitelist = [];
 }

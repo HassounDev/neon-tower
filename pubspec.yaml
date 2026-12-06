@@ -29,8 +29,8 @@ dependencies:
   shared_preferences: ^2.5.5
 
   # Added in later phases (docs/IMPLEMENTATION_ROADMAP.md), only when used:
-  # drift (Phase 5), firebase_* / cloud_* (Phases 6-7), in_app_purchase
-  # (Phase 8), an audio package (Phase 3).
+  # drift, in_app_purchase and the minimal Firebase backend (Phase 3),
+  # the rest of Firebase (Phases 4-5).
   # Never in the MVP: google_mobile_ads (no advertising).
 
 dev_dependencies:

@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Remote configuration source, independent of the SDK (same contract as
-/// Muslim Prayer). The game configuration built on it (defaults → last valid
-/// → fetched and validated) arrives with the engine in Phase 2 and the
-/// Firebase adapter in Phase 6.
+/// Muslim Prayer). The Firebase adapter and the remote game configuration
+/// (defaults → last valid → fetched and validated) arrive in Phase 4.
 abstract interface class RemoteConfigService {
   /// Registers the in-app defaults.
   Future<void> setDefaults(Map<String, String> defaults);

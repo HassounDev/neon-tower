@@ -2,8 +2,8 @@
 
 Neon block-stacking arcade game for iPhone (Flutter, iOS only).
 
-Status: **Phase 1 — project foundation.** The app boots to a neon home menu
-with settings; game modes, economy and backend come in later phases
+Status: **Phase 2 — complete game experience** (in progress). Economy,
+backend, analytics and launch follow in Phases 3–6
 (docs/IMPLEMENTATION_ROADMAP.md).
 
 ## Documentation

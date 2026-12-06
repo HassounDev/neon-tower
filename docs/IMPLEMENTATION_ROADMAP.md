@@ -1,38 +1,108 @@
-# NEON TOWER — Implementation Roadmap [Proposed]
+# NEON TOWER — Implementation Roadmap
 
-Estimates are working days for one developer, including tests and docs, with
-iOS validation only through TestFlight. They are estimates, not commitments.
+Consolidated on 2026-12-06: the remaining work is organised in **five major
+phases** (2–6) instead of the original nine. Architecture and technology
+decisions are unchanged (ARCHITECTURE.md).
 
-| Phase | Content | Depends on | Effort | Acceptance criteria |
-|---|---|---|---|---|
-| **0** Audit & architecture | This document set | — | done | Approved by you |
-| **1** Project foundation | `flutter create --platforms=ios`, pins, lints, l10n (en, fr), `app/`, `core/`, `shared/` theme, router, settings, `test_app.dart`, import-rules test, `ci.yml`, `ios-build.yml`, `codemagic.yaml` | 0 | 3–4 | `analyze` clean, tests green locally and in CI, unsigned iOS build green in GitHub Actions |
-| **2** Core engine | Pure-Dart `StackSimulation`, overlap, perfect detection, scoring, difficulty, camera, fixed timestep, seeded RNG; `GameScreen` + `StackPainter` + Ticker loop | 1 | 6–9 | ≥ 95% line coverage on `gameplay/domain`; deterministic replay test; golden tests of key frames |
-| **3** Game feel + first TestFlight | Particles, falling pieces, sound (`SoundService`), haptics, pause/resume, signing setup in Codemagic | 2 + manual Apple setup | 4–6 | TestFlight build installs; 60 fps (120 on ProMotion) on a real iPhone over a 200-block run (Flutter performance overlay / DevTools); no audio lag noticed |
-| **4** Modes | Levels (bundled JSON, goals, stars, unlocks), Infinity (best score) | 2 | 4–6 | All levels completable in tests via scripted taps; progress persists across restarts |
-| **5** Local economy | Drift ledger + outbox, `WalletService` (credit, spend, convert 10 gems → 1,000 coins), rewards, daily reward, missions, inventory, shop (coins/gems items) — offline only | 2, 4 | 7–10 | Wallet invariants tested (no negative balances, idempotent entries); migration test v1; full offline loop playable |
-| **6** Firebase foundation | Dev/prod projects, initializer, anonymous auth, Remote Config `GameConfig`, analytics + crash (consent), iOS plist script | 1, manual Firebase setup | 3–5 | App identical with and without plist; RC rejects invalid config; consent tests |
-| **7** Backend economy | Functions (`claimRewards`, `convertGems`, `buyItem`), Firestore rules, emulator tests, `functions.yml`, client sync | 5, 6, Blaze plan | 6–9 | Rules tests deny client wallet writes; idempotency tests; offline → online sync reconciles |
-| **8** In-App Purchases | Gateway, coordinator, `verifyPurchase`, notifications endpoint, shop IAP UI, sandbox test matrix | 7 + Paid Apps Agreement + products | 6–9 | Every case in IAP_ARCHITECTURE.md §5 passes on TestFlight; no double credit |
-| **9** Polish & store prep | UX, accessibility, l10n review, privacy label, App Store metadata/screenshots, release workflow | all | 5–8 | Release-candidate build on TestFlight; checklist complete |
+## Execution rules (agreed 2026-12-06)
 
-**Total: ≈ 44–66 working days.**
+1. Keep the existing architecture and technology decisions; never restart or
+   rewrite completed phases; preserve working features and existing tests.
+2. Inside an approved phase, work through the subtasks autonomously; run
+   `flutter analyze` and the tests after each milestone and fix issues before
+   moving on.
+3. Stop for approval **only** for a major architectural decision, activating a
+   paid external service, a credential requirement, or a significant security
+   risk.
+4. Small, descriptive, logically separated Git commits. GitHub Actions and
+   Codemagic stay in place.
+5. All device testing through TestFlight; a TestFlight build at the end of
+   each phase when applicable.
+6. At the end of each phase: complete report, then wait for approval.
 
-Parallelisable: phases 4 and 6 once 2 is done; Apple/Firebase manual setup can
-start any time.
+## Phases
+
+| Phase | Status | Scope |
+|---|---|---|
+| **0** Audit & architecture | ✅ Done 2026-12-06 | Environment audit, Muslim Prayer analysis, architecture, CI/CD, Firebase and IAP designs |
+| **1** Project foundation | ✅ Done 2026-12-06 | iOS-only Flutter project, architecture skeleton, theme, navigation, settings, tests, GitHub Actions, Codemagic, first TestFlight build 0.1.0 (3) |
+| **2** Complete game experience | 🚧 In progress | Core gameplay engine; rendering and animations; levels and world progression; Infinity Mode; local progression persistence; sound and haptics; complete playable game |
+| **3** Economy & monetization | Planned | Coins and Gems wallet; earning and spending; Gems → Coins exchange; shop; Coins / Gems packs; combined bundles; promotional offers; Apple In-App Purchases; StoreKit Sandbox testing; server-side purchase verification |
+| **4** Backend & engagement | Planned | Firebase Authentication, Firestore, Cloud Functions, Remote Config; cloud player synchronization; account recovery with Sign in with Apple; daily rewards; missions; loyalty and engagement features |
+| **5** Analytics & optimization | Planned | Firebase Analytics (consent-gated) and crash reporting; gameplay and economy balancing; performance optimization; retention metrics; security review; complete regression testing |
+| **6** App Store launch | Planned | Final UI/UX polish; app icon and launch screen; App Store screenshots and metadata; privacy and compliance checks; TestFlight final acceptance; App Review submission; production release |
+
+## Phase details
+
+### Phase 2 — Complete game experience
+
+| Deliverable | Acceptance criteria |
+|---|---|
+| Pure-Dart engine (`features/gameplay/domain`): moving block, drop, overlap and cut pieces, Perfect Stack with combo and width regrowth, scoring, difficulty curve, camera, fixed timestep, seeded RNG, domain events | Unit tests for every rule; deterministic replay test (same seed + same taps → same run) |
+| Rendering (`features/gameplay/presentation`): Ticker game loop, `CustomPainter` with neon glow, falling pieces, particles, perfect flash, HUD, pause / resume, auto-pause on background | Widget tests drive full runs with a fake clock; no exceptions while painting |
+| Levels (`features/levels`): worlds of hand-tuned levels (target height, width, speed, tolerance), 1–3 stars, sequential unlocks, level map, completion / failure flow | Catalog validity tests; unlock and star tests; every level winnable by a scripted perfect run in tests |
+| Infinity Mode (`features/infinity`): endless run, best score with "new best" | Best score persists across restarts |
+| Local persistence: level stars, best score, player statistics (`features/profile`) | Repository round-trip and corrupted-data tests |
+| Sound (`infrastructure/audio`): original synthesized effects, one audio package behind `SoundService`; haptics; both follow Settings | Feedback gating tests; assets exist for every effect |
+| TestFlight build | Playable on iPhone: home → levels / Infinity → results; smooth on device |
+
+### Phase 3 — Economy & monetization
+
+Local-first wallet (Drift ledger, idempotent entries), rewards for runs,
+Gems → Coins exchange (10 Gems = 1,000 Coins), shop for cosmetics and boosters,
+then Apple IAP (consumable packs, bundles, promotional products) with
+**server-side verification**.
+
+**Dependency to note:** server-side verification needs a backend before
+Phase 4: Phase 3 therefore introduces the minimal Firebase foundation
+(development / production projects, anonymous authentication and the
+`verifyPurchase` Cloud Function). **Approval required before starting that
+part:** creating the Firebase projects and enabling the Blaze (billing) plan;
+App Store Connect Paid Applications Agreement, products and In-App Purchase
+key (credentials).
+
+### Phase 4 — Backend & engagement
+
+Extends the Phase 3 foundation: Firestore sync of wallet / inventory /
+progress, Remote Config `GameConfig`, Sign in with Apple account linking (fixes
+the anonymous-account-loss risk), daily rewards, missions, loyalty features,
+App Check.
+
+### Phase 5 — Analytics & optimization
+
+Consent-gated Firebase Analytics and crash reporting (Muslim Prayer model),
+balancing of difficulty and economy from data, device performance profiling
+on TestFlight, retention metrics, security review (rules, functions, client),
+full regression pass.
+
+### Phase 6 — App Store launch
+
+Final polish, app icon and launch screen, screenshots and metadata (store name
+"Neon Tower Stack"), App Privacy and age rating, final TestFlight acceptance,
+submission and release.
+
+## Mapping from the original roadmap
+
+| Original phase | New phase |
+|---|---|
+| 2 Core engine, 3 Game feel, 4 Modes | 2 |
+| 5 Local economy (wallet, shop), 8 In-App Purchases | 3 |
+| 5 Daily reward / missions, 6 Firebase foundation (auth, Remote Config), 7 Backend economy | 4 (minimal auth + `verifyPurchase` pulled into 3) |
+| 6 Analytics + crash reporting | 5 |
+| 9 Polish & store prep | 6 |
 
 ## Risks
 
 | # | Risk | Likelihood / impact | Mitigation |
 |---|---|---|---|
-| R1 | No local iOS run (macOS 13, no Xcode) → slow feedback on feel/perf | Certain / High | Pure-Dart engine + goldens; frequent TestFlight builds; optional local preview target (decision); a newer Mac (macOS 15+) removes the constraint |
-| R2 | Flutter pinned at 3.38 → older plugins (StoreKit plugin 0.4.13 vs 0.4.17) | Certain / Medium | Review missing fixes in Phase 8; test IAP matrix on device; unpin when hardware allows |
-| R3 | Cloud Functions require Blaze billing | Certain / Low cost | Budget alert; Functions only for economy calls |
-| R4 | Anonymous account lost on reinstall → purchased currency lost | Medium / High (support, reviews) | Sign in with Apple linking before or soon after launch |
+| R1 | No local iOS run (macOS 13, no Xcode) → slow feedback on feel/perf | Certain / High | Pure-Dart engine + widget tests; TestFlight build per phase; a newer Mac (macOS 15+) removes the constraint |
+| R2 | Flutter pinned at 3.38 → older plugins (StoreKit plugin 0.4.13 vs 0.4.17) | Certain / Medium | Review missing fixes in Phase 3; test the IAP matrix on device |
+| R3 | Cloud Functions require Blaze billing | Certain / Low cost | Budget alert; approval before activation (Phase 3) |
+| R4 | Anonymous account lost on reinstall → purchased currency lost | Medium / High | Sign in with Apple linking in Phase 4, before launch |
 | R5 | Offline balance tampering on modified devices | Low / Medium | Server caps; gems server-only; App Check |
-| R6 | Canvas performance insufficient for particles/glow | Low / Medium | Profile in Phase 3; drawAtlas/pre-rendered glow; Flame as fallback |
-| R7 | Audio latency with chosen package | Medium / Low | `SoundService` interface; measure on device in Phase 3 |
-| R8 | Paid Apps Agreement / tax not ready blocks IAP testing | Medium / Medium | Start the agreement now |
-| R9 | App Review: currency/IAP rules, "copycat" concerns for a stacking game | Medium / Medium | Original name, art and mechanics twists (levels, neon theme); no imitation of existing stacking games' look |
-| R10 | Codemagic build minutes / macOS Actions minutes cost | Medium / Low | Tag-triggered builds; iOS check not on every PR |
-| R11 | Workspace path with spaces/trailing space | Low / Medium | Repository at a space-free path |
+| R6 | Canvas performance insufficient for particles/glow | Low / Medium | Profile on TestFlight; cap particles; Flame only as a fallback |
+| R7 | Audio latency | Medium / Low | `SoundService` interface; low-latency player pool; verify on device |
+| R8 | Paid Apps Agreement / tax not ready blocks IAP testing | Medium / Medium | Start the agreement before Phase 3 |
+| R9 | App Review: currency/IAP rules, "copycat" concerns for a stacking game | Medium / Medium | Original art, levels/worlds, neon identity; no imitation of existing games |
+| R10 | Codemagic / macOS Actions minutes | Medium / Low | Builds on demand or on tags |
+| R11 | `xcode: latest` changes under us (Xcode 27 broke the first builds) | Medium / Medium | Platform tests guard pod targets and UIScene; read release notes when a build breaks |

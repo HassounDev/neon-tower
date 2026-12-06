@@ -40,7 +40,7 @@ void main() {
       expect(await analytics.log(runEnd), AnalyticsRejection.noConsent);
     });
 
-    test('the shipped whitelist is empty until Phase 6', () {
+    test('the shipped whitelist is empty until Phase 5', () {
       expect(AnalyticsEvents.whitelist, isEmpty);
     });
   });

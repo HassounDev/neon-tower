@@ -89,7 +89,7 @@ workflows:
         # APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_IDENTIFIER,
         # APP_STORE_CONNECT_PRIVATE_KEY, CERTIFICATE_PRIVATE_KEY
         - neon_tower_app_store
-        # FIREBASE_IOS_DEV_PLIST_B64, FIREBASE_IOS_PROD_PLIST_B64 (Phase 6)
+        # FIREBASE_IOS_DEV_PLIST_B64, FIREBASE_IOS_PROD_PLIST_B64 (Phase 3)
         - neon_tower_firebase
       vars:
         BUNDLE_ID: com.allcomp.neontower

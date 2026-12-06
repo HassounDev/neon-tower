@@ -83,7 +83,7 @@ manager).
 3. Group **`neon_tower_firebase`**: create it now (Codemagic fails if a
    referenced group does not exist); its variables
    (`FIREBASE_IOS_DEV_PLIST_B64`, `FIREBASE_IOS_PROD_PLIST_B64`) come in
-   Phase 6. If Codemagic refuses an empty group, add a placeholder variable
+   Phase 3. If Codemagic refuses an empty group, add a placeholder variable
    `FIREBASE_PLACEHOLDER=none`.
 
 ## 6. First build
@@ -96,8 +96,8 @@ Testing) and install via the TestFlight app on the iPhone.
 The first upload may require answering export compliance: the app declares
 `ITSAppUsesNonExemptEncryption = NO` in Info.plist.
 
-## Later (not needed for Phase 1)
+## Later (Phase 3: economy & In-App Purchases)
 
 - Paid Applications Agreement, banking and tax (required before IAP testing).
-- In-App Purchase key for the App Store Server API (Phase 8).
+- In-App Purchase key for the App Store Server API (Phase 3).
 - Sandbox tester accounts.

@@ -7,7 +7,7 @@ No product is configured and no purchase has been attempted.
 - `in_app_purchase` 3.3.1 + `in_app_purchase_storekit` 0.4.13 (newest usable on
   Flutter 3.38). StoreKit 2 is the plugin default since 0.4.0 (changelog).
 - Later 0.4.14–0.4.17 releases (not usable on our pin) contain StoreKit 2 fixes;
-  the exact fixes we would miss must be reviewed in Phase 8 and tested on
+  the exact fixes we would miss must be reviewed in Phase 3 and tested on
   TestFlight. [Not tested]
 - Wrapped by `StoreKitGateway` (interface) in `lib/infrastructure/store/`; the
   rest of the app never imports the plugin.
@@ -85,7 +85,7 @@ because they come only from Apple-signed test transactions.
 Refunds: `appStoreNotifications` endpoint (App Store Server Notifications V2)
 handles `REFUND` / `REVOKE` → negative ledger entry
 (`source=refund`). Policy for a resulting negative balance (block spending,
-allow debt) to be decided in Phase 8.
+allow debt) to be decided in Phase 3.
 
 Secrets: In-App Purchase key (`.p8`), key ID, issuer ID, bundle ID → **Secret
 Manager**, read only by Functions. Never in the app or repo.

@@ -41,7 +41,7 @@ Dart 3.10.9 / Flutter 3.38.10):
 | go_router | Phase 1 | 17.5.0 |
 | shared_preferences | Phase 1 | 2.5.5 |
 | intl | Phase 1 | 0.20.2 (pinned by flutter_localizations) |
-| drift | Phase 5 | 2.35.4 |
-| firebase_core / auth / analytics / remote_config / crashlytics | Phase 6 | 5.1.0 / 7.0.1 / 13.0.1 / 7.0.1 / 6.0.1 |
-| cloud_firestore / cloud_functions | Phase 7 | 7.1.0 / 7.0.1 |
-| in_app_purchase / in_app_purchase_storekit | Phase 8 | 3.3.1 / 0.4.13 |
+| drift | Phase 3 | 2.35.4 |
+| firebase_core / auth (Phase 3), remote_config (4), analytics / crashlytics (5) | Phases 3–5 | 5.1.0 / 7.0.1 / 13.0.1 / 7.0.1 / 6.0.1 |
+| cloud_functions (Phase 3) / cloud_firestore (Phase 4) | Phases 3–4 | 7.1.0 / 7.0.1 |
+| in_app_purchase / in_app_purchase_storekit | Phase 3 | 3.3.1 / 0.4.13 |
