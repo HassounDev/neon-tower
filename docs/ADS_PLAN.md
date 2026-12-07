@@ -427,8 +427,23 @@ https://hassoundev.github.io (home, privacy policy, support page,
 f08c47fec0942fa0`). It must be the App Store listing's Marketing / Support
 URL so AdMob can verify app-ads.txt once the app is published.
 
-Still to do in Ads.3: Privacy & messaging (GDPR and US states messages,
-privacy policy URL above), test device. Ads.4: production App ID in the release build, units in the
+**Consent messages (2026-12-07), saved as drafts, owner to publish:**
+- "Neon Tower Stack GDPR" (European regulations: EEA, UK, Switzerland): app
+  Neon Tower Stack only; English + French; buttons Consent, **Do not
+  consent** (enabled for all regions, CNIL guidance) and Manage options;
+  Google's standard purposes; privacy policy URL
+  https://hassoundev.github.io/privacy.html set on the app.
+- "Neon Tower Stack US states": app Neon Tower Stack only; English; Google's
+  standard opt-out form.
+- These messages are served only to the production App ID; development and
+  TestFlight builds use Google's sample App ID (Google's test messages).
+- Side effect to clean up: while setting the app's privacy policy URL, the
+  same URL was also saved by mistake on the unrelated old Android app
+  "Moto G HD Wallpaper" in this AdMob account (the field cannot be emptied
+  in that dialog). Owner to decide: leave it (harmless if that app is
+  inactive) or replace it with that app's own policy URL.
+
+Still to do in Ads.3: publish the two messages (owner), test device. Ads.4: production App ID in the release build, units in the
 production Remote Config `ads_config`, SKAdNetwork list, app-ads.txt on the
 developer website (AD7).
 
