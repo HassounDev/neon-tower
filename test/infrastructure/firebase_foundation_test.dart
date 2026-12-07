@@ -12,6 +12,7 @@ import 'package:neon_tower/infrastructure/backend/functions_backend_api.dart';
 import 'package:neon_tower/infrastructure/firebase/firebase_initializer.dart';
 import 'package:neon_tower/infrastructure/remote_config/remote_config_service.dart';
 
+import '../helpers/fakes.dart';
 import '../helpers/test_app.dart';
 
 class _FakeRemoteConfig implements RemoteConfigService {
@@ -27,15 +28,6 @@ class _FakeRemoteConfig implements RemoteConfigService {
 
   @override
   String getString(String key) => values[key] ?? '';
-}
-
-class _FakeAuth implements AuthService {
-  _FakeAuth(this.uid);
-
-  final String? uid;
-
-  @override
-  Future<String?> ensureSignedIn() async => uid;
 }
 
 void main() {
@@ -239,7 +231,7 @@ void main() {
         await testPreferences(),
         extra: [
           firebaseAvailableProvider.overrideWithValue(firebase),
-          authServiceProvider.overrideWithValue(_FakeAuth(uid)),
+          authServiceProvider.overrideWithValue(FakeAuthService(uid: uid)),
           remoteConfigServiceProvider.overrideWithValue(
             _FakeRemoteConfig(remote),
           ),

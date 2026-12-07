@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:neon_tower/infrastructure/audio/sound_service.dart';
+import 'package:neon_tower/infrastructure/auth/auth_service.dart';
 import 'package:neon_tower/infrastructure/backend/backend_api.dart';
 import 'package:neon_tower/infrastructure/haptics/haptics_service.dart';
 import 'package:neon_tower/infrastructure/store/store_gateway.dart';
@@ -110,4 +111,43 @@ class FakeBackendApi implements BackendApi {
 
   @override
   Future<List<PurchaseGrant>> creditedPurchases() async => credited;
+}
+
+/// Scripted account: guest [uid] that can be linked to Apple.
+class FakeAuthService implements AuthService {
+  FakeAuthService({this.uid, this.linkResult});
+
+  final String? uid;
+
+  /// What [linkWithApple] returns (default: linked).
+  LinkResult? linkResult;
+  bool appleLinked = false;
+  int linkCalls = 0;
+  final _changes = StreamController<AccountInfo?>.broadcast();
+
+  @override
+  Future<String?> ensureSignedIn() async => uid;
+
+  @override
+  AccountInfo? get current => uid == null
+      ? null
+      : AccountInfo(
+          uid: uid!,
+          isAnonymous: !appleLinked,
+          appleLinked: appleLinked,
+          email: appleLinked ? 'relay@privaterelay.appleid.com' : null,
+        );
+
+  @override
+  Stream<AccountInfo?> changes() => _changes.stream;
+
+  @override
+  Future<LinkResult> linkWithApple() async {
+    linkCalls++;
+    final result = linkResult;
+    if (result != null) return result;
+    appleLinked = true;
+    _changes.add(current);
+    return Linked(current!);
+  }
 }
