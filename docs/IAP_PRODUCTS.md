@@ -50,6 +50,11 @@ Common to all nine:
 
 Limits respected: display name ≤ 30 characters, description ≤ 45.
 
+Done 2026-12-07: Sandbox tester created (owner); App Store Server
+Notifications **Sandbox URL** set to the dev function; dev Remote Config
+`purchases_enabled = "true"` published (no new build needed: existing
+TestFlight builds read it at launch, dev fetch interval 15 min).
+
 After creation (rest of step 3.8):
 
 1. App Store Server Notifications V2, Sandbox URL:
