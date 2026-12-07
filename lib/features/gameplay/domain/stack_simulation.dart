@@ -42,6 +42,14 @@ class StackSimulation {
   /// of the view.
   static const cameraLeadBlocks = 6;
 
+  /// Second Chance widens the top platform and the next moving block by this
+  /// factor (docs/GAMEPLAY.md §Second Chance)…
+  static const reviveWidthFactor = 3.0;
+
+  /// …capped to this share of the playfield, so both stay inside it and the
+  /// moving block still travels.
+  static const reviveMaxWidthShare = 0.9;
+
   final _stack = <Block>[];
   final _falling = <FallingPiece>[];
   final _events = <GameEvent>[];
@@ -128,14 +136,44 @@ class StackSimulation {
   /// Second Chance: after a miss, play continues on the same tower with a
   /// fresh block (the missed one has fallen away). Ignored unless
   /// [canRevive]. The combo restarts; the score is kept.
+  ///
+  /// The top platform becomes [reviveWidthFactor] times wider (capped to
+  /// [reviveMaxWidthShare] of the playfield), grown around its own centre
+  /// and kept inside the playfield; the next moving block takes the same
+  /// width. Later blocks inherit it as usual (trims can still shrink them),
+  /// and for the rest of this run every moving block stays inside the
+  /// playfield. Nothing changes for the next run (a new simulation).
   void revive() {
     if (!canRevive) return;
     _revived = true;
     _phase = GamePhase.playing;
     _combo = 0;
-    _events.add(const RunRevived());
+    _widenTop();
+    _events.add(RunRevived(width: top.width));
     _spawn();
   }
+
+  void _widenTop() {
+    final old = top;
+    final width = min(
+      old.width * reviveWidthFactor,
+      rules.worldWidth * reviveMaxWidthShare,
+    );
+    final half = rules.worldWidth / 2;
+    final left = (old.center - width / 2).clamp(-half, half - width);
+    _stack[_stack.length - 1] = Block(
+      left: left,
+      width: width,
+      level: old.level,
+    );
+  }
+
+  /// How far the moving block's centre may travel. Normal play keeps the
+  /// rules' travel; after Second Chance the (wider) block never leaves the
+  /// playfield.
+  double _travelFor(double width) => _revived
+      ? min(rules.travel, max(0.0, rules.worldWidth / 2 - width / 2))
+      : rules.travel;
 
   // --- Time ------------------------------------------------------------------------
 
@@ -153,13 +191,15 @@ class StackSimulation {
   void _moveBlock(double dt) {
     final moving = _moving;
     if (moving == null) return;
+    final travel = _travelFor(moving.width);
     var center = moving.center + _direction * _speed * dt;
-    // Bounce at the travel limits (reflect the overshoot).
-    if (center > rules.travel) {
-      center = 2 * rules.travel - center;
+    // Bounce at the travel limits (reflect the overshoot, clamped for very
+    // short travels).
+    if (center > travel) {
+      center = (2 * travel - center).clamp(-travel, travel);
       _direction = -1;
-    } else if (center < -rules.travel) {
-      center = -2 * rules.travel - center;
+    } else if (center < -travel) {
+      center = (-2 * travel - center).clamp(-travel, travel);
       _direction = 1;
     }
     _moving = moving.movedTo(center - moving.width / 2);
@@ -190,10 +230,11 @@ class StackSimulation {
   void _spawn() {
     final level = _stack.length;
     final width = top.width;
+    final travel = _travelFor(width);
     // Alternate the entry side; a small seeded jitter avoids identical runs.
     _direction = level.isOdd ? 1 : -1;
-    final jitter = _random.nextDouble() * rules.travel * 0.15;
-    final center = -_direction * (rules.travel - jitter);
+    final jitter = _random.nextDouble() * travel * 0.15;
+    final center = -_direction * (travel - jitter);
     _speed = rules.speedAt(height);
     _moving = Block(left: center - width / 2, width: width, level: level);
   }

@@ -152,7 +152,18 @@ class GameController {
             spread: rules.worldWidth * 0.6,
             speed: 90,
           );
-        case RunStarted() || TowerRegrew() || RunFailed() || RunRevived():
+        case RunRevived(:final width):
+          // Second Chance: the widened platform lights up.
+          flash = 1;
+          particles.burst(
+            x: simulation.top.center,
+            y: simulation.bottomOf(simulation.stack.length),
+            count: 30,
+            colorIndex: simulation.height,
+            spread: width,
+            speed: 60,
+          );
+        case RunStarted() || TowerRegrew() || RunFailed():
           break;
       }
     }
