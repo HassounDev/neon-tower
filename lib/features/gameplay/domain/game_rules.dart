@@ -17,6 +17,7 @@ class GameRules {
     this.growthAmount = 3,
     this.perfectBonusCap = 5,
     this.targetHeight,
+    this.maxRevives = 3,
   }) : assert(startWidth > 0 && startWidth <= worldWidth),
        assert(blockHeight > 0),
        assert(travel > 0),
@@ -24,7 +25,8 @@ class GameRules {
        assert(perfectTolerance >= 0),
        assert(comboForGrowth > 0),
        assert(growthAmount >= 0),
-       assert(targetHeight == null || targetHeight > 0);
+       assert(targetHeight == null || targetHeight > 0),
+       assert(maxRevives >= 0);
 
   /// Width of the base platform and of the first moving block.
   final double startWidth;
@@ -58,6 +60,9 @@ class GameRules {
   /// Blocks to place to complete a level; null = endless (Infinity Mode).
   final int? targetHeight;
 
+  /// Second Chances allowed in one run (docs/GAMEPLAY.md).
+  final int maxRevives;
+
   bool get isEndless => targetHeight == null;
 
   /// Speed after [placedBlocks] blocks.
@@ -84,5 +89,6 @@ class GameRules {
     growthAmount: growthAmount,
     perfectBonusCap: perfectBonusCap,
     targetHeight: targetHeight == null ? this.targetHeight : targetHeight(),
+    maxRevives: maxRevives,
   );
 }

@@ -44,7 +44,7 @@ class StackSimulation {
 
   /// Second Chance widens the top platform and the next moving block by this
   /// factor (docs/GAMEPLAY.md §Second Chance)…
-  static const reviveWidthFactor = 3.0;
+  static const reviveWidthFactor = 5.0;
 
   /// …capped to this share of the playfield, so both stay inside it and the
   /// moving block still travels.
@@ -61,7 +61,7 @@ class StackSimulation {
   double _elapsed = 0;
 
   GamePhase _phase = GamePhase.ready;
-  bool _revived = false;
+  int _revives = 0;
   int _score = 0;
   int _combo = 0;
   int _maxCombo = 0;
@@ -86,12 +86,19 @@ class StackSimulation {
   int get perfects => _perfects;
   double get speed => _speed;
 
-  /// Second Chance was used in this run.
-  bool get revived => _revived;
+  /// Second Chance was used in this run (at least once).
+  bool get revived => _revives > 0;
 
-  /// Second Chance is possible: the run just failed and was never revived
-  /// (at most once per run).
-  bool get canRevive => _phase == GamePhase.failed && !_revived;
+  /// Second Chances used in this run.
+  int get revives => _revives;
+
+  /// Second Chances still available ([GameRules.maxRevives] per run).
+  int get revivesLeft =>
+      _phase == GamePhase.completed ? 0 : max(0, rules.maxRevives - _revives);
+
+  /// Second Chance is possible: the run just failed and the per-run limit
+  /// is not reached.
+  bool get canRevive => _phase == GamePhase.failed && revivesLeft > 0;
 
   /// World y at the bottom of the view (smoothed).
   double get cameraY => _cameraY;
@@ -107,7 +114,9 @@ class StackSimulation {
     maxCombo: _maxCombo,
     completed: _phase == GamePhase.completed,
     duration: Duration(microseconds: (_elapsed * 1e6).round()),
-    revived: _revived,
+    revived: revived,
+    revives: _revives,
+    revivesLeft: revivesLeft,
   );
 
   /// Events since the last call.
@@ -137,7 +146,8 @@ class StackSimulation {
   /// fresh block (the missed one has fallen away). Ignored unless
   /// [canRevive]. The combo restarts; the score is kept.
   ///
-  /// The top platform becomes [reviveWidthFactor] times wider (capped to
+  /// Up to [GameRules.maxRevives] per run. Each time, the top platform
+  /// becomes [reviveWidthFactor] times wider (capped to
   /// [reviveMaxWidthShare] of the playfield), grown around its own centre
   /// and kept inside the playfield; the next moving block takes the same
   /// width. Later blocks inherit it as usual (trims can still shrink them),
@@ -145,11 +155,11 @@ class StackSimulation {
   /// playfield. Nothing changes for the next run (a new simulation).
   void revive() {
     if (!canRevive) return;
-    _revived = true;
+    _revives++;
     _phase = GamePhase.playing;
     _combo = 0;
     _widenTop();
-    _events.add(RunRevived(width: top.width));
+    _events.add(RunRevived(width: top.width, count: _revives));
     _spawn();
   }
 
@@ -171,7 +181,7 @@ class StackSimulation {
   /// How far the moving block's centre may travel. Normal play keeps the
   /// rules' travel; after Second Chance the (wider) block never leaves the
   /// playfield.
-  double _travelFor(double width) => _revived
+  double _travelFor(double width) => revived
       ? min(rules.travel, max(0.0, rules.worldWidth / 2 - width / 2))
       : rules.travel;
 

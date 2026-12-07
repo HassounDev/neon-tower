@@ -240,24 +240,6 @@ void main() {
   });
 
   group('second chance', () {
-    test('continues a failed run once, keeping score and tower', () {
-      final sim = started(r: const GameRules(startWidth: 6));
-      sim.tap(); // miss
-      expect(sim.canRevive, isTrue);
-      sim.drainEvents();
-      sim.revive();
-      expect(sim.phase, GamePhase.playing);
-      expect(sim.revived, isTrue);
-      expect(sim.moving, isNotNull);
-      expect(sim.drainEvents(), [isA<RunRevived>()]);
-      sim.tap(); // misses again
-      expect(sim.phase, GamePhase.failed);
-      expect(sim.canRevive, isFalse, reason: 'at most once per run');
-      sim.revive();
-      expect(sim.phase, GamePhase.failed);
-      expect(sim.result.revived, isTrue);
-    });
-
     /// Steps until the moving block does not touch the top at all, then taps.
     void tapMiss(StackSimulation sim) {
       stepUntil(
@@ -269,31 +251,85 @@ void main() {
 
     const half = 50.0; // GameRules().worldWidth / 2
 
-    test('widens the top platform and the next block x3, centred', () {
+    test('up to three per run, then blocked; counters exact', () {
+      // 1-wide tower: 1 → 5 → 25 → 90 (cap), so each miss stays possible.
+      final sim = started(r: const GameRules(startWidth: 1));
+      for (var i = 1; i <= 3; i++) {
+        tapMiss(sim);
+        expect(sim.phase, GamePhase.failed);
+        expect(sim.canRevive, isTrue, reason: 'Second Chance $i');
+        expect(sim.result.revivesLeft, 4 - i);
+        sim.drainEvents();
+        sim.revive();
+        expect(sim.revives, i, reason: 'counted exactly once');
+        final event = sim.drainEvents().single as RunRevived;
+        expect(event.count, i);
+        expect(sim.phase, GamePhase.playing);
+      }
+      // The 3rd revive capped the platform at 90: force a miss by placing
+      // blocks until one can miss (trims shrink the tower).
+      while (sim.phase == GamePhase.playing) {
+        sim.step(testStep);
+        if (sim.moving!.right < sim.top.left ||
+            sim.moving!.left > sim.top.right) {
+          sim.tap();
+        } else if (sim.elapsed.round() % 3 == 0) {
+          tapAtOffset(sim, 4);
+        }
+      }
+      expect(sim.phase, GamePhase.failed);
+      expect(sim.canRevive, isFalse, reason: 'a fourth is blocked');
+      expect(sim.result.revivesLeft, 0);
+      sim.revive();
+      expect(sim.phase, GamePhase.failed);
+      expect(sim.revives, 3);
+      expect(sim.result.revived, isTrue);
+      expect(sim.result.revives, 3);
+    });
+
+    test('no counter change without a revive (unsuccessful payment)', () {
+      final sim = started(r: const GameRules(startWidth: 6));
+      sim.tap(); // miss
+      expect(sim.revives, 0);
+      expect(sim.canRevive, isTrue);
+      // Nothing called revive(): still available, still 0.
+      expect(sim.result.revivesLeft, 3);
+      expect(sim.result.revived, isFalse);
+    });
+
+    test('widens the top platform and the next block x5, centred', () {
       final sim = started(r: const GameRules(startWidth: 6));
       sim.tap(); // miss on the 6-wide base
       sim.drainEvents();
       sim.revive();
-      expect(sim.top.width, 18);
+      expect(sim.top.width, 30);
       expect(sim.top.center, 0, reason: 'grown around its own centre');
       expect(sim.top.level, 0, reason: 'same platform, only wider');
-      expect(sim.moving!.width, 18);
+      expect(sim.moving!.width, 30);
       final event = sim.drainEvents().single as RunRevived;
-      expect(event.width, 18);
+      expect(event.width, 30);
+    });
+
+    test('each Second Chance multiplies again (x5), up to the cap', () {
+      final sim = started(r: const GameRules(startWidth: 1));
+      tapMiss(sim);
+      sim.revive();
+      expect(sim.top.width, 5);
+      tapMiss(sim);
+      sim.revive();
+      expect(sim.top.width, closeTo(25, 1e-9));
+      tapMiss(sim);
+      sim.revive();
+      expect(sim.top.width, closeTo(90, 1e-9), reason: '125 capped at 90');
     });
 
     test('capped to 90% of the playfield and kept inside it', () {
-      final sim = started(); // 50 wide → x3 = 150 → capped at 90
-      tapAtOffset(sim, 20); // top: 30 wide, centre ≈ +10
+      final sim = started(); // 50 wide → x5 = 250 → capped at 90
+      tapAtOffset(sim, 20); // top: 30 wide
       tapMiss(sim);
-      expect(sim.phase, GamePhase.failed);
-      final before = sim.top;
       sim.revive();
-      expect(
-        sim.top.width,
-        closeTo(before.width * 3 > 90 ? 90 : before.width * 3, 1e-9),
-      );
-      expect(sim.top.left, greaterThanOrEqualTo(-half));
+      expect(sim.top.width, closeTo(90, 1e-9));
+      expect(sim.top.left, greaterThanOrEqualTo(-half - 1e-9));
       expect(sim.top.right, lessThanOrEqualTo(half + 1e-9));
       expect(sim.moving!.width, sim.top.width);
     });
@@ -311,7 +347,7 @@ void main() {
       expect(sim.top.left, closeTo(half - 90, 1e-9));
     });
 
-    test('after revive the moving block never leaves the playfield', () {
+    test('after a revive the moving block never leaves the playfield', () {
       final sim = started();
       tapAtOffset(sim, 20);
       tapMiss(sim);
@@ -327,14 +363,14 @@ void main() {
     test('collision uses the widened platform (rendering = physics)', () {
       final sim = started(r: const GameRules(startWidth: 6));
       sim.tap();
-      sim.revive(); // top 18 wide, -9..9
+      sim.revive(); // top 30 wide, -15..15
       final top = sim.top;
-      tapAtOffset(sim, 4); // overlaps the widened top only
+      tapAtOffset(sim, 10); // overlaps the widened top only
       expect(sim.phase, GamePhase.playing);
       final placed = sim.stack.last;
-      expect(placed.left, closeTo(sim.stack[0].left + 4, 0.5));
+      expect(placed.left, closeTo(top.left + 10, 0.5));
       expect(placed.right, closeTo(top.right, 1e-9));
-      expect(placed.width, closeTo(top.width - 4, 0.5));
+      expect(placed.width, closeTo(top.width - 10, 0.5));
     });
 
     test('the wider size lasts for the rest of the run', () {
@@ -343,30 +379,32 @@ void main() {
       sim.revive();
       for (var i = 0; i < 4; i++) {
         tapPerfect(sim);
-        expect(sim.top.width, 18);
-        expect(sim.moving!.width, 18);
+        expect(sim.top.width, 30);
+        expect(sim.moving!.width, 30);
       }
     });
 
-    test('the next run starts with the normal dimensions', () {
+    test('a new run starts with normal dimensions and 3 Second Chances', () {
       final sim = started(r: const GameRules(startWidth: 6));
       sim.tap();
       sim.revive();
       final next = started(r: const GameRules(startWidth: 6));
       expect(next.top.width, 6);
       expect(next.moving!.width, 6);
+      expect(next.revives, 0);
       expect(next.revived, isFalse);
+      next.tap();
+      expect(next.result.revivesLeft, 3);
     });
 
     test('normal play (no revive) is unchanged', () {
-      // Without Second Chance the block keeps the rules' full travel.
       final sim = started();
       final edge = sim.moving!.center.abs();
       expect(edge, greaterThan(rules.travel * 0.85 - 1e-9));
       expect(edge, lessThanOrEqualTo(rules.travel));
     });
 
-    test('deterministic with a revive', () {
+    test('deterministic with revives', () {
       List<Object> play() {
         final sim = started(r: const GameRules(startWidth: 6), seed: 9);
         sim.tap();
@@ -388,6 +426,7 @@ void main() {
       expect(sim.canRevive, isFalse);
       tapPerfect(sim);
       expect(sim.phase, GamePhase.completed);
+      expect(sim.result.revivesLeft, 0);
       sim.revive();
       expect(sim.phase, GamePhase.completed);
       expect(sim.result.revived, isFalse);

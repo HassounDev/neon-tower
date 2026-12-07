@@ -56,8 +56,11 @@ final class TargetReached extends GameEvent {
 
 /// The player used Second Chance: the run continues after a miss.
 final class RunRevived extends GameEvent {
-  const RunRevived({required this.width});
+  const RunRevived({required this.width, this.count = 1});
 
   /// Width of the widened top platform (and of the next block).
   final double width;
+
+  /// Second Chances used so far in this run, including this one.
+  final int count;
 }
