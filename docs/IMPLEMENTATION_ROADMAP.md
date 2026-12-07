@@ -27,8 +27,8 @@ decisions are unchanged (ARCHITECTURE.md).
 | **0** Audit & architecture | ✅ Done 2026-12-06 | Environment audit, Muslim Prayer analysis, architecture, CI/CD, Firebase and IAP designs |
 | **1** Project foundation | ✅ Done 2026-12-06 | iOS-only Flutter project, architecture skeleton, theme, navigation, settings, tests, GitHub Actions, Codemagic, first TestFlight build 0.1.0 (3) |
 | **2** Complete game experience | ✅ Accepted 2026-12-06 (TestFlight 0.2.0) | Core gameplay engine; rendering and animations; levels and world progression; Infinity Mode; local progression persistence; sound and haptics; complete playable game |
-| **3** Economy & monetization | ✅ Steps 3.1–3.8 done 2026-12-07 (Sandbox purchase verified end to end on TestFlight), awaiting your acceptance ([PHASE3_PLAN.md](PHASE3_PLAN.md)) | Coins and Gems wallet; earning and spending; Gems → Coins exchange; shop; Coins / Gems packs; combined bundles; promotional offers; Apple In-App Purchases; StoreKit Sandbox testing; server-side purchase verification |
-| **4** Backend & engagement | Planned | Firebase Authentication, Firestore, Cloud Functions, Remote Config; cloud player synchronization; account recovery with Sign in with Apple; daily rewards; missions; loyalty and engagement features |
+| **3** Economy & monetization | ✅ Accepted 2026-12-07 (Sandbox purchase verified end to end; remaining manual IAP tests in [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)) | Coins and Gems wallet; earning and spending; Gems → Coins exchange; shop; Coins / Gems packs; combined bundles; promotional offers; Apple In-App Purchases; StoreKit Sandbox testing; server-side purchase verification |
+| **4** Accounts, cloud sync & security | 📝 Plan ready, awaiting approval ([PHASE4_PLAN.md](PHASE4_PLAN.md)) | Sign in with Apple; safe migration from anonymous accounts; cloud wallet sync; cloud progress sync; App Check and backend security; account deletion. Missions / loyalty after these (P4-D8) |
 | **5** Analytics & optimization | Planned | Firebase Analytics (consent-gated) and crash reporting; gameplay and economy balancing; performance optimization; retention metrics; security review; complete regression testing |
 | **Ads** (parallel workstream) | 🚧 Plan ready, awaiting approval of AD1–AD7 ([ADS_PLAN.md](ADS_PLAN.md)) | AdMob with mediation (AdMob + AppLovin at launch), UMP consent and ATT, rewarded Second Chance, paced interstitials after results, remote configuration, diagnostics. Started 2026-12-06, parallel to Phase 3.8; supersedes the earlier "no AdMob before Phase 4" rule |
 | **6** App Store launch | Planned | Final UI/UX polish; app icon and launch screen; App Store screenshots and metadata; privacy and compliance checks; TestFlight final acceptance; App Review submission; production release |
@@ -69,12 +69,14 @@ Decided 2026-12-06: AdMob with mediation starts now, in parallel to Phase 3.8
 Ads.1–Ads.5 and the decisions to approve are in [ADS_PLAN.md](ADS_PLAN.md).
 Production ads stay hard-disabled until launch approval (Phase 6).
 
-### Phase 4 — Backend & engagement
+### Phase 4 — Accounts, cloud sync & security
 
-Extends the Phase 3 foundation: Firestore sync of wallet / inventory /
-progress, Remote Config `GameConfig`, Sign in with Apple account linking (fixes
-the anonymous-account-loss risk), daily rewards, missions, loyalty features,
-App Check.
+Re-prioritised on 2026-12-07 (owner): Sign in with Apple, safe migration
+from anonymous accounts, cloud wallet and progress sync, App Check and
+backend security first, so purchased currency and progress survive a
+reinstall or a device change. Details and decisions in
+[PHASE4_PLAN.md](PHASE4_PLAN.md). Production Firebase stays pending explicit
+approval; production purchases stay off.
 
 ### Phase 5 — Analytics & optimization
 
