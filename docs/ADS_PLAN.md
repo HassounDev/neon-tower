@@ -18,8 +18,9 @@ Hard rules for this workstream:
 
 Status (2026-12-06): **Ads.2 implemented on `feature/ads`** (Google test
 IDs only; production hard switch off), waiting for TestFlight acceptance.
-Decisions: AD1, AD3, AD4, AD5 approved; AD2 conditional; AD6 pending account
-verification; AD7 approved in principle (§10). `main` is not merged without
+Decisions: AD1, AD3, AD4, AD5 approved; AD2 conditional; AD6 decided (existing
+Morocco AdMob account); AD7 approved in principle, GitHub Pages proposed
+(§10). `main` is not merged without
 approval.
 
 ---
@@ -403,10 +404,13 @@ AppLovin after partner setup and testing; Unity evaluated 2–4 weeks after
 launch; Meta optional), **AD3** (no SSV for Second Chance; SSV mandatory for
 any persistent reward), **AD4** (rules above), **AD5** (G). **AD2**
 conditional: UMP first, ATT only if the final configuration requires
-tracking, GDPR consent and ATT kept separate. **AD6** pending account
-verification (see §0: Morocco payments profile vs French tax residence; no
-profile created or changed without approval). **AD7** approved in principle:
-the domain is chosen later.
+tracking, GDPR consent and ATT kept separate. **AD6** decided 2026-12-07:
+use the existing AdMob account with the **"AdSense (Morocco)"** payments
+profile, as is (owner's decision; no profile created or changed). **AD7** approved in principle.
+Proposal (2026-12-07): a GitHub Pages **user site** at the domain root
+(`<account>.github.io`, a registrable domain because `github.io` is on the
+Public Suffix List), also hosting the privacy policy and support pages;
+waiting for the owner's confirmation before anything is published.
 
 Original proposal:
 
