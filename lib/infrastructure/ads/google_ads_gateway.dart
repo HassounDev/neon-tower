@@ -8,7 +8,8 @@ import 'ads_gateway.dart';
 /// google_consent_service.dart, that imports google_mobile_ads).
 ///
 /// Requests carry no targeting, keywords or user ids; personalization is
-/// decided by UMP / TCF. Maximum ad content rating: G (AD5).
+/// decided by UMP / TCF. Maximum ad content rating: PG (AD5, revised
+/// 2026-12-07 to match the AdMob account setting).
 class GoogleAdsGateway implements AdsGateway {
   Future<AdsSdkStatus>? _initialized;
 
@@ -19,7 +20,7 @@ class GoogleAdsGateway implements AdsGateway {
       _initialized ??= () async {
         await gma.MobileAds.instance.updateRequestConfiguration(
           gma.RequestConfiguration(
-            maxAdContentRating: gma.MaxAdContentRating.g,
+            maxAdContentRating: gma.MaxAdContentRating.pg,
             testDeviceIds: testDeviceIds,
           ),
         );

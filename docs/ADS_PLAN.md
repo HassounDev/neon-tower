@@ -409,9 +409,20 @@ and TestFlight builds keep Google's test IDs.
 Status: "Requires review, limited ad serving" until the app is published and
 its App Store listing is linked in AdMob (normal for an unpublished app).
 
+Blocking controls (2026-12-07, owner's decision):
+- **Maximum ad content rating: PG** (account setting, saved and verified;
+  T and MA blocked). AdMob estimated vs MA: G −36 to −69 % revenue, PG −31 to
+  −64 %; the owner chose PG. The app requests PG too
+  (`google_ads_gateway.dart`).
+- **Sensitive categories blocked (8 of 11):** Dating, Get Rich Quick,
+  Politics, References to Sex, Religion, Sensationalism, Sexual &
+  Reproductive Health, Social Casino Games. Still allowed: Cosmetic
+  Procedures & Body Modification, Drugs & Supplements, Weight Loss (owner to
+  decide). Alcohol and real-money gambling are AdMob restricted categories,
+  blocked unless opted in.
+
 Still to do in Ads.3: Privacy & messaging (GDPR and US states messages),
-blocking controls (max content rating G, sensitive categories), test
-device. Ads.4: production App ID in the release build, units in the
+test device. Ads.4: production App ID in the release build, units in the
 production Remote Config `ads_config`, SKAdNetwork list, app-ads.txt on the
 developer website (AD7).
 
@@ -430,7 +441,8 @@ ads remain behind `productionAdsApproved` and the owner's approval.
 Approved 2026-12-06: **AD1** (AdMob + AppLovin; start with AdMob only;
 AppLovin after partner setup and testing; Unity evaluated 2–4 weeks after
 launch; Meta optional), **AD3** (no SSV for Second Chance; SSV mandatory for
-any persistent reward), **AD4** (rules above), **AD5** (G). **AD2**
+any persistent reward), **AD4** (rules above), **AD5** (G, revised to PG
+on 2026-12-07). **AD2**
 conditional: UMP first, ATT only if the final configuration requires
 tracking, GDPR consent and ATT kept separate. **AD6** decided 2026-12-07:
 use the existing AdMob account with the **"AdSense (Morocco)"** payments
@@ -448,7 +460,7 @@ Original proposal:
 | **AD2** | App Tracking Transparency | **Yes**, through UMP's IDFA explainer message, after the GDPR choice. Adds `NSUserTrackingUsageDescription`; the privacy label then declares tracking (Phase 6). |
 | **AD3** | SSV for Second Chance | **Not gating** (client reward callback + per-run ticket); SSV is mandatory for any future persistent reward |
 | **AD4** | Interstitial rules | On leaving results, every 3 completed runs, ≥ 60 s apart, none before the 3rd completed run, all remotely tunable within bounds |
-| **AD5** | Max ad content rating | **G** |
+| **AD5** | Max ad content rating | **G** → revised to **PG** on 2026-12-07 (owner) |
 | **AD6** | AdMob account | Activate on the current Google account, linked to the existing AdSense publisher profile (you accept the terms) |
 | **AD7** | Developer website for app-ads.txt (and App Store marketing URL) | Your domain; needed before production, not for Ads.2 |
 
