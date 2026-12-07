@@ -9,6 +9,7 @@ import '../../../shared/theme/neon_glow.dart';
 import '../../../shared/theme/neon_spacing.dart';
 import '../../../shared/widgets/neon_background.dart';
 import '../../../shared/widgets/neon_button.dart';
+import '../../account/presentation/account_widgets.dart';
 import '../../infinity/presentation/infinity_providers.dart';
 import '../../rewards/presentation/daily_reward_sheet.dart';
 import '../../wallet/presentation/wallet_widgets.dart';
@@ -32,6 +33,8 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 Row(
                   children: [
+                    // Suggests Sign in with Apple when the policy allows it.
+                    const LinkPromptHost(),
                     WalletBar(onTap: () => context.go(AppRoutes.wallet)),
                     const Spacer(),
                     const DailyRewardButton(),

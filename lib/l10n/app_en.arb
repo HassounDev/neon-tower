@@ -596,5 +596,61 @@
   "shopPurchaseFailed": "The purchase could not be completed.",
   "@shopPurchaseFailed": {
     "description": "Purchase error."
+  },
+  "settingsAccount": "Account",
+  "@settingsAccount": {
+    "description": "Settings entry for the player account."
+  },
+  "accountTitle": "Account",
+  "@accountTitle": {
+    "description": "Title of the Account screen."
+  },
+  "accountGuest": "Guest",
+  "@accountGuest": {
+    "description": "Status of an account not linked to Apple."
+  },
+  "accountGuestExplanation": "Your progress and purchases are tied to this iPhone. Sign in with Apple to keep them if you reinstall the app or change device.",
+  "@accountGuestExplanation": {
+    "description": "Explains why a guest should sign in."
+  },
+  "accountSignedIn": "Signed in with Apple",
+  "@accountSignedIn": {
+    "description": "Status of an account linked to Apple."
+  },
+  "accountSignedInExplanation": "Your NEON TOWER account is linked to your Apple ID.",
+  "@accountSignedInExplanation": {
+    "description": "Shown when the account is linked."
+  },
+  "accountSignInWithApple": "Sign in with Apple",
+  "@accountSignInWithApple": {
+    "description": "Label of the Sign in with Apple button (Apple's wording)."
+  },
+  "accountLinkFailed": "Sign in with Apple did not work. Please try again later.",
+  "@accountLinkFailed": {
+    "description": "Error when linking fails."
+  },
+  "accountAlreadyInUse": "This Apple ID already has a NEON TOWER account. Restoring it here will be available in an update.",
+  "@accountAlreadyInUse": {
+    "description": "The Apple ID is linked to another account (restore arrives in step 4.2)."
+  },
+  "accountUnavailable": "Accounts are unavailable right now. Check your connection.",
+  "@accountUnavailable": {
+    "description": "No backend / offline."
+  },
+  "linkPromptTitle": "Save your progress",
+  "@linkPromptTitle": {
+    "description": "Title of the sign-in suggestion."
+  },
+  "linkPromptPurchase": "Thanks for your purchase! Sign in with Apple to keep your Coins and Gems if you reinstall the app or change device.",
+  "@linkPromptPurchase": {
+    "description": "Suggestion after the first purchase."
+  },
+  "linkPromptLevels": "Great progress! Sign in with Apple to keep it if you reinstall the app or change device.",
+  "@linkPromptLevels": {
+    "description": "Suggestion after 10 completed levels."
+  },
+  "linkPromptLater": "Not now",
+  "@linkPromptLater": {
+    "description": "Dismisses the sign-in suggestion."
   }
 }

@@ -817,6 +817,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The purchase could not be completed.'**
   String get shopPurchaseFailed;
+
+  /// Settings entry for the player account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsAccount;
+
+  /// Title of the Account screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTitle;
+
+  /// Status of an account not linked to Apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest'**
+  String get accountGuest;
+
+  /// Explains why a guest should sign in.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress and purchases are tied to this iPhone. Sign in with Apple to keep them if you reinstall the app or change device.'**
+  String get accountGuestExplanation;
+
+  /// Status of an account linked to Apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with Apple'**
+  String get accountSignedIn;
+
+  /// Shown when the account is linked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your NEON TOWER account is linked to your Apple ID.'**
+  String get accountSignedInExplanation;
+
+  /// Label of the Sign in with Apple button (Apple's wording).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Apple'**
+  String get accountSignInWithApple;
+
+  /// Error when linking fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Apple did not work. Please try again later.'**
+  String get accountLinkFailed;
+
+  /// The Apple ID is linked to another account (restore arrives in step 4.2).
+  ///
+  /// In en, this message translates to:
+  /// **'This Apple ID already has a NEON TOWER account. Restoring it here will be available in an update.'**
+  String get accountAlreadyInUse;
+
+  /// No backend / offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts are unavailable right now. Check your connection.'**
+  String get accountUnavailable;
+
+  /// Title of the sign-in suggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your progress'**
+  String get linkPromptTitle;
+
+  /// Suggestion after the first purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for your purchase! Sign in with Apple to keep your Coins and Gems if you reinstall the app or change device.'**
+  String get linkPromptPurchase;
+
+  /// Suggestion after 10 completed levels.
+  ///
+  /// In en, this message translates to:
+  /// **'Great progress! Sign in with Apple to keep it if you reinstall the app or change device.'**
+  String get linkPromptLevels;
+
+  /// Dismisses the sign-in suggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get linkPromptLater;
 }
 
 class _AppLocalizationsDelegate

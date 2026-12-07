@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../infrastructure/auth/auth_service.dart';
+import '../../../shared/theme/neon_colors.dart';
+import '../../../shared/theme/neon_spacing.dart';
+import '../../../shared/widgets/neon_background.dart';
+import 'account_providers.dart';
+import 'account_widgets.dart';
+
+/// Settings › Account: guest or Sign in with Apple (docs/PHASE4_PLAN.md §1).
+/// Sign out arrives with cloud sync (step 4.4), account deletion in 4.6.
+class AccountScreen extends ConsumerWidget {
+  const AccountScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final account = ref.watch(accountInfoProvider).value;
+    final busy = ref.watch(accountControllerProvider).busy;
+    final linked = account?.appleLinked ?? false;
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(title: Text(l10n.accountTitle)),
+      body: NeonBackground(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(NeonSpacing.lg),
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    linked ? Icons.verified_user : Icons.person_outline,
+                    color: linked ? NeonColors.lime : NeonColors.textSecondary,
+                    size: 32,
+                  ),
+                  const SizedBox(width: NeonSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          linked ? l10n.accountSignedIn : l10n.accountGuest,
+                          style: theme.textTheme.titleLarge,
+                        ),
+                        if (linked && account?.email != null)
+                          Text(
+                            account!.email!,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: NeonSpacing.lg),
+              Text(
+                linked
+                    ? l10n.accountSignedInExplanation
+                    : l10n.accountGuestExplanation,
+                style: theme.textTheme.bodyLarge,
+              ),
+              if (!linked) ...[
+                const SizedBox(height: NeonSpacing.xl),
+                if (account == null)
+                  Text(
+                    l10n.accountUnavailable,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: NeonColors.textSecondary,
+                    ),
+                  )
+                else
+                  AppleSignInButton(
+                    onPressed: busy
+                        ? null
+                        : () => linkWithAppleAndReport(context, ref),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

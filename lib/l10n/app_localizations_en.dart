@@ -430,4 +430,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopPurchaseFailed => 'The purchase could not be completed.';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get accountTitle => 'Account';
+
+  @override
+  String get accountGuest => 'Guest';
+
+  @override
+  String get accountGuestExplanation =>
+      'Your progress and purchases are tied to this iPhone. Sign in with Apple to keep them if you reinstall the app or change device.';
+
+  @override
+  String get accountSignedIn => 'Signed in with Apple';
+
+  @override
+  String get accountSignedInExplanation =>
+      'Your NEON TOWER account is linked to your Apple ID.';
+
+  @override
+  String get accountSignInWithApple => 'Sign in with Apple';
+
+  @override
+  String get accountLinkFailed =>
+      'Sign in with Apple did not work. Please try again later.';
+
+  @override
+  String get accountAlreadyInUse =>
+      'This Apple ID already has a NEON TOWER account. Restoring it here will be available in an update.';
+
+  @override
+  String get accountUnavailable =>
+      'Accounts are unavailable right now. Check your connection.';
+
+  @override
+  String get linkPromptTitle => 'Save your progress';
+
+  @override
+  String get linkPromptPurchase =>
+      'Thanks for your purchase! Sign in with Apple to keep your Coins and Gems if you reinstall the app or change device.';
+
+  @override
+  String get linkPromptLevels =>
+      'Great progress! Sign in with Apple to keep it if you reinstall the app or change device.';
+
+  @override
+  String get linkPromptLater => 'Not now';
 }

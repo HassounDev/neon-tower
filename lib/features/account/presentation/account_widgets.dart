@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../infrastructure/auth/auth_service.dart';
+import '../../../shared/theme/neon_spacing.dart';
+import '../domain/link_prompt_policy.dart';
+import 'account_providers.dart';
+
+/// Sign in with Apple button in Apple's style (white, Apple logo, Apple's
+/// wording), as required by the Human Interface Guidelines.
+class AppleSignInButton extends StatelessWidget {
+  const AppleSignInButton({super.key, required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 50,
+      width: double.infinity,
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+          disabledBackgroundColor: Colors.white54,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(NeonSpacing.radiusMd),
+          ),
+          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        ),
+        onPressed: onPressed,
+        icon: const Icon(Icons.apple, size: 22),
+        label: Text(context.l10n.accountSignInWithApple),
+      ),
+    );
+  }
+}
+
+/// Runs the link flow and shows its outcome (shared by the Account screen
+/// and the suggestion sheet). Returns true when linked.
+Future<bool> linkWithAppleAndReport(BuildContext context, WidgetRef ref) async {
+  final result = await ref
+      .read(accountControllerProvider.notifier)
+      .linkWithApple();
+  if (!context.mounted) return result is Linked;
+  final l10n = context.l10n;
+  final message = switch (result) {
+    Linked() => l10n.accountSignedIn,
+    LinkCancelled() => null,
+    AppleAccountInUse() => l10n.accountAlreadyInUse,
+    LinkFailed(:final reason) when reason == 'accounts unavailable' =>
+      l10n.accountUnavailable,
+    LinkFailed() => l10n.accountLinkFailed,
+  };
+  if (message != null) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+  return result is Linked;
+}
+
+/// Shows the "save your progress" suggestion once when the policy allows it
+/// (P4-D7: never blocking, at most once a week). Placed on the Home screen.
+class LinkPromptHost extends ConsumerStatefulWidget {
+  const LinkPromptHost({super.key});
+
+  @override
+  ConsumerState<LinkPromptHost> createState() => _LinkPromptHostState();
+}
+
+class _LinkPromptHostState extends ConsumerState<LinkPromptHost> {
+  bool _shown = false;
+
+  Future<void> _show(LinkPromptReason reason) async {
+    _shown = true;
+    await ref.read(accountControllerProvider.notifier).recordPromptShown();
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => _LinkPromptSheet(reason: reason),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reason = ref.watch(linkPromptReasonProvider);
+    if (reason != null && !_shown) {
+      _shown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _show(reason);
+      });
+    }
+    return const SizedBox.shrink();
+  }
+}
+
+class _LinkPromptSheet extends ConsumerWidget {
+  const _LinkPromptSheet({required this.reason});
+
+  final LinkPromptReason reason;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final busy = ref.watch(accountControllerProvider).busy;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          NeonSpacing.xl,
+          0,
+          NeonSpacing.xl,
+          NeonSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.linkPromptTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: NeonSpacing.md),
+            Text(switch (reason) {
+              LinkPromptReason.firstPurchase => l10n.linkPromptPurchase,
+              LinkPromptReason.levelsCompleted => l10n.linkPromptLevels,
+            }, textAlign: TextAlign.center),
+            const SizedBox(height: NeonSpacing.lg),
+            AppleSignInButton(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      final linked = await linkWithAppleAndReport(context, ref);
+                      if (linked && context.mounted) {
+                        Navigator.of(context).pop();
+                      }
+                    },
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.linkPromptLater),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

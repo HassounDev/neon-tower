@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router/app_routes.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../infrastructure/haptics/haptics_service.dart';
 import '../../../shared/theme/neon_spacing.dart';
@@ -25,6 +27,13 @@ class SettingsScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(NeonSpacing.lg),
             children: [
+              ListTile(
+                leading: const Icon(Icons.account_circle_outlined),
+                title: Text(l10n.settingsAccount),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go(AppRoutes.account),
+              ),
+              const Divider(height: NeonSpacing.xl),
               SwitchListTile(
                 secondary: const Icon(Icons.volume_up),
                 title: Text(l10n.settingsSound),

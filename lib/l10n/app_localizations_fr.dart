@@ -431,4 +431,53 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shopPurchaseFailed => 'L’achat n’a pas pu aboutir.';
+
+  @override
+  String get settingsAccount => 'Compte';
+
+  @override
+  String get accountTitle => 'Compte';
+
+  @override
+  String get accountGuest => 'Invité';
+
+  @override
+  String get accountGuestExplanation =>
+      'Votre progression et vos achats sont liés à cet iPhone. Connectez-vous avec Apple pour les conserver si vous réinstallez l’app ou changez d’appareil.';
+
+  @override
+  String get accountSignedIn => 'Connecté avec Apple';
+
+  @override
+  String get accountSignedInExplanation =>
+      'Votre compte NEON TOWER est lié à votre identifiant Apple.';
+
+  @override
+  String get accountSignInWithApple => 'Se connecter avec Apple';
+
+  @override
+  String get accountLinkFailed =>
+      'La connexion avec Apple a échoué. Réessayez plus tard.';
+
+  @override
+  String get accountAlreadyInUse =>
+      'Cet identifiant Apple possède déjà un compte NEON TOWER. Sa restauration sur cet appareil arrivera dans une mise à jour.';
+
+  @override
+  String get accountUnavailable =>
+      'Les comptes sont indisponibles pour le moment. Vérifiez votre connexion.';
+
+  @override
+  String get linkPromptTitle => 'Sauvegardez votre progression';
+
+  @override
+  String get linkPromptPurchase =>
+      'Merci pour votre achat ! Connectez-vous avec Apple pour conserver vos pièces et gemmes si vous réinstallez l’app ou changez d’appareil.';
+
+  @override
+  String get linkPromptLevels =>
+      'Belle progression ! Connectez-vous avec Apple pour la conserver si vous réinstallez l’app ou changez d’appareil.';
+
+  @override
+  String get linkPromptLater => 'Plus tard';
 }
