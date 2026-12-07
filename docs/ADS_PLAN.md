@@ -394,6 +394,16 @@ TestFlight. Codemagic can build the branch on demand.
 
 ## 10. Decisions
 
+**Update 2026-12-07 (owner): launch with AdMob only.** AppLovin refused the
+publisher sign-up ("not accepting new publisher accounts"). AD1 becomes:
+AdMob alone at launch; a second network (Unity Ads, or AppLovin reapplied
+once the app is live) is added after launch through its official AdMob
+adapter. AD2: no App Tracking Transparency prompt at launch (no mediation
+partner needing the IDFA); to revisit with the second network. Production
+ads remain behind `productionAdsApproved` and the owner's approval.
+
+### Original decisions
+
 Approved 2026-12-06: **AD1** (AdMob + AppLovin; start with AdMob only;
 AppLovin after partner setup and testing; Unity evaluated 2–4 weeks after
 launch; Meta optional), **AD3** (no SSV for Second Chance; SSV mandatory for
