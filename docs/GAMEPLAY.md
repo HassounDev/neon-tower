@@ -20,49 +20,89 @@ player sees is what collides.
 
 ## Second Chance
 
-Offered once after a miss. Three ways to pay, all with the same result:
+**Up to 3 per run** (`GameRules.maxRevives`, 2026-12-07; replaces "once per
+run" from Phase 3 D2). There are three ways to pay, all with the same
+result: Coins, Gems, or a rewarded ad (the reward is confirmed by the ads
+SDK).
 
-- 300 Coins;
-- 3 Gems;
-- a rewarded ad (the reward is confirmed by the ads SDK).
+**Progressive price**, set by how many Second Chances the run has already
+used, whatever paid for them:
 
-Prices come from `EconomyConfig` and are unchanged.
+| Second Chance | Coins | Gems |
+|---|---:|---:|
+| 1st | 300 | 3 |
+| 2nd | 600 | 6 |
+| 3rd | 1,200 | 12 |
 
-**Effect (2026-12-07):**
+- `EconomyConfig`: `secondChanceCoins` / `secondChanceGems` (base price) ×
+  `secondChancePriceGrowth`^used (default 2).
+- The growth factor is remote-configurable (1–4). Older documents without
+  the key keep 2.
+- In-app purchase prices are not affected.
 
-- The **top platform becomes 3× wider** (`reviveWidthFactor`). It grows
-  around its own centre, which is the tower's axis at that point.
-- The **next moving block gets the same width**.
-- The width is capped at **90 % of the playfield** (`reviveMaxWidthShare`):
-  a 50-wide platform would otherwise become 150 wide, larger than the
-  playfield, and the block must still move.
-- A platform that would cross an edge is **shifted back inside** the
-  playfield.
-- For the rest of that run the moving block's travel is limited, so the block
-  **never leaves the playfield**. Normal play, without Second Chance, keeps
-  the original travel unchanged.
-- The wider size carries on to later blocks as usual. A misaligned drop can
-  still cut it.
-- A new run starts with the normal dimensions, because each run is a new
-  simulation.
-- On screen, the widened platform flashes and emits a particle burst.
+**Counting rules:**
+
+- The counter goes up only when a revive happens, exactly once each time.
+- An unaffordable payment does not consume a Second Chance; neither does an
+  ad that is closed before its reward, fails to show, or has no fill.
+- Each attempt has its own rewarded-ad ticket, so the 2nd and 3rd can also be
+  paid with an ad. A duplicate reward callback for the same attempt is
+  ignored.
+- After 3, no further Second Chance is offered in that run. A new run starts
+  at 0.
+
+**Effect of each Second Chance:**
+
+- The **top platform and the next moving block become 5× wider**
+  (`reviveWidthFactor`), centred on the platform's own centre.
+- The width is capped at **90 % of the playfield** (`reviveMaxWidthShare`).
+- A platform that would cross an edge is shifted back inside. For the rest of
+  the run the moving block never leaves the playfield.
+- Each Second Chance multiplies the current width again, up to the cap: for
+  example 6 → 30 → 90. After a Second Chance on a normal-width tower the
+  platform is usually at the cap, so the run is much easier to continue.
+- Rendering, collision and stacking all use the same `Block` data, so they
+  always agree. The widened platform flashes and emits a particle burst.
+- A new run starts with the normal dimensions.
 
 **Fairness (unchanged):**
 
-- At most one Second Chance per run.
-- A level completed after a Second Chance earns at most 1 star.
-- An Infinity run after a Second Chance never sets a best score.
+- A level completed after any Second Chance earns at most 1 star.
+- An Infinity run after any Second Chance never sets a best score.
+- A Second Chance is never needed to progress.
+
+**Popup:** `SecondChancePanel`:
+
+- it shows "Second Chance *n* of 3", the explanation, the fairness note and
+  up to 4 buttons;
+- its text is about 13 % smaller than the other result panels
+  (`textScale = 0.87`, on top of the player's iOS text size);
+- it always uses the compact spacing (`ResultPanel.dense`).
+
+The other popups are unchanged.
 
 **Tests:**
 
 - `test/features/gameplay/domain/stack_simulation_test.dart`, group
-  *second chance*: width ×3, the cap, shifting back inside, bounds on every
-  step, collision on the widened platform, persistence, next run, normal
-  play unchanged, determinism.
-- `test/features/gameplay/presentation/second_chance_test.dart`: Coins, Gems
-  and the rewarded ad give the same widened tower; the panel fits iPhone SE,
-  13 mini, 15, 16 Pro Max and a very short screen, in English and French,
-  with no overflow, no "…" and no scrolling.
+  *second chance*:
+  - 3 per run, then blocked;
+  - counters exact, and no change without a revive;
+  - ×5 widening and repeated widening, the cap, shifting back inside, bounds
+    on every step;
+  - collision on the widened platform, persistence, a new run resets, normal
+    play unchanged;
+  - determinism.
+- `test/features/wallet/wallet_test.dart`: 300 → 600 → 1,200 Coins, 3 → 6 →
+  12 Gems; growth bounds; older documents.
+- `test/features/gameplay/presentation/second_chance_test.dart`:
+  - Coins, Gems and the ad give an identical ×5;
+  - mixed payments: 300 Coins, then 6 Gems, then an ad;
+  - an ad closed early, failing, or with no fill consumes nothing;
+  - with insufficient funds the buttons are disabled;
+  - the popup fits iPhone SE, 13 mini, 15, 16 Pro Max and a very short
+    screen, in English and French.
+- The 1-star and best-score rules: `levels_screens_test.dart`,
+  `infinity_test.dart` and `rewards_test.dart`.
 
 ## End-of-run panels
 

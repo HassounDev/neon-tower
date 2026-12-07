@@ -165,7 +165,7 @@ Without sinks currency has no purpose. Proposal for Phase 3, all optional:
 |---|---|---|
 | **Tower skins** (block palettes and glow styles, e.g. Sunset, Ice, Toxic, Gold) | 2,000–8,000 Coins | Cosmetic; equipped in the Locker; applied by the painter |
 | **Premium skins** (animated gradient, prism) | 60–150 Gems | Cosmetic |
-| **Second Chance** (once per run, after a miss: the missed block is removed and play continues) | 300 Coins or 3 Gems | Never needed to finish a level; capped at one use per run |
+| **Second Chance** (once per run (updated 2026-12-07: up to 3 per run, progressive price, docs/GAMEPLAY.md), after a miss: the missed block is removed and play continues) | 300 Coins or 3 Gems | Never needed to finish a level; capped at one use per run |
 
 The engine stays deterministic: Second Chance is a new engine action
 (`revive()`), unit-tested like the rest.
