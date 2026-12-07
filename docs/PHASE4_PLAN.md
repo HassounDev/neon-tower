@@ -1,6 +1,6 @@
 # NEON TOWER — Phase 4 plan: Accounts, cloud sync & backend security
 
-Status: **plan, waiting for approval** (decisions P4-D1 – P4-D8, §9).
+Status: **approved 2026-12-07** (P4-D1 – P4-D8, §9); step 4.1 in progress.
 Phase 3 was accepted on 2026-12-07.
 
 **Goal:** purchased currency and player progress stay accessible after a
@@ -59,8 +59,10 @@ uid that nobody can sign in to any more.
 - The Account screen shows:
   - the status (Guest / Signed in with Apple, with the relay email if shared);
   - *Sign out*, only when signed in; it returns to a fresh anonymous account
-    and clears the local cache after confirming;
-  - *Delete account*.
+    and clears the local cache after confirming. **It ships with step 4.4**
+    (after wallet and progress sync): before that, clearing the device would
+    lose data that is not yet in the cloud;
+  - *Delete account* (step 4.6).
 
 **Apple and Firebase setup** (needs the owner, §8):
 
