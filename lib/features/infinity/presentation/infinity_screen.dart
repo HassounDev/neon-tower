@@ -11,6 +11,8 @@ import '../../../shared/theme/neon_spacing.dart';
 import '../../../shared/widgets/neon_background.dart';
 import '../../../shared/widgets/neon_button.dart';
 import '../../../shared/widgets/result_panel.dart';
+import '../../ads/presentation/ads_providers.dart';
+import '../../ads/presentation/rewarded_second_chance_button.dart';
 import '../../gameplay/domain/run_result.dart';
 import '../../gameplay/presentation/game_view.dart';
 import '../../gameplay/presentation/second_chance_panel.dart';
@@ -61,12 +63,19 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
     if (failure != null) _onFinished(failure);
   }
 
+  /// Leaving the result: the only moment an interstitial may appear (AD4).
+  Future<void> _leaveResults(VoidCallback next) async {
+    await ref.read(adsControllerProvider.notifier).maybeShowInterstitial();
+    if (mounted) next();
+  }
+
   /// A different tower every run (seeded from the clock; fixed in tests).
   int _newSeed() =>
       ref.read(clockProvider)().microsecondsSinceEpoch & 0x7fffffff;
 
   Future<void> _onFinished(RunResult result) async {
     setState(() => _result = result);
+    ref.read(adsControllerProvider.notifier).recordCompletedRun();
     // Fairness: a run continued with Second Chance never sets a best score.
     final newBest =
         !result.revived &&
@@ -125,6 +134,10 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
                 fairnessNote: context.l10n.secondChanceInfinityNote,
                 onRevive: _revive,
                 onDecline: _declineSecondChance,
+                extraAction: RewardedSecondChanceButton(
+                  runTicket: _handle,
+                  onRevive: _revive,
+                ),
               ),
             if (result != null) _resultPanel(context, result, best),
           ],
@@ -166,14 +179,14 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
         NeonButton(
           label: l10n.actionPlayAgain,
           icon: Icons.refresh_rounded,
-          onPressed: _retry,
+          onPressed: () => _leaveResults(_retry),
         ),
         NeonButton(
           label: l10n.actionHome,
           icon: Icons.home_rounded,
           variant: NeonButtonVariant.secondary,
           color: NeonColors.violet,
-          onPressed: () => context.go(AppRoutes.home),
+          onPressed: () => _leaveResults(() => context.go(AppRoutes.home)),
         ),
       ],
     );

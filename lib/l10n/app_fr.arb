@@ -133,5 +133,10 @@
   "linkPromptTitle": "Sauvegardez votre progression",
   "linkPromptPurchase": "Merci pour votre achat ! Connectez-vous avec Apple pour conserver vos pièces et gemmes si vous réinstallez l’app ou changez d’appareil.",
   "linkPromptLevels": "Belle progression ! Connectez-vous avec Apple pour la conserver si vous réinstallez l’app ou changez d’appareil.",
-  "linkPromptLater": "Plus tard"
+  "linkPromptLater": "Plus tard",
+  "adsWatchToContinue": "Regarder une pub pour continuer",
+  "adsUnavailable": "Publicité indisponible",
+  "adsNotFinished": "La publicité n’a pas été terminée : pas de seconde chance.",
+  "settingsAdPrivacy": "Choix de confidentialité publicitaire",
+  "settingsAdsDiagnostics": "Diagnostic des publicités (développement)"
 }

@@ -480,4 +480,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get linkPromptLater => 'Plus tard';
+
+  @override
+  String get adsWatchToContinue => 'Regarder une pub pour continuer';
+
+  @override
+  String get adsUnavailable => 'Publicité indisponible';
+
+  @override
+  String get adsNotFinished =>
+      'La publicité n’a pas été terminée : pas de seconde chance.';
+
+  @override
+  String get settingsAdPrivacy => 'Choix de confidentialité publicitaire';
+
+  @override
+  String get settingsAdsDiagnostics =>
+      'Diagnostic des publicités (développement)';
 }

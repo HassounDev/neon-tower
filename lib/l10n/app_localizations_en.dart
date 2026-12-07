@@ -479,4 +479,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkPromptLater => 'Not now';
+
+  @override
+  String get adsWatchToContinue => 'Watch an ad to continue';
+
+  @override
+  String get adsUnavailable => 'Ad unavailable';
+
+  @override
+  String get adsNotFinished => 'The ad was not finished: no Second Chance.';
+
+  @override
+  String get settingsAdPrivacy => 'Ad privacy choices';
+
+  @override
+  String get settingsAdsDiagnostics => 'Ads diagnostics (development)';
 }

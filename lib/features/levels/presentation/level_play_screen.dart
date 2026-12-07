@@ -12,6 +12,8 @@ import '../../../shared/widgets/neon_background.dart';
 import '../../../shared/widgets/neon_button.dart';
 import '../../../shared/widgets/result_panel.dart';
 import '../../../shared/widgets/star_row.dart';
+import '../../ads/presentation/ads_providers.dart';
+import '../../ads/presentation/rewarded_second_chance_button.dart';
 import '../../gameplay/domain/run_result.dart';
 import '../../gameplay/presentation/game_view.dart';
 import '../../gameplay/presentation/second_chance_panel.dart';
@@ -90,6 +92,7 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
       _result = result;
       _stars = stars;
     });
+    ref.read(adsControllerProvider.notifier).recordCompletedRun();
     final progress = ref.read(levelProgressControllerProvider.notifier);
     final previousStars = ref
         .read(levelProgressControllerProvider)
@@ -123,6 +126,12 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
     _pendingFailure = null;
     _handle = GameViewHandle();
   });
+
+  /// Leaving the result: the only moment an interstitial may appear (AD4).
+  Future<void> _leaveResults(VoidCallback next) async {
+    await ref.read(adsControllerProvider.notifier).maybeShowInterstitial();
+    if (mounted) next();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +184,10 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
                 fairnessNote: context.l10n.secondChanceLevelNote,
                 onRevive: _revive,
                 onDecline: () => _declineSecondChance(level),
+                extraAction: RewardedSecondChanceButton(
+                  runTicket: _handle,
+                  onRevive: _revive,
+                ),
               ),
             if (result != null) _resultPanel(context, level, result),
           ],
@@ -209,14 +222,14 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
           NeonButton(
             label: l10n.actionRetry,
             icon: Icons.refresh_rounded,
-            onPressed: _retry,
+            onPressed: () => _leaveResults(_retry),
           ),
           NeonButton(
             label: l10n.homeLevels,
             icon: Icons.layers,
             variant: NeonButtonVariant.secondary,
             color: NeonColors.violet,
-            onPressed: () => context.go(AppRoutes.levels),
+            onPressed: () => _leaveResults(() => context.go(AppRoutes.levels)),
           ),
         ],
       );
@@ -255,20 +268,21 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
           NeonButton(
             label: l10n.levelNext,
             icon: Icons.arrow_forward_rounded,
-            onPressed: () => context.go(AppRoutes.level(next.id)),
+            onPressed: () =>
+                _leaveResults(() => context.go(AppRoutes.level(next.id))),
           ),
         NeonButton(
           label: l10n.actionRetry,
           icon: Icons.refresh_rounded,
           variant: NeonButtonVariant.secondary,
-          onPressed: _retry,
+          onPressed: () => _leaveResults(_retry),
         ),
         NeonButton(
           label: l10n.homeLevels,
           icon: Icons.layers,
           variant: NeonButtonVariant.secondary,
           color: NeonColors.violet,
-          onPressed: () => context.go(AppRoutes.levels),
+          onPressed: () => _leaveResults(() => context.go(AppRoutes.levels)),
         ),
       ],
     );

@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Guards the iOS project decisions of Phase 1 (docs/PROJECT_AUDIT.md,
 /// approved 2026-12-06): iOS only, iPhone only, portrait, bundle ID
-/// com.allcomp.neontower, iOS 15.0 minimum (StoreKit 2, Firebase), no ads.
+/// com.allcomp.neontower, iOS 15.0 minimum (StoreKit 2, Firebase); ads setup of
+/// docs/ADS_PLAN.md (Google test App ID only, no ATT prompt).
 void main() {
   final project = File(
     'ios/Runner.xcodeproj/project.pbxproj',
@@ -83,12 +84,45 @@ void main() {
     );
   });
 
-  test('no Android platform and no advertising SDK', () {
+  test('no Android platform', () {
     expect(Directory('android').existsSync(), isFalse);
-    expect(infoPlist, isNot(contains('GADApplicationIdentifier')));
+  });
+
+  test('ads: App ID from the build configuration, test ID only', () {
     expect(
-      File('pubspec.yaml').readAsStringSync(),
-      isNot(matches(RegExp(r'^\s+google_mobile_ads:', multiLine: true))),
+      infoPlist,
+      matches(
+        RegExp(
+          r'<key>GADApplicationIdentifier</key>\s*'
+          r'<string>\$\(GAD_APPLICATION_IDENTIFIER\)</string>',
+        ),
+      ),
+    );
+    expect(
+      infoPlist,
+      matches(RegExp(r'<key>GADDelayAppMeasurementInit</key>\s*<true/>')),
+    );
+    // AD2: no App Tracking Transparency prompt unless tracking is required.
+    expect(infoPlist, isNot(contains('NSUserTrackingUsageDescription')));
+    // Production ads are not approved: every configuration (the SDK needs an
+    // App ID at launch) uses Google's public sample App ID.
+    for (final name in ['Debug', 'Release']) {
+      final config = File('ios/Flutter/$name.xcconfig').readAsStringSync();
+      expect(
+        RegExp(
+          r'^GAD_APPLICATION_IDENTIFIER = (.+)$',
+          multiLine: true,
+        ).firstMatch(config)?.group(1)?.trim(),
+        'ca-app-pub-3940256099942544~1458002511',
+        reason: name,
+      );
+    }
+    // Exact pin; no mediation adapter before its approval (Ads.5).
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec, contains('  google_mobile_ads: 9.2.0'));
+    expect(
+      pubspec,
+      isNot(matches(RegExp(r'^\s+gma_mediation_\w+:', multiLine: true))),
     );
   });
 

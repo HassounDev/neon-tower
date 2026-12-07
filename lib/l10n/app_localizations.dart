@@ -901,6 +901,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get linkPromptLater;
+
+  /// Second Chance option: watch a rewarded ad to continue the run.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch an ad to continue'**
+  String get adsWatchToContinue;
+
+  /// Second Chance option when no rewarded ad is ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad unavailable'**
+  String get adsUnavailable;
+
+  /// Shown when the rewarded ad was closed before its reward.
+  ///
+  /// In en, this message translates to:
+  /// **'The ad was not finished: no Second Chance.'**
+  String get adsNotFinished;
+
+  /// Settings entry opening Google's ad privacy options form.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad privacy choices'**
+  String get settingsAdPrivacy;
+
+  /// Developer-only settings entry for the ads diagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads diagnostics (development)'**
+  String get settingsAdsDiagnostics;
 }
 
 class _AppLocalizationsDelegate

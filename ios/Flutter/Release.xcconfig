@@ -1,1 +1,6 @@
 #include "Generated.xcconfig"
+
+// Google Mobile Ads App ID (docs/ADS_PLAN.md). Google's public sample App ID
+// while production ads are not approved (productionAdsApproved = false): no
+// real ad is ever requested. Replaced for production in step Ads.4.
+GAD_APPLICATION_IDENTIFIER = ca-app-pub-3940256099942544~1458002511

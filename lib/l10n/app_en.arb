@@ -652,5 +652,25 @@
   "linkPromptLater": "Not now",
   "@linkPromptLater": {
     "description": "Dismisses the sign-in suggestion."
+  },
+  "adsWatchToContinue": "Watch an ad to continue",
+  "@adsWatchToContinue": {
+    "description": "Second Chance option: watch a rewarded ad to continue the run."
+  },
+  "adsUnavailable": "Ad unavailable",
+  "@adsUnavailable": {
+    "description": "Second Chance option when no rewarded ad is ready."
+  },
+  "adsNotFinished": "The ad was not finished: no Second Chance.",
+  "@adsNotFinished": {
+    "description": "Shown when the rewarded ad was closed before its reward."
+  },
+  "settingsAdPrivacy": "Ad privacy choices",
+  "@settingsAdPrivacy": {
+    "description": "Settings entry opening Google's ad privacy options form."
+  },
+  "settingsAdsDiagnostics": "Ads diagnostics (development)",
+  "@settingsAdsDiagnostics": {
+    "description": "Developer-only settings entry for the ads diagnostics."
   }
 }

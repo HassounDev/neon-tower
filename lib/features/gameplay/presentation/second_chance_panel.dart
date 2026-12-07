@@ -10,21 +10,27 @@ import '../../wallet/domain/wallet.dart';
 import '../../wallet/presentation/wallet_providers.dart';
 import '../../wallet/presentation/wallet_widgets.dart';
 
-/// Offered once after a miss: continue for Coins or Gems, or see the result.
-/// Optional and never needed to finish a level; the fairness limit of a
-/// continued run is stated on the panel.
+/// Offered once after a miss: continue for Coins or Gems (or, through
+/// [extraAction], a rewarded ad), or see the result. Optional and never
+/// needed to finish a level; the fairness limit of a continued run is stated
+/// on the panel.
 class SecondChancePanel extends ConsumerStatefulWidget {
   const SecondChancePanel({
     super.key,
     required this.fairnessNote,
     required this.onRevive,
     required this.onDecline,
+    this.extraAction,
   });
 
   /// Level: "1 star max"; Infinity: "no best score".
   final String fairnessNote;
   final VoidCallback onRevive;
   final VoidCallback onDecline;
+
+  /// Another way to continue (the rewarded-ad option, provided by the
+  /// screen so gameplay stays independent of ads).
+  final Widget? extraAction;
 
   @override
   ConsumerState<SecondChancePanel> createState() => _SecondChancePanelState();
@@ -77,6 +83,7 @@ class _SecondChancePanelState extends ConsumerState<SecondChancePanel> {
       actions: [
         payButton(config.secondChanceCoinPrice),
         payButton(config.secondChanceGemPrice),
+        ?widget.extraAction,
         NeonButton(
           label: l10n.secondChanceDecline,
           variant: NeonButtonVariant.secondary,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../features/account/presentation/account_screen.dart';
+import '../../features/ads/presentation/ads_diagnostics_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/infinity/presentation/infinity_screen.dart';
 import '../../features/inventory/presentation/locker_screen.dart';
@@ -75,6 +76,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'account',
                 builder: (context, state) => const AccountScreen(),
+              ),
+              GoRoute(
+                path: 'ads',
+                builder: (context, state) => const AdsDiagnosticsScreen(),
               ),
             ],
           ),

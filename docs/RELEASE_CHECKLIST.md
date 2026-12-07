@@ -43,7 +43,7 @@ granted.
 | # | Item | Done |
 |---|---|---|
 | ADS-1 | Ads.2 12-point TestFlight checklist accepted (owner) | ☐ |
-| ADS-2 | `feature/ads` merged into `main` (**explicit approval**) | ☐ |
+| ADS-2 | `feature/ads` merged into `main` (**explicit approval**) | ✅ 2026-12-07 |
 | ADS-3 | Production App ID / ad units, app-ads.txt on the approved domain (AD7), production switch (**explicit approval**) | ☐ |
 
 ## 4. Store and compliance (Phase 6)
