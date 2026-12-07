@@ -92,6 +92,28 @@ void main() {
     );
   });
 
+  // Phase 4 (docs/PHASE4_PLAN.md §1): Sign in with Apple entitlement on every
+  // Runner configuration (the App ID must have the capability too).
+  test('Sign in with Apple entitlement', () {
+    expect(settings('CODE_SIGN_ENTITLEMENTS'), [
+      'Runner/Runner.entitlements',
+      'Runner/Runner.entitlements',
+      'Runner/Runner.entitlements',
+    ]);
+    final entitlements = File(
+      'ios/Runner/Runner.entitlements',
+    ).readAsStringSync();
+    expect(
+      entitlements,
+      matches(
+        RegExp(
+          r'<key>com\.apple\.developer\.applesignin</key>\s*<array>\s*'
+          r'<string>Default</string>',
+        ),
+      ),
+    );
+  });
+
   test('Firebase config build phase and SDK pin', () {
     expect(project, contains('/* Firebase config */ = {'));
     expect(project, contains(r'scripts/firebase_config.sh'));
