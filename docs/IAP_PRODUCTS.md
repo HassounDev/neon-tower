@@ -1,9 +1,11 @@
 # NEON TOWER — App Store Connect In-App Purchase forms (step 3.8, A4)
 
-**Status (2026-12-07): all nine created** in App Store Connect (base country
-France, EUR; all 175 regions; EN-US + FR localizations; review notes). Each
-shows "Ready to Submit"-pending state *Finaliser avant soumission*: only the
-review screenshot is missing (one Shop screenshot, to upload to all nine).
+**Status (2026-12-07): all nine complete** in App Store Connect (base country
+France, EUR; all 175 regions; EN-US + FR localizations; review notes; review
+screenshot of the Shop). State *Finaliser avant soumission* ("Prepare for
+Submission"): the first in-app purchases are submitted with the next app
+version. The review screenshot shows "Unavailable" packs and must be replaced
+by one with real prices before App Review.
 
 | Product | Apple ID |
 |---|---|
