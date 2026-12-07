@@ -317,7 +317,7 @@ shown as unavailable) without any approval beyond this plan.
 | A1 | ✅ Projects created 2026-12-06 (see FIREBASE_ARCHITECTURE.md §1); remaining: the two plists into Codemagic `neon_tower_firebase` | Create Firebase projects `neon-tower-dev` / `neon-tower-prod` (free Spark plan), enable Anonymous Auth and Remote Config, add the iOS app, send me nothing secret: the plist files go into Codemagic variables | Manual + approval | Before 3.6 |
 | A2 | ✅ `neon-tower-dev` on Blaze (billing account "Mon compte de facturation", EUR), budget alert €25/month at 50/90/100 % — 2026-12-06; prod later | **Enable Blaze** on both projects (required to deploy Cloud Functions and use Secret Manager), with a budget alert | Paid service | Before 3.7 |
 | A3 ✅ Active 2026-12-07 | Paid Applications Agreement, banking and tax in App Store Connect | Financial (you only) | Before 3.8 |
-| A4 | Create the IAP products in App Store Connect (I can fill the forms in the browser once D3 is approved; you confirm each) | Real products | 3.8 |
+| A4 ✅ 9 products created 2026-12-07 (review screenshot pending) | Create the IAP products in App Store Connect (I can fill the forms in the browser once D3 is approved; you confirm each) | Real products | 3.8 |
 | A5 | Not needed for 3.7: verification uses Apple's public root certificates (`functions/certs/`); a key is only required to call the App Store Server API, which the app does not use yet | In-App Purchase key (.p8) + key id + issuer id → Secret Manager (you paste it) | Credential | 3.7 |
 | A6 | Sandbox tester Apple Account(s) | Account creation (you) | 3.8 |
 | A8 | Java 21 (e.g. Temurin 21) on the Mac to run the Firestore emulator tests locally; until then they run only in GitHub Actions | Tool install | Optional |

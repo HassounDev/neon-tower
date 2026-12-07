@@ -1,5 +1,22 @@
 # NEON TOWER — App Store Connect In-App Purchase forms (step 3.8, A4)
 
+**Status (2026-12-07): all nine created** in App Store Connect (base country
+France, EUR; all 175 regions; EN-US + FR localizations; review notes). Each
+shows "Ready to Submit"-pending state *Finaliser avant soumission*: only the
+review screenshot is missing (one Shop screenshot, to upload to all nine).
+
+| Product | Apple ID |
+|---|---|
+| coins.small | 6843954595 |
+| coins.medium | 6843956434 |
+| coins.large | 6843958173 |
+| gems.small | 6843959353 |
+| gems.medium | 6843960728 |
+| gems.large | 6843962099 |
+| bundle.starter | 6843963190 |
+| bundle.mega | 6843964166 |
+| promo.weekend | 6843965099 |
+
 Exact values to enter in App Store Connect › Neon Tower Stack › Monetization
 › In-App Purchases. Ids and grants are final (D3, 2026-12-06) and match
 `functions/src/catalog.json`. **Product ids are permanent**: once created
