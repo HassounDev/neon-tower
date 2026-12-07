@@ -53,10 +53,11 @@ class NeonButton extends StatelessWidget {
           const SizedBox(width: NeonSpacing.sm),
         ],
         Flexible(
-          child: Text(
-            label.toUpperCase(),
-            style: labelStyle,
-            overflow: TextOverflow.ellipsis,
+          // A long label (e.g. "CONTINUE · 300 COINS" in French) shrinks to
+          // fit on one line instead of being cut.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label.toUpperCase(), style: labelStyle, maxLines: 1),
           ),
         ),
       ],

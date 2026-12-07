@@ -71,13 +71,15 @@ class _SecondChancePanelState extends ConsumerState<SecondChancePanel> {
         Text(
           l10n.secondChanceExplanation,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyLarge,
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Text(
           widget.fairnessNote,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: NeonColors.textSecondary),
         ),
       ],
       actions: [
