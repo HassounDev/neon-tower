@@ -392,6 +392,29 @@ TestFlight. Codemagic can build the branch on demand.
 
 ---
 
+## AdMob production IDs (Ads.3, created 2026-12-07)
+
+Created in the owner's AdMob account (Google account `ucf.hassoun@…`,
+payments profile "AdSense (Morocco)"). These IDs are not secrets (they ship
+inside the app) but are used **only by production builds**, and only once
+`productionAdsApproved` is turned on with the owner's approval. Development
+and TestFlight builds keep Google's test IDs.
+
+| Item | ID |
+|---|---|
+| App "Neon Tower Stack" (iOS, not yet listed) | `ca-app-pub-3448114488470976~7172348662` |
+| Rewarded, `second_chance_rewarded` (reward: 1 × SecondChance) | `ca-app-pub-3448114488470976/5181765095` |
+| Interstitial, `run_end_interstitial` | `ca-app-pub-3448114488470976/5425307673` |
+
+Status: "Requires review, limited ad serving" until the app is published and
+its App Store listing is linked in AdMob (normal for an unpublished app).
+
+Still to do in Ads.3: Privacy & messaging (GDPR and US states messages),
+blocking controls (max content rating G, sensitive categories), test
+device. Ads.4: production App ID in the release build, units in the
+production Remote Config `ads_config`, SKAdNetwork list, app-ads.txt on the
+developer website (AD7).
+
 ## 10. Decisions
 
 **Update 2026-12-07 (owner): launch with AdMob only.** AppLovin refused the
