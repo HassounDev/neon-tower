@@ -417,8 +417,8 @@ Blocking controls (2026-12-07, owner's decision):
 - **Sensitive categories blocked (8 of 11):** Dating, Get Rich Quick,
   Politics, References to Sex, Religion, Sensationalism, Sexual &
   Reproductive Health, Social Casino Games. Still allowed: Cosmetic
-  Procedures & Body Modification, Drugs & Supplements, Weight Loss (owner to
-  decide). Alcohol and real-money gambling are AdMob restricted categories,
+  Procedures & Body Modification, Drugs & Supplements, Weight Loss (owner's
+  decision 2026-12-07: keep allowed). Alcohol and real-money gambling are AdMob restricted categories,
   blocked unless opted in.
 
 Still to do in Ads.3: Privacy & messaging (GDPR and US states messages),
