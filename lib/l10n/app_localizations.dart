@@ -931,6 +931,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ads diagnostics (development)'**
   String get settingsAdsDiagnostics;
+
+  /// Which Second Chance of the run this is (up to 3).
+  ///
+  /// In en, this message translates to:
+  /// **'Second Chance {current} of {max}'**
+  String secondChanceCounter(int current, int max);
 }
 
 class _AppLocalizationsDelegate

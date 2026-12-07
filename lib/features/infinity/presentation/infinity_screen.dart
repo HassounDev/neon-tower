@@ -44,9 +44,15 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
   /// A failed run waiting for the Second Chance decision.
   RunResult? _pendingFailure;
 
+  /// One rewarded-ad reward per Second Chance attempt.
+  Object _chanceTicket = Object();
+
   void _onRunEnded(RunResult result) {
-    if (!result.revived) {
-      setState(() => _pendingFailure = result);
+    if (result.revivesLeft > 0) {
+      setState(() {
+        _pendingFailure = result;
+        _chanceTicket = Object();
+      });
       return;
     }
     _onFinished(result);
@@ -132,10 +138,13 @@ class _InfinityScreenState extends ConsumerState<InfinityScreen> {
             if (_pendingFailure != null)
               SecondChancePanel(
                 fairnessNote: context.l10n.secondChanceInfinityNote,
+                used: _pendingFailure!.revives,
+                maxUses:
+                    _pendingFailure!.revives + _pendingFailure!.revivesLeft,
                 onRevive: _revive,
                 onDecline: _declineSecondChance,
                 extraAction: RewardedSecondChanceButton(
-                  runTicket: _handle,
+                  runTicket: _chanceTicket,
                   onRevive: _revive,
                 ),
               ),

@@ -672,5 +672,17 @@
   "settingsAdsDiagnostics": "Ads diagnostics (development)",
   "@settingsAdsDiagnostics": {
     "description": "Developer-only settings entry for the ads diagnostics."
+  },
+  "secondChanceCounter": "Second Chance {current} of {max}",
+  "@secondChanceCounter": {
+    "description": "Which Second Chance of the run this is (up to 3).",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }

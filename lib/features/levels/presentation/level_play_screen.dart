@@ -49,6 +49,10 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
   /// A failed run waiting for the Second Chance decision.
   RunResult? _pendingFailure;
 
+  /// One rewarded-ad reward per Second Chance attempt (a new object for each
+  /// failure, so the 2nd and 3rd Second Chances can also be paid by ad).
+  Object _chanceTicket = Object();
+
   @override
   void didUpdateWidget(LevelPlayScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -65,8 +69,11 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
   }
 
   void _onRunEnded(LevelDefinition level, RunResult result) {
-    if (!result.completed && !result.revived) {
-      setState(() => _pendingFailure = result);
+    if (!result.completed && result.revivesLeft > 0) {
+      setState(() {
+        _pendingFailure = result;
+        _chanceTicket = Object();
+      });
       return;
     }
     _onFinished(level, result);
@@ -182,10 +189,13 @@ class _LevelPlayScreenState extends ConsumerState<LevelPlayScreen> {
             if (_pendingFailure != null)
               SecondChancePanel(
                 fairnessNote: context.l10n.secondChanceLevelNote,
+                used: _pendingFailure!.revives,
+                maxUses:
+                    _pendingFailure!.revives + _pendingFailure!.revivesLeft,
                 onRevive: _revive,
                 onDecline: () => _declineSecondChance(level),
                 extraAction: RewardedSecondChanceButton(
-                  runTicket: _handle,
+                  runTicket: _chanceTicket,
                   onRevive: _revive,
                 ),
               ),

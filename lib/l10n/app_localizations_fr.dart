@@ -497,4 +497,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsAdsDiagnostics =>
       'Diagnostic des publicités (développement)';
+
+  @override
+  String secondChanceCounter(int current, int max) {
+    return 'Seconde chance $current sur $max';
+  }
 }

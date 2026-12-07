@@ -138,5 +138,6 @@
   "adsUnavailable": "Publicité indisponible",
   "adsNotFinished": "La publicité n’a pas été terminée : pas de seconde chance.",
   "settingsAdPrivacy": "Choix de confidentialité publicitaire",
-  "settingsAdsDiagnostics": "Diagnostic des publicités (développement)"
+  "settingsAdsDiagnostics": "Diagnostic des publicités (développement)",
+  "secondChanceCounter": "Seconde chance {current} sur {max}"
 }

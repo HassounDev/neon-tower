@@ -12,12 +12,16 @@ class ResultPanel extends StatelessWidget {
     required this.color,
     required this.content,
     required this.actions,
+    this.dense = false,
   });
 
   final String title;
   final Color color;
   final List<Widget> content;
   final List<Widget> actions;
+
+  /// Always use the compact spacing and title (busy panels).
+  final bool dense;
 
   /// Panels never get wider than this (large iPhones).
   static const maxWidth = 420.0;
@@ -33,7 +37,7 @@ class ResultPanel extends StatelessWidget {
       child: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final compact = constraints.maxHeight < compactHeight;
+            final compact = dense || constraints.maxHeight < compactHeight;
             final outer = compact ? NeonSpacing.md : NeonSpacing.xl;
             final inner = compact ? NeonSpacing.lg : NeonSpacing.xl;
             final gap = compact ? NeonSpacing.sm : NeonSpacing.md;
