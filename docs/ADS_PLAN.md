@@ -421,8 +421,14 @@ Blocking controls (2026-12-07, owner's decision):
   decision 2026-12-07: keep allowed). Alcohol and real-money gambling are AdMob restricted categories,
   blocked unless opted in.
 
-Still to do in Ads.3: Privacy & messaging (GDPR and US states messages),
-test device. Ads.4: production App ID in the release build, units in the
+**AD7 done (2026-12-07):** developer website on GitHub Pages,
+https://hassoundev.github.io (home, privacy policy, support page,
+`app-ads.txt` with `google.com, pub-3448114488470976, DIRECT,
+f08c47fec0942fa0`). It must be the App Store listing's Marketing / Support
+URL so AdMob can verify app-ads.txt once the app is published.
+
+Still to do in Ads.3: Privacy & messaging (GDPR and US states messages,
+privacy policy URL above), test device. Ads.4: production App ID in the release build, units in the
 production Remote Config `ads_config`, SKAdNetwork list, app-ads.txt on the
 developer website (AD7).
 

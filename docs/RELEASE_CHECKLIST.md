@@ -49,5 +49,6 @@ granted.
 ## 4. Store and compliance (Phase 6)
 
 App Privacy label (purchases, account, ads if active), age rating, privacy
-policy and support URL, screenshots and metadata, export compliance, final
+policy and support URL (live 2026-12-07: https://hassoundev.github.io/privacy.html
+and /support.html — set them in App Store Connect), screenshots and metadata, export compliance, final
 regression pass.
