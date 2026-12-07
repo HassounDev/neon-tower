@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neon_tower/features/wallet/data/drift_ledger_repository.dart';
 import 'package:neon_tower/features/wallet/domain/economy_config.dart';
@@ -156,6 +158,51 @@ void main() {
     test('Second Chance prices are equivalent at the default rate', () {
       const c = EconomyConfig.defaults;
       expect(c.secondChanceGems * c.coinsPerGem, c.secondChanceCoins);
+    });
+
+    test('Second Chance prices progress 300 → 600 → 1,200 and 3 → 6 → 12', () {
+      const c = EconomyConfig.defaults;
+      expect(
+        [for (var i = 0; i < 3; i++) c.secondChanceCoinPriceAt(i).amount],
+        [300, 600, 1200],
+      );
+      expect(
+        [for (var i = 0; i < 3; i++) c.secondChanceGemPriceAt(i).amount],
+        [3, 6, 12],
+      );
+      expect(c.secondChanceCoinPriceAt(1).currency, Currency.coins);
+      expect(c.secondChanceGemPriceAt(2).currency, Currency.gems);
+      // Same value at every step at the default rate.
+      for (var i = 0; i < 3; i++) {
+        expect(
+          c.secondChanceGemPriceAt(i).amount * c.coinsPerGem,
+          c.secondChanceCoinPriceAt(i).amount,
+        );
+      }
+    });
+
+    test('Second Chance growth is remote-configurable within bounds', () {
+      final json = EconomyConfig.defaults.toJson()
+        ..['secondChancePriceGrowth'] = 3;
+      final c = EconomyConfig.parse(jsonEncode(json));
+      expect(c.secondChanceCoinPriceAt(2).amount, 2700);
+      for (final bad in [0, 5, 'x']) {
+        expect(
+          () => EconomyConfig.parse(
+            jsonEncode({...json, 'secondChancePriceGrowth': bad}),
+          ),
+          throwsA(isA<InvalidEconomyConfig>()),
+        );
+      }
+      // Older documents without the key keep the default growth.
+      final legacy = EconomyConfig.defaults.toJson()
+        ..remove('secondChancePriceGrowth');
+      expect(
+        EconomyConfig.parse(
+          jsonEncode(legacy),
+        ).secondChanceCoinPriceAt(1).amount,
+        600,
+      );
     });
   });
 

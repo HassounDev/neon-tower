@@ -35,6 +35,7 @@ class EconomyConfig {
     ],
     this.secondChanceCoins = 300,
     this.secondChanceGems = 3,
+    this.secondChancePriceGrowth = 2,
   });
 
   static const defaults = EconomyConfig();
@@ -59,11 +60,31 @@ class EconomyConfig {
   /// One reward per day of the 7-day cycle.
   final List<Reward> dailyRewards;
 
+  /// Price of the first Second Chance of a run…
   final int secondChanceCoins;
   final int secondChanceGems;
 
-  Price get secondChanceCoinPrice => Price.coins(secondChanceCoins);
-  Price get secondChanceGemPrice => Price.gems(secondChanceGems);
+  /// …multiplied by this for each Second Chance already used in the run
+  /// (default 2: 300 → 600 → 1,200 Coins, 3 → 6 → 12 Gems).
+  final int secondChancePriceGrowth;
+
+  Price get secondChanceCoinPrice => secondChanceCoinPriceAt(0);
+  Price get secondChanceGemPrice => secondChanceGemPriceAt(0);
+
+  /// Price of the next Second Chance when [used] were already bought in the
+  /// current run (whatever the payment method).
+  Price secondChanceCoinPriceAt(int used) =>
+      Price.coins(secondChanceCoins * _growth(used));
+  Price secondChanceGemPriceAt(int used) =>
+      Price.gems(secondChanceGems * _growth(used));
+
+  int _growth(int used) {
+    var factor = 1;
+    for (var i = 0; i < used; i++) {
+      factor *= secondChancePriceGrowth;
+    }
+    return factor;
+  }
 
   /// Coins received for [gems] (which must be a positive multiple of the
   /// step).
@@ -89,6 +110,7 @@ class EconomyConfig {
     'dailyRewards': [for (final r in dailyRewards) r.toJson()],
     'secondChanceCoins': secondChanceCoins,
     'secondChanceGems': secondChanceGems,
+    'secondChancePriceGrowth': secondChancePriceGrowth,
   };
 
   String toJsonString() => jsonEncode(toJson());
@@ -175,6 +197,12 @@ class EconomyConfig {
         10000,
       ),
       secondChanceGems: read('secondChanceGems', d.secondChanceGems, 1, 100),
+      secondChancePriceGrowth: read(
+        'secondChancePriceGrowth',
+        d.secondChancePriceGrowth,
+        1,
+        4,
+      ),
     );
     return config;
   }
