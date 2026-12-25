@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Neon Tower: N built from blocks</title>
+  <defs>
+    <linearGradient id="bg" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#24124F"/><stop offset="1" stop-color="#07060F"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="512" cy="512" r="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5B2BFF" stop-opacity="0.55"/><stop offset="1" stop-color="#5B2BFF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feGaussianBlur stdDeviation="26"/></filter>
+    <linearGradient id="g5" x1="0" y1="183.0" x2="0" y2="389.0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7DF8FF"/><stop offset="0.3" stop-color="#00F0FF"/><stop offset="1" stop-color="#0090C8"/></linearGradient>
+    <linearGradient id="g6" x1="0" y1="183.0" x2="0" y2="389.0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF8AE8"/><stop offset="0.3" stop-color="#FF2BD6"/><stop offset="1" stop-color="#A3128F"/></linearGradient>
+    <linearGradient id="g7" x1="0" y1="409.0" x2="0" y2="615.0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7DF8FF"/><stop offset="0.3" stop-color="#00F0FF"/><stop offset="1" stop-color="#0090C8"/></linearGradient>
+    <linearGradient id="g8" x1="0" y1="409.0" x2="0" y2="615.0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF8AE8"/><stop offset="0.3" stop-color="#FF2BD6"/><stop offset="1" stop-color="#A3128F"/></linearGradient>
+    <linearGradient id="g9" x1="0" y1="635.0" x2="0" y2="841.0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#BFA4FF"/><stop offset="0.3" stop-color="#8A5CFF"/><stop offset="1" stop-color="#4A2BB0"/></linearGradient>
+    <linearGradient id="g10" x1="0" y1="635.0" x2="0" y2="841.0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#BFA4FF"/><stop offset="0.3" stop-color="#8A5CFF"/><stop offset="1" stop-color="#4A2BB0"/></linearGradient>
+  </defs>
+  <g id="background">
+    <rect x="-512" y="-512" width="2048" height="2048" fill="url(#bg)"/>
+    <rect x="-512" y="-512" width="2048" height="2048" fill="url(#halo)"/>
+  </g>
+  <g id="symbol">
+    <rect x="182" y="183.0" width="186" height="206" rx="30" fill="#00F0FF" opacity="0.55" filter="url(#blur)"/>
+    <rect x="656" y="183.0" width="186" height="206" rx="30" fill="#FF2BD6" opacity="0.55" filter="url(#blur)"/>
+    <rect x="182" y="409.0" width="186" height="206" rx="30" fill="#00F0FF" opacity="0.55" filter="url(#blur)"/>
+    <rect x="656" y="409.0" width="186" height="206" rx="30" fill="#FF2BD6" opacity="0.55" filter="url(#blur)"/>
+    <rect x="182" y="635.0" width="186" height="206" rx="30" fill="#8A5CFF" opacity="0.55" filter="url(#blur)"/>
+    <rect x="656" y="635.0" width="186" height="206" rx="30" fill="#8A5CFF" opacity="0.55" filter="url(#blur)"/>
+    <path d="M412 183.0H462Q480 183.0 488 201.0L636 591.0V817.0Q636 841.0 612 841.0H562Q544 841.0 536 823.0L388 433.0V207.0Q388 183.0 412 183.0Z" fill="#F4F2FF" opacity="0.4" filter="url(#blur)"/>
+    <rect x="182" y="183.0" width="186" height="206" rx="30" fill="url(#g5)"/>
+    <rect x="656" y="183.0" width="186" height="206" rx="30" fill="url(#g6)"/>
+    <rect x="182" y="409.0" width="186" height="206" rx="30" fill="url(#g7)"/>
+    <rect x="656" y="409.0" width="186" height="206" rx="30" fill="url(#g8)"/>
+    <rect x="182" y="635.0" width="186" height="206" rx="30" fill="url(#g9)"/>
+    <rect x="656" y="635.0" width="186" height="206" rx="30" fill="url(#g10)"/>
+    <path d="M412 183.0H462Q480 183.0 488 201.0L636 591.0V817.0Q636 841.0 612 841.0H562Q544 841.0 536 823.0L388 433.0V207.0Q388 183.0 412 183.0Z" fill="#F4F2FF"/>
+  </g>
+</svg>

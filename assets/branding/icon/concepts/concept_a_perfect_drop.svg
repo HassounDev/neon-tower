@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Neon Tower: the drop</title>
+  <defs>
+    <linearGradient id="bg" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#24124F"/><stop offset="1" stop-color="#07060F"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="512" cy="560" r="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5B2BFF" stop-opacity="0.55"/><stop offset="1" stop-color="#5B2BFF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feGaussianBlur stdDeviation="26"/></filter>
+    <linearGradient id="g1" x1="0" y1="720" x2="0" y2="858" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#BFA4FF"/><stop offset="0.3" stop-color="#8A5CFF"/><stop offset="1" stop-color="#4A2BB0"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="568" x2="0" y2="706" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF8AE8"/><stop offset="0.3" stop-color="#FF2BD6"/><stop offset="1" stop-color="#A3128F"/></linearGradient>
+    <linearGradient id="g3" x1="0" y1="416" x2="0" y2="554" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7DF8FF"/><stop offset="0.3" stop-color="#00F0FF"/><stop offset="1" stop-color="#0090C8"/></linearGradient>
+    <linearGradient id="g4" x1="0" y1="180" x2="0" y2="318" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E2FFA3"/><stop offset="0.3" stop-color="#B6FF3B"/><stop offset="1" stop-color="#6DB012"/></linearGradient>
+  </defs>
+  <g id="background">
+    <rect x="-512" y="-512" width="2048" height="2048" fill="url(#bg)"/>
+    <rect x="-512" y="-512" width="2048" height="2048" fill="url(#halo)"/>
+  </g>
+  <g id="symbol">
+    <rect x="232.0" y="720" width="560" height="138" rx="30" fill="#8A5CFF" opacity="0.55" filter="url(#blur)"/>
+    <rect x="268.0" y="568" width="440" height="138" rx="30" fill="#FF2BD6" opacity="0.55" filter="url(#blur)"/>
+    <rect x="358.0" y="416" width="320" height="138" rx="30" fill="#00F0FF" opacity="0.55" filter="url(#blur)"/>
+    <rect x="454" y="180" width="320" height="138" rx="30" fill="#B6FF3B" opacity="0.55" filter="url(#blur)"/>
+    <rect x="232.0" y="720" width="560" height="138" rx="30" fill="url(#g1)"/>
+    <rect x="268.0" y="568" width="440" height="138" rx="30" fill="url(#g2)"/>
+    <rect x="358.0" y="416" width="320" height="138" rx="30" fill="url(#g3)"/>
+    <rect x="454" y="180" width="320" height="138" rx="30" fill="url(#g4)"/>
+  </g>
+</svg>
