@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:neon_tower/infrastructure/links/external_links.dart';
 
 /// Guards the iOS project decisions of Phase 1 (docs/PROJECT_AUDIT.md,
 /// approved 2026-12-06): iOS only, iPhone only, portrait, bundle ID
@@ -54,6 +55,15 @@ void main() {
         'GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)',
       ),
     );
+  });
+
+  test('the privacy policy link has its native side', () {
+    final appDelegate = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    expect(
+      appDelegate,
+      contains('"${MethodChannelExternalLinkOpener.channel.name}"'),
+    );
+    expect(appDelegate, contains('ExternalLinksPlugin.register(with:'));
   });
 
   test('iPhone only', () {

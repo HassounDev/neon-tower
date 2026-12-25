@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:neon_tower/app/router/app_router.dart';
 import 'package:neon_tower/app/router/app_routes.dart';
 import 'package:neon_tower/features/settings/data/shared_prefs_settings_repository.dart';
+import 'package:neon_tower/infrastructure/links/external_links.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/fakes.dart';
@@ -13,10 +14,21 @@ void main() {
   Future<SharedPreferences> openSettings(
     WidgetTester tester, {
     FakeHapticsService? haptics,
+    FakeExternalLinkOpener? links,
     Map<String, Object> values = const {},
   }) async {
     final prefs = await testPreferences(values);
-    await tester.pumpWidget(testApp(prefs, haptics: haptics));
+    await tester.pumpWidget(
+      testApp(
+        prefs,
+        haptics: haptics,
+        extra: [
+          externalLinkOpenerProvider.overrideWithValue(
+            links ?? FakeExternalLinkOpener(),
+          ),
+        ],
+      ),
+    );
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(Navigator).first);
     GoRouter.of(context).go(AppRoutes.settings);
@@ -60,6 +72,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
     expect(prefs.containsKey(SharedPrefsSettingsRepository.kLanguage), isFalse);
+  });
+
+  testWidgets('privacy policy opens the public page, or shows its address', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final links = FakeExternalLinkOpener();
+    await openSettings(tester, links: links);
+
+    await tester.tap(find.text('Privacy policy'));
+    await tester.pumpAndSettle();
+    expect(links.opened, [
+      Uri.parse('https://hassoundev.github.io/privacy.html'),
+    ]);
+    expect(find.byType(SnackBar), findsNothing);
+
+    links.result = false;
+    await tester.tap(find.text('Privacy policy'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('https://hassoundev.github.io/privacy.html'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('open-source licences are shown', (tester) async {
+    tester.view.physicalSize = const Size(1179, 2556);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await openSettings(tester);
+
+    await tester.tap(find.text('Open-source licences'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(LicensePage), findsOneWidget);
   });
 
   test('router is created once per container', () async {

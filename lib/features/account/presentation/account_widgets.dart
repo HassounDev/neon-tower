@@ -61,6 +61,63 @@ Future<bool> linkWithAppleAndReport(BuildContext context, WidgetRef ref) async {
   return result is Linked;
 }
 
+/// Asks for confirmation, deletes the account and shows the outcome.
+Future<void> deleteAccountAndReport(
+  BuildContext context,
+  WidgetRef ref, {
+  required bool appleLinked,
+}) async {
+  final l10n = context.l10n;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      scrollable: true,
+      title: Text(l10n.accountDeleteTitle),
+      content: Text(
+        appleLinked
+            ? '${l10n.accountDeleteBody}\n\n${l10n.accountDeleteAppleNote}'
+            : l10n.accountDeleteBody,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(l10n.accountDeleteCancel),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(dialogContext).colorScheme.error,
+          ),
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(l10n.accountDeleteConfirm),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final result = await ref
+      .read(accountControllerProvider.notifier)
+      .deleteAccount();
+  final message = switch (result) {
+    DeletionResult.deleted => l10n.accountDeleted,
+    DeletionResult.deletedAppleAccessRemains => l10n.accountDeletedAppleAccess,
+    DeletionResult.cancelled => null,
+    DeletionResult.failed => l10n.accountDeleteFailed,
+  };
+  if (message == null || !messenger.mounted) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        // Instructions to follow: enough time to read them.
+        duration: Duration(
+          seconds: result == DeletionResult.deletedAppleAccessRemains ? 15 : 5,
+        ),
+      ),
+    );
+}
+
 /// Shows the "save your progress" suggestion once when the policy allows it
 /// (P4-D7: never blocking, at most once a week). Placed on the Home screen.
 class LinkPromptHost extends ConsumerStatefulWidget {

@@ -163,10 +163,12 @@ export async function reverseTransaction(
     if (!snap.exists) return "unknown";
     const data = snap.data()!;
     if (data.status !== "credited") return "already";
-    const grant = data.grant as CreditedGrant;
-    const userRef = db.collection("users").doc(data.uid as string);
     const at = now();
     t.update(txRef, { status: "reversed", reversedAt: at, reverseReason: reason });
+    // The player deleted the account: no wallet left to correct.
+    if (data.uid === null) return "reversed";
+    const grant = data.grant as CreditedGrant;
+    const userRef = db.collection("users").doc(data.uid as string);
     t.create(userRef.collection("ledger").doc(`refund:${transactionId}`), {
       kind: "refund",
       coinsDelta: -grant.coins,

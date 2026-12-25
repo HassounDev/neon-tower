@@ -17,4 +17,6 @@ class LinkPromptRepository {
 
   Future<void> recordPrompt(DateTime at) =>
       _prefs.setInt(key, at.millisecondsSinceEpoch);
+
+  Future<void> clear() => _prefs.remove(key);
 }

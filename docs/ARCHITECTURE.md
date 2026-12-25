@@ -280,7 +280,7 @@ lib/features/
 ├── inventory/  skins, Locker, equipped skin
 ├── purchases/  PurchaseCoordinator (data), events (domain), controller
 └── shop/       ShopCatalog, promotions, shop screen
-functions/      verifyPurchase, listPurchases, appStoreNotifications (+ tests)
+functions/      verifyPurchase, listPurchases, appStoreNotifications, deleteAccount (+ tests)
 firestore.rules clients read own data only; all writes by Functions
 ```
 

@@ -30,6 +30,9 @@ class EquippedSkinController extends Notifier<String> {
     return saved;
   }
 
+  /// Back to a new player's skin (account deletion).
+  Future<void> reset() => equip(Skins.neon.id);
+
   Future<void> equip(String skinId) async {
     state = skinId;
     await ref.read(equippedSkinRepositoryProvider).save(skinId);

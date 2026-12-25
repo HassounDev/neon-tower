@@ -2,8 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/time/clock.dart';
 import '../../../infrastructure/auth/auth_service.dart';
+import '../../../infrastructure/backend/account_deletion_api.dart';
+import '../../../infrastructure/database/app_database.dart';
 import '../../../infrastructure/storage/shared_preferences_provider.dart';
+import '../../infinity/presentation/infinity_providers.dart';
+import '../../inventory/presentation/inventory_providers.dart';
 import '../../levels/presentation/levels_providers.dart';
+import '../../profile/presentation/profile_providers.dart';
+import '../../purchases/presentation/purchases_providers.dart';
+import '../../rewards/presentation/rewards_providers.dart';
 import '../../wallet/domain/wallet.dart';
 import '../../wallet/presentation/wallet_providers.dart';
 import '../data/link_prompt_repository.dart';
@@ -28,7 +35,10 @@ final linkPromptReasonProvider = Provider<LinkPromptReason?>((ref) {
   );
 });
 
-/// The Account screen's state: whether a link is in progress and its last
+/// How a deletion request ended.
+enum DeletionResult { deleted, deletedAppleAccessRemains, cancelled, failed }
+
+/// The Account screen's state: whether a request is in progress and its last
 /// outcome.
 class AccountUiState {
   const AccountUiState({this.busy = false, this.lastResult});
@@ -52,6 +62,70 @@ class AccountController extends Notifier<AccountUiState> {
     state = AccountUiState(lastResult: result);
     if (result is Linked) ref.invalidate(accountInfoProvider);
     return result;
+  }
+
+  /// Deletes the account on the server, then everything it left on this
+  /// iPhone, and starts again as a new guest (docs/PHASE4_PLAN.md §1). The
+  /// device is only cleared once the server confirmed. Sound, haptics,
+  /// language and ad choices belong to the device and stay.
+  Future<DeletionResult> deleteAccount() async {
+    if (state.busy) return DeletionResult.cancelled;
+    state = const AccountUiState(busy: true);
+    try {
+      final result = await _deleteOnServer();
+      if (result == DeletionResult.deleted ||
+          result == DeletionResult.deletedAppleAccessRemains) {
+        await _startAsNewGuest();
+      }
+      return result;
+    } finally {
+      if (ref.mounted) state = const AccountUiState();
+    }
+  }
+
+  Future<DeletionResult> _deleteOnServer() async {
+    final auth = ref.read(authServiceProvider);
+    final account = auth.current;
+    if (account == null) return DeletionResult.failed;
+    String? code;
+    if (account.appleLinked) {
+      switch (await auth.confirmWithApple()) {
+        case AppleConfirmed(:final authorizationCode):
+          code = authorizationCode;
+        case AppleConfirmationCancelled():
+          return DeletionResult.cancelled;
+        case AccountAlreadyDeleted():
+          return DeletionResult.deleted;
+        case AppleConfirmationFailed():
+          return DeletionResult.failed;
+      }
+    }
+    final outcome = await ref
+        .read(accountDeletionApiProvider)
+        .deleteAccount(appleAuthorizationCode: code);
+    return switch (outcome) {
+      AccountDeletionOutcome.deleted => DeletionResult.deleted,
+      AccountDeletionOutcome.deletedAppleAccessRemains =>
+        DeletionResult.deletedAppleAccessRemains,
+      AccountDeletionOutcome.failed => DeletionResult.failed,
+    };
+  }
+
+  Future<void> _startAsNewGuest() async {
+    // Signed out first: nothing below can be written for the old account.
+    await ref.read(authServiceProvider).signOut();
+    await ref.read(appDatabaseProvider).clearAll();
+    await ref.read(levelProgressControllerProvider.notifier).reset();
+    await ref.read(bestScoreControllerProvider.notifier).reset();
+    await ref.read(playerStatsControllerProvider.notifier).reset();
+    await ref.read(dailyRewardControllerProvider.notifier).reset();
+    await ref.read(equippedSkinProvider.notifier).reset();
+    await ref.read(linkPromptRepositoryProvider).clear();
+    ref
+      ..invalidate(purchasedProductsProvider)
+      ..invalidate(linkPromptReasonProvider)
+      ..invalidate(authUidProvider)
+      ..invalidate(accountInfoProvider);
   }
 
   /// The suggestion was shown (or dismissed): not again for a week.

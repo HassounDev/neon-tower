@@ -684,5 +684,58 @@
         "type": "int"
       }
     }
+  },
+  "settingsPrivacyPolicy": "Privacy policy",
+  "@settingsPrivacyPolicy": {
+    "description": "Settings entry opening the privacy policy web page."
+  },
+  "settingsLinkFailed": "The page could not be opened: {url}",
+  "@settingsLinkFailed": {
+    "description": "Shown when a web page could not be opened.",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsLicenses": "Open-source licences",
+  "@settingsLicenses": {
+    "description": "Settings entry showing the licences of the packages used."
+  },
+  "accountDelete": "Delete account",
+  "@accountDelete": {
+    "description": "Button that starts the account deletion."
+  },
+  "accountDeleteTitle": "Delete your account?",
+  "@accountDeleteTitle": {
+    "description": "Title of the deletion confirmation."
+  },
+  "accountDeleteBody": "This permanently deletes your account, progress, Coins, Gems and skins, including purchased ones. They cannot be restored or refunded by deleting the account. Purchase records required for accounting are kept without your identity.",
+  "@accountDeleteBody": {
+    "description": "Consequences of deleting the account."
+  },
+  "accountDeleteAppleNote": "Apple will ask you to sign in once more to confirm.",
+  "@accountDeleteAppleNote": {
+    "description": "Added to the confirmation for accounts linked to Apple."
+  },
+  "accountDeleteCancel": "Cancel",
+  "@accountDeleteCancel": {
+    "description": "Closes the deletion confirmation."
+  },
+  "accountDeleteConfirm": "Delete",
+  "@accountDeleteConfirm": {
+    "description": "Confirms the account deletion."
+  },
+  "accountDeleted": "Your account has been deleted.",
+  "@accountDeleted": {
+    "description": "Shown after the deletion."
+  },
+  "accountDeletedAppleAccess": "Your account has been deleted. To also remove the app’s access to your Apple ID, open iPhone Settings › your name › Sign in with Apple.",
+  "@accountDeletedAppleAccess": {
+    "description": "Shown when the account is deleted but Apple's access could not be revoked automatically."
+  },
+  "accountDeleteFailed": "Your account could not be deleted. Check your connection and try again.",
+  "@accountDeleteFailed": {
+    "description": "Shown when the deletion failed; nothing on the device changed."
   }
 }

@@ -76,6 +76,13 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration =>
       MigrationStrategy(onCreate: (m) => m.createAll());
 
+  /// Deletes every row (account deletion).
+  Future<void> clearAll() => transaction(() async {
+    for (final table in allTables) {
+      await delete(table).go();
+    }
+  });
+
   /// The on-device database in the app's support directory (not backed up
   /// to iCloud as user documents).
   static AppDatabase open() => AppDatabase(

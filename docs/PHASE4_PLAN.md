@@ -81,6 +81,26 @@ create accounts must let them delete them in the app):
 - For Apple-linked accounts it **revokes the Apple token**. That revocation
   needs a **Sign in with Apple key (.p8)** stored in Secret Manager (P4-D5).
 
+*Written 2026-12-25 (step 4.6), not deployed.* Offered to guests too. The
+server revokes the Apple token, sets `uid: null` on the purchase records,
+deletes `users/{uid}` and then the Auth user; every step can be repeated. If
+Apple refuses the revocation, the account is still deleted and the app tells
+the player how to remove the access in the iPhone's settings. The app clears
+the iPhone only after the server confirmed, then starts a new guest.
+
+Before the first deployment (dev), the owner:
+
+1. creates a key with *Sign in with Apple* in the Apple Developer account
+   (Keys), for the App ID `com.allcomp.neontower`, and downloads the `.p8`;
+2. stores it, without opening it here:
+   `firebase functions:secrets:set APPLE_SIGN_IN_KEY --project neon-tower-dev --data-file <path to the .p8>`;
+3. gives the key ID and the team ID when `firebase deploy` asks for
+   `APPLE_SIGN_IN_KEY_ID` and `APPLE_TEAM_ID` (identifiers, not secrets).
+
+Deploying all functions fails until the secret exists. Until `deleteAccount`
+is deployed, the button answers "could not be deleted, try again" and changes
+nothing.
+
 ---
 
 ## 2. Safe migration from anonymous accounts (step 4.2)
@@ -216,7 +236,7 @@ outbox.
 | **4.3** Wallet sync | Drift v2 + migration, outbox, `syncLedger`, server validation + caps, download cursor, legacy import | — |
 | **4.4** Progress sync | Progress repositories behind a sync layer, `syncProgress`, merge | — |
 | **4.5** Security | App Check (monitor, then enforce), function hardening, rules, security review | App Attest capability, App Check registration |
-| **4.6** Account deletion | `deleteAccount`, Apple token revocation | Sign in with Apple key (.p8) → Secret Manager (P4-D5) |
+| **4.6** Account deletion (code ready, to deploy and test) | `deleteAccount`, Apple token revocation | Sign in with Apple key (.p8) → Secret Manager (P4-D5) |
 | **4.7** TestFlight + report | Builds on `main`; test matrix §7; Phase 4 report | Tests on your iPhone |
 
 Every server change is deployed to **neon-tower-dev only**. Each step ends

@@ -37,6 +37,8 @@ granted.
 | ACC-5 | Offline play, then reconnect → everything synced, nothing duplicated | ☐ |
 | ACC-6 | In-app account deletion works (App Store Guideline 5.1.1(v)) and revokes the Apple token | ☐ |
 | ACC-7 | App Check enforced; requests without a valid attestation are refused | ☐ |
+| ACC-8 | Guest account deletion: data gone, a new guest starts; deletion refused politely offline | ☐ |
+| ACC-9 | Settings › Privacy policy opens https://hassoundev.github.io/privacy.html; Settings › Open-source licences lists the packages | ☐ |
 
 ## 3. Advertising (workstream Ads, docs/ADS_PLAN.md)
 

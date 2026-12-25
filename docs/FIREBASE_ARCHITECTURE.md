@@ -105,6 +105,7 @@ Admin SDK in Functions bypasses rules; rules are tested in the emulator (CI).
 | `convertGems` | 10 gems → 1,000 coins (rate from server config) | multiples of 10; sufficient gems; transactional |
 | `buyItem` | spend coins/gems on a catalog item | price from server catalog, not client |
 | `verifyPurchase` | verify StoreKit transaction, credit grant | see IAP_ARCHITECTURE.md |
+| `deleteAccount` | delete the caller's data and account, revoke Apple access, unlink purchase records | see PHASE4_PLAN.md §1 |
 | `appStoreNotifications` (HTTPS) | App Store Server Notifications V2 (refunds, revocations) | verifies Apple's signed payload |
 
 Enable **App Check** (App Attest on iOS) on callables before launch — reduces
