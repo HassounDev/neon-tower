@@ -23,6 +23,7 @@ Functions: `cd functions && npm ci && npm test` (emulator suite: `npm run test:e
 | [docs/FIREBASE_ARCHITECTURE.md](docs/FIREBASE_ARCHITECTURE.md) | Optional Firebase backend |
 | [docs/IAP_ARCHITECTURE.md](docs/IAP_ARCHITECTURE.md) | Apple In-App Purchases |
 | [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) | Phases, estimates, risks |
+| [docs/APP_ICON_DESIGN.md](docs/APP_ICON_DESIGN.md) | App icon: design, origin, how to regenerate it |
 | [docs/SETUP.md](docs/SETUP.md) | Toolchain and local commands |
 | [docs/TESTFLIGHT_SETUP.md](docs/TESTFLIGHT_SETUP.md) | Manual Apple / Codemagic setup |
 
