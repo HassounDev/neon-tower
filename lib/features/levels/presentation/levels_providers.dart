@@ -28,6 +28,12 @@ class LevelProgressController extends Notifier<LevelProgress> {
   @override
   LevelProgress build() => ref.watch(levelProgressRepositoryProvider).load();
 
+  /// Back to a new player's state (account deletion).
+  Future<void> reset() async {
+    state = LevelProgress.empty;
+    await ref.read(levelProgressRepositoryProvider).save(state);
+  }
+
   /// Returns whether the stars improved.
   Future<bool> record(String levelId, int stars) async {
     final next = state.withResult(levelId, stars);

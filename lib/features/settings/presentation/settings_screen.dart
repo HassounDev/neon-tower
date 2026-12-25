@@ -6,6 +6,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../core/environment/app_environment.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../infrastructure/haptics/haptics_service.dart';
+import '../../../infrastructure/links/external_links.dart';
 import '../../../shared/theme/neon_spacing.dart';
 import '../../../shared/widgets/neon_background.dart';
 import '../../ads/presentation/ads_providers.dart';
@@ -78,9 +79,15 @@ class SettingsScreen extends ConsumerWidget {
                       controller.setLanguage(selection.single.language),
                 ),
               ),
+              const Divider(height: NeonSpacing.xl),
+              // Required in the app by App Store Guideline 5.1.1(i).
+              ListTile(
+                leading: const Icon(Icons.policy_outlined),
+                title: Text(l10n.settingsPrivacyPolicy),
+                trailing: const Icon(Icons.open_in_new, size: 18),
+                onTap: () => _openPrivacyPolicy(context, ref),
+              ),
               // Required by UMP in GDPR regions: change or withdraw consent.
-              if (ads.consent.privacyOptionsRequired || development)
-                const Divider(height: NeonSpacing.xl),
               if (ads.consent.privacyOptionsRequired)
                 ListTile(
                   leading: const Icon(Icons.privacy_tip_outlined),
@@ -89,6 +96,16 @@ class SettingsScreen extends ConsumerWidget {
                       .read(adsControllerProvider.notifier)
                       .showPrivacyOptions(),
                 ),
+              // Most packages require their licence text to be shown.
+              ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: Text(l10n.settingsLicenses),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: 'NEON TOWER',
+                ),
+              ),
               if (development)
                 ListTile(
                   leading: const Icon(Icons.bug_report_outlined),
@@ -100,6 +117,22 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _openPrivacyPolicy(BuildContext context, WidgetRef ref) async {
+    final opened = await ref
+        .read(externalLinkOpenerProvider)
+        .open(AppLinks.privacyPolicy);
+    if (opened || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            context.l10n.settingsLinkFailed('${AppLinks.privacyPolicy}'),
+          ),
+        ),
+      );
   }
 }
 

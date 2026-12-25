@@ -4,8 +4,10 @@ import 'package:neon_tower/infrastructure/ads/ads_gateway.dart';
 import 'package:neon_tower/infrastructure/ads/consent_service.dart';
 import 'package:neon_tower/infrastructure/audio/sound_service.dart';
 import 'package:neon_tower/infrastructure/auth/auth_service.dart';
+import 'package:neon_tower/infrastructure/backend/account_deletion_api.dart';
 import 'package:neon_tower/infrastructure/backend/backend_api.dart';
 import 'package:neon_tower/infrastructure/haptics/haptics_service.dart';
+import 'package:neon_tower/infrastructure/links/external_links.dart';
 import 'package:neon_tower/infrastructure/store/store_gateway.dart';
 
 /// Records the haptics the app asks for (no platform channel).
@@ -119,7 +121,14 @@ class FakeBackendApi implements BackendApi {
 class FakeAuthService implements AuthService {
   FakeAuthService({this.uid, this.linkResult});
 
-  final String? uid;
+  String? uid;
+
+  /// Guest created by the next sign-in after [signOut].
+  String? nextUid;
+
+  /// What [confirmWithApple] returns.
+  AppleConfirmation confirmation = const AppleConfirmed('code-1');
+  int signOuts = 0;
 
   /// What [linkWithApple] returns (default: linked).
   LinkResult? linkResult;
@@ -151,6 +160,42 @@ class FakeAuthService implements AuthService {
     appleLinked = true;
     _changes.add(current);
     return Linked(current!);
+  }
+
+  @override
+  Future<AppleConfirmation> confirmWithApple() async => confirmation;
+
+  @override
+  Future<void> signOut() async {
+    signOuts++;
+    uid = nextUid;
+    appleLinked = false;
+  }
+}
+
+/// Records deletion requests and answers with [outcome].
+class FakeAccountDeletionApi implements AccountDeletionApi {
+  AccountDeletionOutcome outcome = AccountDeletionOutcome.deleted;
+  final codes = <String?>[];
+
+  @override
+  Future<AccountDeletionOutcome> deleteAccount({
+    String? appleAuthorizationCode,
+  }) async {
+    codes.add(appleAuthorizationCode);
+    return outcome;
+  }
+}
+
+/// Records the web pages the app opens.
+class FakeExternalLinkOpener implements ExternalLinkOpener {
+  bool result = true;
+  final opened = <Uri>[];
+
+  @override
+  Future<bool> open(Uri url) async {
+    opened.add(url);
+    return result;
   }
 }
 

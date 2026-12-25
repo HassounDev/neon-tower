@@ -10,7 +10,8 @@ import 'account_providers.dart';
 import 'account_widgets.dart';
 
 /// Settings › Account: guest or Sign in with Apple (docs/PHASE4_PLAN.md §1).
-/// Sign out arrives with cloud sync (step 4.4), account deletion in 4.6.
+/// Account deletion is offered to guests too (Guideline 5.1.1(v)). Sign out
+/// arrives with cloud sync (step 4.4).
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
@@ -79,6 +80,28 @@ class AccountScreen extends ConsumerWidget {
                         : () => linkWithAppleAndReport(context, ref),
                   ),
               ],
+              if (account != null) ...[
+                const SizedBox(height: NeonSpacing.xl),
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: theme.colorScheme.error,
+                  ),
+                  onPressed: busy
+                      ? null
+                      : () => deleteAccountAndReport(
+                          context,
+                          ref,
+                          appleLinked: linked,
+                        ),
+                  icon: const Icon(Icons.delete_outline),
+                  label: Text(l10n.accountDelete),
+                ),
+              ],
+              if (busy)
+                const Padding(
+                  padding: EdgeInsets.all(NeonSpacing.lg),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
             ],
           ),
         ),

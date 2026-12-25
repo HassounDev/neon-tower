@@ -2,11 +2,15 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { defineSecret, defineString } from "firebase-functions/params";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 
+import { AccountDirectory, deleteAccount as deletePlayer } from "./account";
+import { revokeAppleAccess } from "./apple_revocation";
 import { AppleTransactionVerifier } from "./apple_verifier";
 import { BUNDLE_ID } from "./catalog";
 import {
@@ -88,6 +92,79 @@ export const listPurchases = onCall(async (request) => {
   if (!uid) throw new HttpsError("unauthenticated", "sign-in required");
   return { purchases: await creditedPurchases(getFirestore(), uid) };
 });
+
+/** Sign in with Apple key: the .p8 content is only in Secret Manager. */
+const appleSignInKey = defineSecret("APPLE_SIGN_IN_KEY");
+const appleSignInKeyId = defineString("APPLE_SIGN_IN_KEY_ID");
+const appleTeamId = defineString("APPLE_TEAM_ID");
+
+const isMissingUser = (e: unknown): boolean =>
+  (e as { code?: unknown })?.code === "auth/user-not-found";
+
+const accounts: AccountDirectory = {
+  async isAppleLinked(uid) {
+    try {
+      const user = await getAuth().getUser(uid);
+      return user.providerData.some((p) => p.providerId === "apple.com");
+    } catch (e) {
+      if (isMissingUser(e)) return null;
+      throw e;
+    }
+  },
+  async delete(uid) {
+    try {
+      await getAuth().deleteUser(uid);
+    } catch (e) {
+      if (!isMissingUser(e)) throw e;
+    }
+  },
+};
+
+/** Deletes the caller's own account and data (Settings › Account). */
+export const deleteAccount = onCall(
+  { secrets: [appleSignInKey] },
+  async (request) => {
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError("unauthenticated", "sign-in required");
+    const { authorizationCode } = (request.data ?? {}) as {
+      authorizationCode?: unknown;
+    };
+    if (
+      authorizationCode != null &&
+      (typeof authorizationCode !== "string" ||
+        authorizationCode.length === 0 ||
+        authorizationCode.length > 2000)
+    ) {
+      throw new HttpsError("invalid-argument", "bad authorization code");
+    }
+    try {
+      const result = await deletePlayer(
+        getFirestore(),
+        accounts,
+        uid,
+        {
+          authorizationCode: authorizationCode ?? undefined,
+          revoke: (code) =>
+            revokeAppleAccess(
+              {
+                teamId: appleTeamId.value(),
+                keyId: appleSignInKeyId.value(),
+                privateKey: appleSignInKey.value(),
+              },
+              code,
+            ),
+        },
+        (e) => logger.error("Apple revocation failed", { error: `${e}` }),
+      );
+      // No uid: the log must not outlive the account it names.
+      logger.info("deleteAccount", result);
+      return result;
+    } catch (e) {
+      logger.error("deleteAccount failed", { error: `${e}` });
+      throw new HttpsError("unavailable", "try again later");
+    }
+  },
+);
 
 /** App Store Server Notifications V2: refunds and revocations. */
 export const appStoreNotifications = onRequest(async (req, res) => {

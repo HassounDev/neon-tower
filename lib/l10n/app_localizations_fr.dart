@@ -502,4 +502,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String secondChanceCounter(int current, int max) {
     return 'Seconde chance $current sur $max';
   }
+
+  @override
+  String get settingsPrivacyPolicy => 'Politique de confidentialité';
+
+  @override
+  String settingsLinkFailed(String url) {
+    return 'Impossible d’ouvrir la page : $url';
+  }
+
+  @override
+  String get settingsLicenses => 'Licences open source';
+
+  @override
+  String get accountDelete => 'Supprimer le compte';
+
+  @override
+  String get accountDeleteTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get accountDeleteBody =>
+      'Votre compte, votre progression, vos pièces, vos gemmes et vos skins, y compris achetés, seront définitivement supprimés. Ils ne pourront être ni restaurés ni remboursés par cette suppression. Les traces d’achat nécessaires à la comptabilité sont conservées sans votre identité.';
+
+  @override
+  String get accountDeleteAppleNote =>
+      'Apple vous demandera de vous connecter une dernière fois pour confirmer.';
+
+  @override
+  String get accountDeleteCancel => 'Annuler';
+
+  @override
+  String get accountDeleteConfirm => 'Supprimer';
+
+  @override
+  String get accountDeleted => 'Votre compte a été supprimé.';
+
+  @override
+  String get accountDeletedAppleAccess =>
+      'Votre compte a été supprimé. Pour retirer aussi l’accès de l’app à votre identifiant Apple, ouvrez Réglages › votre nom › Se connecter avec Apple.';
+
+  @override
+  String get accountDeleteFailed =>
+      'Votre compte n’a pas pu être supprimé. Vérifiez votre connexion et réessayez.';
 }

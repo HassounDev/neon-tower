@@ -499,4 +499,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String secondChanceCounter(int current, int max) {
     return 'Second Chance $current of $max';
   }
+
+  @override
+  String get settingsPrivacyPolicy => 'Privacy policy';
+
+  @override
+  String settingsLinkFailed(String url) {
+    return 'The page could not be opened: $url';
+  }
+
+  @override
+  String get settingsLicenses => 'Open-source licences';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteTitle => 'Delete your account?';
+
+  @override
+  String get accountDeleteBody =>
+      'This permanently deletes your account, progress, Coins, Gems and skins, including purchased ones. They cannot be restored or refunded by deleting the account. Purchase records required for accounting are kept without your identity.';
+
+  @override
+  String get accountDeleteAppleNote =>
+      'Apple will ask you to sign in once more to confirm.';
+
+  @override
+  String get accountDeleteCancel => 'Cancel';
+
+  @override
+  String get accountDeleteConfirm => 'Delete';
+
+  @override
+  String get accountDeleted => 'Your account has been deleted.';
+
+  @override
+  String get accountDeletedAppleAccess =>
+      'Your account has been deleted. To also remove the app’s access to your Apple ID, open iPhone Settings › your name › Sign in with Apple.';
+
+  @override
+  String get accountDeleteFailed =>
+      'Your account could not be deleted. Check your connection and try again.';
 }

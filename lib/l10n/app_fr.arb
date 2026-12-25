@@ -139,5 +139,17 @@
   "adsNotFinished": "La publicité n’a pas été terminée : pas de seconde chance.",
   "settingsAdPrivacy": "Choix de confidentialité publicitaire",
   "settingsAdsDiagnostics": "Diagnostic des publicités (développement)",
-  "secondChanceCounter": "Seconde chance {current} sur {max}"
+  "secondChanceCounter": "Seconde chance {current} sur {max}",
+  "settingsPrivacyPolicy": "Politique de confidentialité",
+  "settingsLinkFailed": "Impossible d’ouvrir la page : {url}",
+  "settingsLicenses": "Licences open source",
+  "accountDelete": "Supprimer le compte",
+  "accountDeleteTitle": "Supprimer votre compte ?",
+  "accountDeleteBody": "Votre compte, votre progression, vos pièces, vos gemmes et vos skins, y compris achetés, seront définitivement supprimés. Ils ne pourront être ni restaurés ni remboursés par cette suppression. Les traces d’achat nécessaires à la comptabilité sont conservées sans votre identité.",
+  "accountDeleteAppleNote": "Apple vous demandera de vous connecter une dernière fois pour confirmer.",
+  "accountDeleteCancel": "Annuler",
+  "accountDeleteConfirm": "Supprimer",
+  "accountDeleted": "Votre compte a été supprimé.",
+  "accountDeletedAppleAccess": "Votre compte a été supprimé. Pour retirer aussi l’accès de l’app à votre identifiant Apple, ouvrez Réglages › votre nom › Se connecter avec Apple.",
+  "accountDeleteFailed": "Votre compte n’a pas pu être supprimé. Vérifiez votre connexion et réessayez."
 }

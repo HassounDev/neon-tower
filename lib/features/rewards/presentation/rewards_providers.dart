@@ -111,6 +111,12 @@ class DailyRewardController extends Notifier<DailyRewardState> {
   @override
   DailyRewardState build() => ref.watch(dailyRewardRepositoryProvider).load();
 
+  /// Back to a new player's state (account deletion).
+  Future<void> reset() async {
+    state = DailyRewardState.initial;
+    await ref.read(dailyRewardRepositoryProvider).save(state);
+  }
+
   DailyRewardStatus get status => ref
       .read(dailyRewardCalendarProvider)
       .status(state, ref.read(clockProvider)());

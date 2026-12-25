@@ -57,6 +57,35 @@ final class LinkFailed extends LinkResult {
   final String reason;
 }
 
+/// Result of asking an Apple-linked player to sign in again before deletion.
+sealed class AppleConfirmation {
+  const AppleConfirmation();
+}
+
+/// Confirmed: [authorizationCode] lets the server revoke the Apple access
+/// (single use, valid a few minutes).
+final class AppleConfirmed extends AppleConfirmation {
+  const AppleConfirmed(this.authorizationCode);
+
+  final String authorizationCode;
+}
+
+final class AppleConfirmationCancelled extends AppleConfirmation {
+  const AppleConfirmationCancelled();
+}
+
+/// The account no longer exists on the server (an earlier deletion whose
+/// answer was lost).
+final class AccountAlreadyDeleted extends AppleConfirmation {
+  const AccountAlreadyDeleted();
+}
+
+final class AppleConfirmationFailed extends AppleConfirmation {
+  const AppleConfirmationFailed(this.reason);
+
+  final String reason;
+}
+
 /// The player's account, independent of the SDK.
 abstract interface class AuthService {
   /// Signs in (anonymously the first time) and returns the user id; null
@@ -73,6 +102,12 @@ abstract interface class AuthService {
   /// Links the current (anonymous) account to Sign in with Apple. The uid
   /// does not change. Never throws.
   Future<LinkResult> linkWithApple();
+
+  /// Asks for a new Apple sign-in with the linked Apple ID. Never throws.
+  Future<AppleConfirmation> confirmWithApple();
+
+  /// Forgets the account on this device. Never throws.
+  Future<void> signOut();
 }
 
 /// Firebase Authentication: anonymous accounts that can be linked to Sign in
@@ -135,21 +170,59 @@ class FirebaseAccountAuthService implements AuthService {
       return switch (e.code) {
         'credential-already-in-use' ||
         'email-already-in-use' => AppleAccountInUse(e.credential),
-        'canceled' ||
-        'cancelled' ||
-        'web-context-canceled' ||
-        'web-context-cancelled' ||
-        'user-cancelled' => const LinkCancelled(),
+        _ when _isCancel(e) => const LinkCancelled(),
         _ => LinkFailed(e.code),
       };
     } on Object catch (e) {
-      // An ASAuthorization cancel (error 1001) can surface as a platform
-      // error rather than a FirebaseAuthException.
-      final text = '$e';
-      if (text.contains('1001') || text.toLowerCase().contains('cancel')) {
-        return const LinkCancelled();
-      }
-      return LinkFailed(text);
+      return _isCancel(e) ? const LinkCancelled() : LinkFailed('$e');
+    }
+  }
+
+  static const _cancelCodes = {
+    'canceled',
+    'cancelled',
+    'web-context-canceled',
+    'web-context-cancelled',
+    'user-cancelled',
+  };
+
+  static bool _isCancel(Object e) {
+    if (e is FirebaseAuthException) return _cancelCodes.contains(e.code);
+    // An ASAuthorization cancel (error 1001) can surface as a platform
+    // error rather than a FirebaseAuthException.
+    final text = '$e';
+    return text.contains('1001') || text.toLowerCase().contains('cancel');
+  }
+
+  @override
+  Future<AppleConfirmation> confirmWithApple() async {
+    final user = _auth.currentUser;
+    if (user == null) return const AppleConfirmationFailed('not signed in');
+    try {
+      final result = await user.reauthenticateWithProvider(AppleAuthProvider());
+      final code = result.additionalUserInfo?.authorizationCode;
+      return code == null || code.isEmpty
+          ? const AppleConfirmationFailed('no authorization code')
+          : AppleConfirmed(code);
+    } on FirebaseAuthException catch (e) {
+      return switch (e.code) {
+        'user-not-found' => const AccountAlreadyDeleted(),
+        _ when _isCancel(e) => const AppleConfirmationCancelled(),
+        _ => AppleConfirmationFailed(e.code),
+      };
+    } on Object catch (e) {
+      return _isCancel(e)
+          ? const AppleConfirmationCancelled()
+          : AppleConfirmationFailed('$e');
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
+    try {
+      await _auth.signOut();
+    } on Object catch (e) {
+      if (kDebugMode) debugPrint('Sign-out failed: $e');
     }
   }
 }
@@ -170,6 +243,13 @@ class NoAuthService implements AuthService {
   @override
   Future<LinkResult> linkWithApple() async =>
       const LinkFailed('accounts unavailable');
+
+  @override
+  Future<AppleConfirmation> confirmWithApple() async =>
+      const AppleConfirmationFailed('accounts unavailable');
+
+  @override
+  Future<void> signOut() async {}
 }
 
 final authServiceProvider = Provider<AuthService>(

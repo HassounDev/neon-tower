@@ -9,7 +9,7 @@
   "scripts": {
     "build": "tsc",
     "lint": "tsc --noEmit",
-    "test": "npm run build && node --test lib/test/checks.unit.test.js",
+    "test": "npm run build && node --test lib/test/*.unit.test.js",
     "test:emulator-suite": "npm run build && node --test lib/test/*.test.js",
     "test:emulator": "firebase emulators:exec --only firestore --project demo-neon-tower \"npm run test:emulator-suite\""
   },

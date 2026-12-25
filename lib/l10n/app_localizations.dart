@@ -937,6 +937,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Second Chance {current} of {max}'**
   String secondChanceCounter(int current, int max);
+
+  /// Settings entry opening the privacy policy web page.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacyPolicy;
+
+  /// Shown when a web page could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be opened: {url}'**
+  String settingsLinkFailed(String url);
+
+  /// Settings entry showing the licences of the packages used.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get settingsLicenses;
+
+  /// Button that starts the account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDelete;
+
+  /// Title of the deletion confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeleteTitle;
+
+  /// Consequences of deleting the account.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your account, progress, Coins, Gems and skins, including purchased ones. They cannot be restored or refunded by deleting the account. Purchase records required for accounting are kept without your identity.'**
+  String get accountDeleteBody;
+
+  /// Added to the confirmation for accounts linked to Apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple will ask you to sign in once more to confirm.'**
+  String get accountDeleteAppleNote;
+
+  /// Closes the deletion confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get accountDeleteCancel;
+
+  /// Confirms the account deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get accountDeleteConfirm;
+
+  /// Shown after the deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get accountDeleted;
+
+  /// Shown when the account is deleted but Apple's access could not be revoked automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted. To also remove the app’s access to your Apple ID, open iPhone Settings › your name › Sign in with Apple.'**
+  String get accountDeletedAppleAccess;
+
+  /// Shown when the deletion failed; nothing on the device changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account could not be deleted. Check your connection and try again.'**
+  String get accountDeleteFailed;
 }
 
 class _AppLocalizationsDelegate
