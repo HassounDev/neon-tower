@@ -629,10 +629,6 @@
   "@accountLinkFailed": {
     "description": "Error when linking fails."
   },
-  "accountAlreadyInUse": "This Apple ID already has a NEON TOWER account. Restoring it here will be available in an update.",
-  "@accountAlreadyInUse": {
-    "description": "The Apple ID is linked to another account (restore arrives in step 4.2)."
-  },
   "accountUnavailable": "Accounts are unavailable right now. Check your connection.",
   "@accountUnavailable": {
     "description": "No backend / offline."
@@ -737,5 +733,29 @@
   "accountDeleteFailed": "Your account could not be deleted. Check your connection and try again.",
   "@accountDeleteFailed": {
     "description": "Shown when the deletion failed; nothing on the device changed."
+  },
+  "accountRestoreTitle": "Restore your account?",
+  "@accountRestoreTitle": {
+    "description": "Dialog title when the Apple ID already has an account."
+  },
+  "accountRestoreBody": "This Apple ID already has a NEON TOWER account. Your purchases will be restored on this iPhone, and what you have here will be added to that account. Nothing is lost.",
+  "@accountRestoreBody": {
+    "description": "Dialog text before merging this guest into the existing account."
+  },
+  "accountRestoreConfirm": "Restore",
+  "@accountRestoreConfirm": {
+    "description": "Confirms restoring the existing account."
+  },
+  "accountRestored": "Your account has been restored.",
+  "@accountRestored": {
+    "description": "Shown after the merge."
+  },
+  "accountRestorePending": "You are signed in. Restoring your purchases will finish as soon as you are online.",
+  "@accountRestorePending": {
+    "description": "Shown while the server has not confirmed the merge."
+  },
+  "accountRestoreFailed": "Your account could not be restored. Nothing has changed. Check your connection and try again.",
+  "@accountRestoreFailed": {
+    "description": "Shown when restoring failed before anything changed."
   }
 }

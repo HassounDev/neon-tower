@@ -5,6 +5,7 @@ import 'package:neon_tower/infrastructure/ads/consent_service.dart';
 import 'package:neon_tower/infrastructure/audio/sound_service.dart';
 import 'package:neon_tower/infrastructure/auth/auth_service.dart';
 import 'package:neon_tower/infrastructure/backend/account_deletion_api.dart';
+import 'package:neon_tower/infrastructure/backend/account_merge_api.dart';
 import 'package:neon_tower/infrastructure/backend/backend_api.dart';
 import 'package:neon_tower/infrastructure/haptics/haptics_service.dart';
 import 'package:neon_tower/infrastructure/links/external_links.dart';
@@ -162,6 +163,21 @@ class FakeAuthService implements AuthService {
     return Linked(current!);
   }
 
+  /// Apple account [switchToAppleAccount] signs in to.
+  String appleUid = 'apple-1';
+
+  /// Why the switch fails (default: it works).
+  LinkResult? switchProblem;
+
+  @override
+  Future<LinkResult?> switchToAppleAccount(AppleAccountInUse account) async {
+    if (switchProblem != null) return switchProblem;
+    uid = appleUid;
+    appleLinked = true;
+    _changes.add(current);
+    return null;
+  }
+
   @override
   Future<AppleConfirmation> confirmWithApple() async => confirmation;
 
@@ -183,6 +199,26 @@ class FakeAccountDeletionApi implements AccountDeletionApi {
     String? appleAuthorizationCode,
   }) async {
     codes.add(appleAuthorizationCode);
+    return outcome;
+  }
+}
+
+/// Merge server with a scripted [ticket] and [outcome].
+class FakeAccountMergeApi implements AccountMergeApi {
+  String? ticket = 'ticket-1';
+  MergeOutcome outcome = MergeOutcome.merged;
+
+  /// Runs while the server handles [completeMerge].
+  void Function()? onComplete;
+  final completed = <String>[];
+
+  @override
+  Future<String?> prepareMerge() async => ticket;
+
+  @override
+  Future<MergeOutcome> completeMerge(String ticket) async {
+    completed.add(ticket);
+    onComplete?.call();
     return outcome;
   }
 }

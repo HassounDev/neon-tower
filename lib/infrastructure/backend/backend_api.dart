@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/auth_service.dart';
+import '../auth/pending_merge.dart';
 import '../firebase/firebase_initializer.dart';
 import '../remote_config/remote_config_service.dart';
 import 'functions_backend_api.dart';
@@ -99,11 +100,14 @@ final purchasesEnabledProvider = Provider<bool>((ref) {
 });
 
 /// Cloud Functions when Firebase is ready, the player is signed in and
-/// purchases are switched on; otherwise no backend.
+/// purchases are switched on; otherwise no backend. Also off while a guest
+/// waits to be merged: the server would refuse the guest's unfinished
+/// purchases as another account's, and the App Store would forget them.
 final backendApiProvider = Provider<BackendApi>((ref) {
   final ready =
       ref.watch(firebaseAvailableProvider) &&
       ref.watch(authUidProvider).value != null &&
-      ref.watch(purchasesEnabledProvider);
+      ref.watch(purchasesEnabledProvider) &&
+      ref.watch(pendingMergeProvider) == null;
   return ready ? FunctionsBackendApi() : const NoBackendApi();
 });

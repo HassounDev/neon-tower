@@ -460,10 +460,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'La connexion avec Apple a échoué. Réessayez plus tard.';
 
   @override
-  String get accountAlreadyInUse =>
-      'Cet identifiant Apple possède déjà un compte NEON TOWER. Sa restauration sur cet appareil arrivera dans une mise à jour.';
-
-  @override
   String get accountUnavailable =>
       'Les comptes sont indisponibles pour le moment. Vérifiez votre connexion.';
 
@@ -544,4 +540,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get accountDeleteFailed =>
       'Votre compte n’a pas pu être supprimé. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get accountRestoreTitle => 'Restaurer votre compte ?';
+
+  @override
+  String get accountRestoreBody =>
+      'Cet identifiant Apple possède déjà un compte NEON TOWER. Vos achats seront restaurés sur cet iPhone, et ce que vous avez ici sera ajouté à ce compte. Rien n’est perdu.';
+
+  @override
+  String get accountRestoreConfirm => 'Restaurer';
+
+  @override
+  String get accountRestored => 'Votre compte a été restauré.';
+
+  @override
+  String get accountRestorePending =>
+      'Vous êtes connecté. La restauration de vos achats se terminera dès que vous serez en ligne.';
+
+  @override
+  String get accountRestoreFailed =>
+      'Votre compte n’a pas pu être restauré. Rien n’a changé. Vérifiez votre connexion et réessayez.';
 }

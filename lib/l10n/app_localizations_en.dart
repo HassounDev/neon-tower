@@ -459,10 +459,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in with Apple did not work. Please try again later.';
 
   @override
-  String get accountAlreadyInUse =>
-      'This Apple ID already has a NEON TOWER account. Restoring it here will be available in an update.';
-
-  @override
   String get accountUnavailable =>
       'Accounts are unavailable right now. Check your connection.';
 
@@ -541,4 +537,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountDeleteFailed =>
       'Your account could not be deleted. Check your connection and try again.';
+
+  @override
+  String get accountRestoreTitle => 'Restore your account?';
+
+  @override
+  String get accountRestoreBody =>
+      'This Apple ID already has a NEON TOWER account. Your purchases will be restored on this iPhone, and what you have here will be added to that account. Nothing is lost.';
+
+  @override
+  String get accountRestoreConfirm => 'Restore';
+
+  @override
+  String get accountRestored => 'Your account has been restored.';
+
+  @override
+  String get accountRestorePending =>
+      'You are signed in. Restoring your purchases will finish as soon as you are online.';
+
+  @override
+  String get accountRestoreFailed =>
+      'Your account could not be restored. Nothing has changed. Check your connection and try again.';
 }

@@ -128,7 +128,6 @@
   "accountSignedInExplanation": "Votre compte NEON TOWER est lié à votre identifiant Apple.",
   "accountSignInWithApple": "Se connecter avec Apple",
   "accountLinkFailed": "La connexion avec Apple a échoué. Réessayez plus tard.",
-  "accountAlreadyInUse": "Cet identifiant Apple possède déjà un compte NEON TOWER. Sa restauration sur cet appareil arrivera dans une mise à jour.",
   "accountUnavailable": "Les comptes sont indisponibles pour le moment. Vérifiez votre connexion.",
   "linkPromptTitle": "Sauvegardez votre progression",
   "linkPromptPurchase": "Merci pour votre achat ! Connectez-vous avec Apple pour conserver vos pièces et gemmes si vous réinstallez l’app ou changez d’appareil.",
@@ -151,5 +150,11 @@
   "accountDeleteConfirm": "Supprimer",
   "accountDeleted": "Votre compte a été supprimé.",
   "accountDeletedAppleAccess": "Votre compte a été supprimé. Pour retirer aussi l’accès de l’app à votre identifiant Apple, ouvrez Réglages › votre nom › Se connecter avec Apple.",
-  "accountDeleteFailed": "Votre compte n’a pas pu être supprimé. Vérifiez votre connexion et réessayez."
+  "accountDeleteFailed": "Votre compte n’a pas pu être supprimé. Vérifiez votre connexion et réessayez.",
+  "accountRestoreTitle": "Restaurer votre compte ?",
+  "accountRestoreBody": "Cet identifiant Apple possède déjà un compte NEON TOWER. Vos achats seront restaurés sur cet iPhone, et ce que vous avez ici sera ajouté à ce compte. Rien n’est perdu.",
+  "accountRestoreConfirm": "Restaurer",
+  "accountRestored": "Votre compte a été restauré.",
+  "accountRestorePending": "Vous êtes connecté. La restauration de vos achats se terminera dès que vous serez en ligne.",
+  "accountRestoreFailed": "Votre compte n’a pas pu être restauré. Rien n’a changé. Vérifiez votre connexion et réessayez."
 }

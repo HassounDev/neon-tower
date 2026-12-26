@@ -866,12 +866,6 @@ abstract class AppLocalizations {
   /// **'Sign in with Apple did not work. Please try again later.'**
   String get accountLinkFailed;
 
-  /// The Apple ID is linked to another account (restore arrives in step 4.2).
-  ///
-  /// In en, this message translates to:
-  /// **'This Apple ID already has a NEON TOWER account. Restoring it here will be available in an update.'**
-  String get accountAlreadyInUse;
-
   /// No backend / offline.
   ///
   /// In en, this message translates to:
@@ -1009,6 +1003,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account could not be deleted. Check your connection and try again.'**
   String get accountDeleteFailed;
+
+  /// Dialog title when the Apple ID already has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore your account?'**
+  String get accountRestoreTitle;
+
+  /// Dialog text before merging this guest into the existing account.
+  ///
+  /// In en, this message translates to:
+  /// **'This Apple ID already has a NEON TOWER account. Your purchases will be restored on this iPhone, and what you have here will be added to that account. Nothing is lost.'**
+  String get accountRestoreBody;
+
+  /// Confirms restoring the existing account.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get accountRestoreConfirm;
+
+  /// Shown after the merge.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been restored.'**
+  String get accountRestored;
+
+  /// Shown while the server has not confirmed the merge.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed in. Restoring your purchases will finish as soon as you are online.'**
+  String get accountRestorePending;
+
+  /// Shown when restoring failed before anything changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account could not be restored. Nothing has changed. Check your connection and try again.'**
+  String get accountRestoreFailed;
 }
 
 class _AppLocalizationsDelegate

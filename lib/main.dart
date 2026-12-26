@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
 import 'core/environment/app_environment.dart';
+import 'features/account/presentation/account_providers.dart';
 import 'features/ads/presentation/ads_providers.dart';
 import 'features/purchases/presentation/purchases_providers.dart';
 import 'features/wallet/presentation/wallet_providers.dart';
@@ -53,10 +54,14 @@ Future<void> main() async {
     ),
   );
 
-  // Interstitials never appear right after a return from the background.
   AppLifecycleListener(
-    onResume: () =>
-        container.read(adsControllerProvider.notifier).notifyResumed(),
+    onResume: () {
+      // Interstitials never appear right after a return from the background.
+      container.read(adsControllerProvider.notifier).notifyResumed();
+      unawaited(
+        container.read(accountControllerProvider.notifier).resumeMerge(),
+      );
+    },
   );
 
   WidgetsBinding.instance.addPostFrameCallback(
@@ -66,6 +71,7 @@ Future<void> main() async {
 
 /// After the first frame, never awaited by the UI: Firebase → anonymous
 /// sign-in → remote values (economy, promotions, purchase switch, ads) →
+/// unfinished account merge →
 /// reconciliation of server-credited purchases, then ads (UMP consent → SDK
 /// → preload; docs/ADS_PLAN.md). Each step degrades to the local behaviour
 /// when it cannot run; ads start even when Firebase is unavailable.
@@ -77,6 +83,7 @@ Future<void> _startOnline(ProviderContainer container) async {
     }
     await container.read(authUidProvider.future);
     await container.read(economyConfigProvider.notifier).refresh();
+    await container.read(accountControllerProvider.notifier).resumeMerge();
     await container.read(purchaseCoordinatorProvider).reconcile();
   } on Object catch (e) {
     if (kDebugMode) debugPrint('Online start-up step failed: $e');

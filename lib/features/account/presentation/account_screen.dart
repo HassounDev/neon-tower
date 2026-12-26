@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../infrastructure/auth/auth_service.dart';
+import '../../../infrastructure/auth/pending_merge.dart';
 import '../../../shared/theme/neon_colors.dart';
 import '../../../shared/theme/neon_spacing.dart';
 import '../../../shared/widgets/neon_background.dart';
@@ -64,6 +65,15 @@ class AccountScreen extends ConsumerWidget {
                     : l10n.accountGuestExplanation,
                 style: theme.textTheme.bodyLarge,
               ),
+              if (linked && ref.watch(pendingMergeProvider) != null) ...[
+                const SizedBox(height: NeonSpacing.md),
+                Text(
+                  l10n.accountRestorePending,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: NeonColors.textSecondary,
+                  ),
+                ),
+              ],
               if (!linked) ...[
                 const SizedBox(height: NeonSpacing.xl),
                 if (account == null)

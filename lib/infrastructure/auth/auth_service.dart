@@ -103,6 +103,12 @@ abstract interface class AuthService {
   /// does not change. Never throws.
   Future<LinkResult> linkWithApple();
 
+  /// Leaves the guest and signs in to the Apple account it could not be
+  /// linked to ([AppleAccountInUse]). The guest cannot be signed in to again:
+  /// save its merge ticket first. Null when it worked; on any [LinkResult]
+  /// the guest is still signed in. Never throws.
+  Future<LinkResult?> switchToAppleAccount(AppleAccountInUse account);
+
   /// Asks for a new Apple sign-in with the linked Apple ID. Never throws.
   Future<AppleConfirmation> confirmWithApple();
 
@@ -178,6 +184,33 @@ class FirebaseAccountAuthService implements AuthService {
     }
   }
 
+  @override
+  Future<LinkResult?> switchToAppleAccount(AppleAccountInUse account) async {
+    final guest = _auth.currentUser?.uid;
+    bool switched() {
+      final user = _auth.currentUser;
+      return user != null && user.uid != guest;
+    }
+
+    final credential = account.pendingCredential;
+    if (credential is AuthCredential) {
+      try {
+        await _auth.signInWithCredential(credential);
+      } on Object catch (e) {
+        // Expired or already used: Apple is asked again below.
+        if (kDebugMode) debugPrint('Apple credential refused: $e');
+      }
+      if (switched()) return null;
+    }
+    try {
+      await _auth.signInWithProvider(AppleAuthProvider()..addScope('email'));
+      return switched() ? null : const LinkFailed('same account');
+    } on Object catch (e) {
+      if (switched()) return null;
+      return _isCancel(e) ? const LinkCancelled() : LinkFailed('$e');
+    }
+  }
+
   static const _cancelCodes = {
     'canceled',
     'cancelled',
@@ -242,6 +275,10 @@ class NoAuthService implements AuthService {
 
   @override
   Future<LinkResult> linkWithApple() async =>
+      const LinkFailed('accounts unavailable');
+
+  @override
+  Future<LinkResult?> switchToAppleAccount(AppleAccountInUse account) async =>
       const LinkFailed('accounts unavailable');
 
   @override

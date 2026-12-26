@@ -108,7 +108,7 @@ nothing.
 | Case | What happens |
 |---|---|
 | A. Anonymous player links Apple for the first time | `linkWithProvider`: same uid, nothing to move. |
-| B. Fresh install or new device: anonymous uid **N** (new, maybe some progress), the Apple ID is already linked to uid **E** | Linking fails with `credential-already-in-use`. The app (1) calls `prepareMerge` as **N**, and the server stores a one-time merge ticket (5 min, single use); (2) signs in with Apple as **E**; (3) calls `completeMerge(ticket)` as **E**. The server merges N into E (§3 rules) inside a transaction, then deletes N. |
+| B. Fresh install or new device: anonymous uid **N** (new, maybe some progress), the Apple ID is already linked to uid **E** | Linking fails with `credential-already-in-use`. The app (1) calls `prepareMerge` as **N**, and the server stores a one-time merge ticket (30 days, single use); (2) signs in with Apple as **E**; (3) calls `completeMerge(ticket)` as **E**. The server merges N into E (§3 rules) inside a transaction, then deletes N. |
 | C. Reinstall of a signed-in player | Same as B. N is usually empty, so this is a restore. |
 | D. Anonymous player who reinstalls **without ever linking** | Not recoverable automatically. Mitigated by the link prompts in §1. A support path (manual re-attribution from an Apple receipt) is documented for later, not built. |
 
@@ -127,6 +127,32 @@ nothing.
 Before switching account, the client keeps the local data until
 `completeMerge` succeeds. If any step fails, the player stays on **N** with
 everything intact.
+
+*Written 2026-12-26, not deployed.* What differs from the plan above:
+
+- **Ticket: 30 days instead of 5 minutes.** Once the app has switched to
+  **E**, nobody can sign in as **N** again. A connection lost at that moment
+  with a 5-minute ticket would strand N's purchases. The app saves the ticket
+  *before* switching and retries at start-up and on return to the app. The
+  secret is random (256 bits), stored only as a hash, single use, and
+  replaced by any newer ticket.
+- **After the switch there is no way back to N.** Failures before it leave
+  the player on N; failures after it leave them on E with the merge pending
+  and the iPhone's data untouched.
+- **Purchases N left unfinished** carry N's `appAccountToken`. The record
+  `accountMerges/{N}` stays after the merge so that `verifyPurchase` credits
+  them to E. While a merge is pending the app verifies no purchase, so the
+  App Store keeps them.
+- Deleting E also deletes these records; it waits for a pending merge.
+
+`completeMerge` moves what the server has today: ledger lines, wallet and
+purchases. Level stars, best score and stats stay on the iPhone until step
+4.4, whose `progress` document must be added to this merge. Coins earned and
+Gems spent reach the server with step 4.3; until then a restore on another
+iPhone brings back purchases in full, without what was spent.
+
+Deploy together: `prepareMerge`, `completeMerge`, `verifyPurchase` (and
+`deleteAccount` once its key exists).
 
 ---
 
@@ -218,7 +244,7 @@ outbox.
   - region europe-west1;
   - only Admin SDK writes.
 - **Rules:** remain read-only for clients. New collections (`progress`,
-  `mergeTickets`, `rateLimits`) are closed or owner-read, with emulator
+  `accountMerges`, `rateLimits`) are closed or owner-read, with emulator
   tests.
 - **Review:** a written security review (`docs/SECURITY_REVIEW.md`) covering
   threats (balance tampering, replay, account takeover through merge,
@@ -232,7 +258,7 @@ outbox.
 | Step | Scope | Needs the owner |
 |---|---|---|
 | **4.1** Accounts | Account screen, link prompts, `AccountService` (fake in tests), entitlements, sign-out | Capability on the App ID, Apple provider in Firebase dev (I fill in the forms; you confirm) |
-| **4.2** Migration | `prepareMerge` / `completeMerge`, merge engine (pure, unit-tested), client flow with rollback | — |
+| **4.2** Migration (code ready, to deploy and test) | `prepareMerge` / `completeMerge`, merge engine (pure, unit-tested), client flow with rollback | — |
 | **4.3** Wallet sync | Drift v2 + migration, outbox, `syncLedger`, server validation + caps, download cursor, legacy import | — |
 | **4.4** Progress sync | Progress repositories behind a sync layer, `syncProgress`, merge | — |
 | **4.5** Security | App Check (monitor, then enforce), function hardening, rules, security review | App Attest capability, App Check registration |

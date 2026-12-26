@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/time/clock.dart';
 import '../../../infrastructure/auth/auth_service.dart';
+import '../../../infrastructure/auth/pending_merge.dart';
 import '../../../infrastructure/backend/account_deletion_api.dart';
+import '../../../infrastructure/backend/account_merge_api.dart';
 import '../../../infrastructure/database/app_database.dart';
 import '../../../infrastructure/storage/shared_preferences_provider.dart';
 import '../../infinity/presentation/infinity_providers.dart';
@@ -38,6 +40,19 @@ final linkPromptReasonProvider = Provider<LinkPromptReason?>((ref) {
 /// How a deletion request ended.
 enum DeletionResult { deleted, deletedAppleAccessRemains, cancelled, failed }
 
+/// How restoring an existing Apple account ended.
+enum RestoreResult {
+  restored,
+
+  /// Signed in to the Apple account; the guest's data follows as soon as the
+  /// server answers.
+  pending,
+  cancelled,
+
+  /// Nothing changed: still the guest.
+  failed,
+}
+
 /// The Account screen's state: whether a request is in progress and its last
 /// outcome.
 class AccountUiState {
@@ -64,6 +79,77 @@ class AccountController extends Notifier<AccountUiState> {
     return result;
   }
 
+  /// Signs in to the Apple account the player already has and merges this
+  /// guest into it (docs/PHASE4_PLAN.md §2). Until the switch, any problem
+  /// leaves the guest as it was; after it, the saved ticket is retried until
+  /// the server answers. What is on this iPhone stays in every case.
+  Future<RestoreResult> restoreAppleAccount(AppleAccountInUse account) async {
+    final auth = ref.read(authServiceProvider);
+    final guest = auth.current;
+    if (state.busy || guest == null) return RestoreResult.failed;
+    state = const AccountUiState(busy: true);
+    try {
+      final ticket = await ref.read(accountMergeApiProvider).prepareMerge();
+      if (ticket == null) return RestoreResult.failed;
+      final pending = ref.read(pendingMergeProvider.notifier);
+      await pending.save(PendingMerge(guestUid: guest.uid, ticket: ticket));
+      final problem = await auth.switchToAppleAccount(account);
+      if (problem != null) {
+        await pending.clear();
+        return problem is LinkCancelled
+            ? RestoreResult.cancelled
+            : RestoreResult.failed;
+      }
+      ref
+        ..invalidate(authUidProvider)
+        ..invalidate(accountInfoProvider);
+      return await _finishMerge()
+          ? RestoreResult.restored
+          : RestoreResult.pending;
+    } finally {
+      if (ref.mounted) state = const AccountUiState();
+    }
+  }
+
+  /// Finishes a merge interrupted by a lost connection or a closed app
+  /// (start-up, return to the app).
+  Future<void> resumeMerge() async {
+    if (state.busy || ref.read(pendingMergeProvider) == null) return;
+    state = const AccountUiState(busy: true);
+    try {
+      await _finishMerge();
+    } finally {
+      if (ref.mounted) state = const AccountUiState();
+    }
+  }
+
+  /// True when no merge is pending any more.
+  Future<bool> _finishMerge() async {
+    final merge = ref.read(pendingMergeProvider);
+    if (merge == null) return true;
+    await ref.read(authUidProvider.future);
+    final account = ref.read(authServiceProvider).current;
+    if (account == null) return false;
+    final pending = ref.read(pendingMergeProvider.notifier);
+    if (!account.appleLinked) {
+      // The app closed before the switch: still the guest, nothing to merge.
+      await pending.clear();
+      return true;
+    }
+    final outcome = await ref
+        .read(accountMergeApiProvider)
+        .completeMerge(merge.ticket);
+    if (outcome == MergeOutcome.unavailable) return false;
+    await pending.clear();
+    try {
+      await ref.read(purchaseCoordinatorProvider).reconcile();
+      ref.invalidate(purchasedProductsProvider);
+    } on Object {
+      // Offline since: the next start-up reconciles.
+    }
+    return true;
+  }
+
   /// Deletes the account on the server, then everything it left on this
   /// iPhone, and starts again as a new guest (docs/PHASE4_PLAN.md §1). The
   /// device is only cleared once the server confirmed. Sound, haptics,
@@ -84,6 +170,8 @@ class AccountController extends Notifier<AccountUiState> {
   }
 
   Future<DeletionResult> _deleteOnServer() async {
+    // A guest still waiting to be merged would survive the deletion.
+    if (!await _finishMerge()) return DeletionResult.failed;
     final auth = ref.read(authServiceProvider);
     final account = auth.current;
     if (account == null) return DeletionResult.failed;

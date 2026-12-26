@@ -38,17 +38,35 @@ class AppleSignInButton extends StatelessWidget {
 }
 
 /// Runs the link flow and shows its outcome (shared by the Account screen
-/// and the suggestion sheet). Returns true when linked.
+/// and the suggestion sheet). An Apple ID that already has an account is
+/// restored here, after a confirmation. Returns true when signed in with
+/// Apple.
 Future<bool> linkWithAppleAndReport(BuildContext context, WidgetRef ref) async {
-  final result = await ref
-      .read(accountControllerProvider.notifier)
-      .linkWithApple();
+  final controller = ref.read(accountControllerProvider.notifier);
+  final result = await controller.linkWithApple();
   if (!context.mounted) return result is Linked;
   final l10n = context.l10n;
+  if (result is AppleAccountInUse) {
+    if (!await _confirmRestore(context) || !context.mounted) return false;
+    final messenger = ScaffoldMessenger.of(context);
+    final restore = await controller.restoreAppleAccount(result);
+    final message = switch (restore) {
+      RestoreResult.restored => l10n.accountRestored,
+      RestoreResult.pending => l10n.accountRestorePending,
+      RestoreResult.cancelled => null,
+      RestoreResult.failed => l10n.accountRestoreFailed,
+    };
+    if (message != null && messenger.mounted) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+    return restore == RestoreResult.restored ||
+        restore == RestoreResult.pending;
+  }
   final message = switch (result) {
     Linked() => l10n.accountSignedIn,
-    LinkCancelled() => null,
-    AppleAccountInUse() => l10n.accountAlreadyInUse,
+    LinkCancelled() || AppleAccountInUse() => null,
     LinkFailed(:final reason) when reason == 'accounts unavailable' =>
       l10n.accountUnavailable,
     LinkFailed() => l10n.accountLinkFailed,
@@ -59,6 +77,29 @@ Future<bool> linkWithAppleAndReport(BuildContext context, WidgetRef ref) async {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
   return result is Linked;
+}
+
+Future<bool> _confirmRestore(BuildContext context) async {
+  final l10n = context.l10n;
+  return await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          scrollable: true,
+          title: Text(l10n.accountRestoreTitle),
+          content: Text(l10n.accountRestoreBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.accountDeleteCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.accountRestoreConfirm),
+            ),
+          ],
+        ),
+      ) ??
+      false;
 }
 
 /// Asks for confirmation, deletes the account and shows the outcome.
