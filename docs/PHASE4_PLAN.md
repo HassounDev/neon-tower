@@ -128,7 +128,8 @@ Before switching account, the client keeps the local data until
 `completeMerge` succeeds. If any step fails, the player stays on **N** with
 everything intact.
 
-*Written 2026-12-26, not deployed.* What differs from the plan above:
+*Written and deployed to `neon-tower-dev` on 2026-12-26; to test on an
+iPhone.* What differs from the plan above:
 
 - **Ticket: 30 days instead of 5 minutes.** Once the app has switched to
   **E**, nobody can sign in as **N** again. A connection lost at that moment
@@ -151,8 +152,10 @@ purchases. Level stars, best score and stats stay on the iPhone until step
 Gems spent reach the server with step 4.3; until then a restore on another
 iPhone brings back purchases in full, without what was spent.
 
-Deploy together: `prepareMerge`, `completeMerge`, `verifyPurchase` (and
-`deleteAccount` once its key exists).
+Deploy together: `prepareMerge`, `completeMerge`, `verifyPurchase`. Until
+`APPLE_SIGN_IN_KEY` exists, `firebase deploy` fails even with `--only`: it
+reads every function first. The first deployment was made from a temporary
+copy of `functions/` without the `deleteAccount` export.
 
 ---
 
@@ -258,7 +261,7 @@ outbox.
 | Step | Scope | Needs the owner |
 |---|---|---|
 | **4.1** Accounts | Account screen, link prompts, `AccountService` (fake in tests), entitlements, sign-out | Capability on the App ID, Apple provider in Firebase dev (I fill in the forms; you confirm) |
-| **4.2** Migration (code ready, to deploy and test) | `prepareMerge` / `completeMerge`, merge engine (pure, unit-tested), client flow with rollback | — |
+| **4.2** Migration (on dev, to test) | `prepareMerge` / `completeMerge`, merge engine (pure, unit-tested), client flow with rollback | — |
 | **4.3** Wallet sync | Drift v2 + migration, outbox, `syncLedger`, server validation + caps, download cursor, legacy import | — |
 | **4.4** Progress sync | Progress repositories behind a sync layer, `syncProgress`, merge | — |
 | **4.5** Security | App Check (monitor, then enforce), function hardening, rules, security review | App Attest capability, App Check registration |
