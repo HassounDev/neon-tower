@@ -1,6 +1,7 @@
 import { FieldValue, Firestore } from "firebase-admin/firestore";
 import { v5 as uuidv5 } from "uuid";
 
+import { MERGES, guestsMergedInto } from "./account_merge";
 import { BUNDLE_ID, Grant, grantFor } from "./catalog";
 import {
   InvalidTransactionError,
@@ -59,7 +60,10 @@ export async function verifyAndCredit(
     throw e;
   }
 
-  const rejection = check(tx, uid, request.transactionId);
+  // A purchase started as a guest that was merged into this account since.
+  const guests =
+    tx.appAccountToken === accountTokenFor(uid) ? [] : await guestsMergedInto(db, uid);
+  const rejection = check(tx, uid, request.transactionId, guests);
   if (rejection) return { status: "rejected", reason: rejection };
   const grant = grantFor(tx.productId)!;
 
@@ -69,6 +73,9 @@ export async function verifyAndCredit(
   const walletRef = userRef.collection("wallet").doc("current");
 
   return db.runTransaction(async (t) => {
+    // A late call of a guest merged meanwhile: retried as the Apple account.
+    const merge = await t.get(db.collection(MERGES).doc(uid));
+    if (merge.data()?.status === "merged") throw new Error("account was merged");
     const existing = await t.get(txRef);
     const credited: CreditedGrant = {
       transactionId: tx.transactionId,
@@ -118,18 +125,24 @@ export async function verifyAndCredit(
   });
 }
 
-/** Why the transaction cannot be credited to [uid], or null. */
+/**
+ * Why the transaction cannot be credited to [uid], or null. [mergedGuests]
+ * are the guest accounts merged into it: their purchases are its own.
+ */
 export function check(
   tx: VerifiedTransaction,
   uid: string,
   claimedTransactionId: string,
+  mergedGuests: readonly string[] = [],
 ): string | null {
   if (tx.transactionId !== claimedTransactionId) return "transaction id mismatch";
   if (tx.bundleId !== BUNDLE_ID) return "wrong app";
   if (tx.type !== "Consumable") return "not a consumable";
   if (!grantFor(tx.productId)) return "unknown product";
   if (tx.revocationDate) return "revoked";
-  if (tx.appAccountToken !== accountTokenFor(uid)) return "other account";
+  if (![uid, ...mergedGuests].some((u) => tx.appAccountToken === accountTokenFor(u))) {
+    return "other account";
+  }
   return null;
 }
 

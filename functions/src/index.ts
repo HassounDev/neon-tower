@@ -10,6 +10,7 @@ import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 
 import { AccountDirectory, deleteAccount as deletePlayer } from "./account";
+import { completeMerge as mergeInto, prepareMerge as openMerge } from "./account_merge";
 import { revokeAppleAccess } from "./apple_revocation";
 import { AppleTransactionVerifier } from "./apple_verifier";
 import { BUNDLE_ID } from "./catalog";
@@ -165,6 +166,42 @@ export const deleteAccount = onCall(
     }
   },
 );
+
+/**
+ * Step 1 of restoring an Apple account on this iPhone (Settings › Account):
+ * the guest gets a single-use ticket for its data.
+ */
+export const prepareMerge = onCall(async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "sign-in required");
+  if (request.auth?.token.firebase?.sign_in_provider !== "anonymous") {
+    throw new HttpsError("failed-precondition", "guests only");
+  }
+  const ticket = await openMerge(getFirestore(), uid);
+  if (!ticket) throw new HttpsError("failed-precondition", "already merged");
+  return { ticket };
+});
+
+/** Step 2: the Apple account takes over the guest's data. */
+export const completeMerge = onCall({ timeoutSeconds: 120 }, async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "sign-in required");
+  if (!request.auth?.token.firebase?.identities?.["apple.com"]) {
+    throw new HttpsError("failed-precondition", "Apple accounts only");
+  }
+  const { ticket } = (request.data ?? {}) as { ticket?: unknown };
+  if (typeof ticket !== "string" || ticket.length === 0 || ticket.length > 300) {
+    throw new HttpsError("invalid-argument", "bad ticket");
+  }
+  try {
+    const result = await mergeInto(getFirestore(), accounts, uid, ticket);
+    logger.info("completeMerge", { uid, ...result });
+    return result;
+  } catch (e) {
+    logger.error("completeMerge failed", { uid, error: `${e}` });
+    throw new HttpsError("unavailable", "try again later");
+  }
+});
 
 /** App Store Server Notifications V2: refunds and revocations. */
 export const appStoreNotifications = onRequest(async (req, res) => {

@@ -33,6 +33,7 @@ describe("firestore.rules", () => {
       await setDoc(doc(db, "users/alice/wallet/current"), { coins: 1, gems: 1 });
       await setDoc(doc(db, "users/alice/ledger/purchase:t1"), { gemsDelta: 1 });
       await setDoc(doc(db, "iapTransactions/t1"), { uid: "alice" });
+      await setDoc(doc(db, "accountMerges/alice"), { status: "open" });
     });
   });
   after(() => env.cleanup());
@@ -52,6 +53,7 @@ describe("firestore.rules", () => {
       await assertFails(getDoc(doc(db, "users/alice/ledger/purchase:t1")));
     }
     await assertFails(getDoc(doc(env.authenticatedContext("alice").firestore(), "iapTransactions/t1")));
+    await assertFails(getDoc(doc(env.authenticatedContext("alice").firestore(), "accountMerges/alice")));
   });
 
   it("clients cannot write balances, ledger lines or transactions", async () => {
@@ -60,6 +62,7 @@ describe("firestore.rules", () => {
     await assertFails(setDoc(doc(db, "users/alice/ledger/fake"), { gemsDelta: 999 }));
     await assertFails(setDoc(doc(db, "users/alice"), { lastSeenAt: 2 }));
     await assertFails(setDoc(doc(db, "iapTransactions/t9"), { uid: "alice" }));
+    await assertFails(setDoc(doc(db, "accountMerges/alice"), { status: "merged", into: "alice" }));
     await assertFails(setDoc(doc(db, "anything/else"), { x: 1 }));
   });
 });

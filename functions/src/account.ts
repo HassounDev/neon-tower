@@ -1,5 +1,7 @@
 import { Firestore } from "firebase-admin/firestore";
 
+import { MERGES, guestsMergedInto } from "./account_merge";
+
 /** The sign-in side of an account, behind an interface for the tests. */
 export interface AccountDirectory {
   /** Whether the account is linked to Apple; null when it no longer exists. */
@@ -20,7 +22,8 @@ export type DeleteAccountResult =
  * 1. revokes the Sign in with Apple tokens of a linked account;
  * 2. unlinks the purchase records from the player: they are kept, without
  *    identity, for refunds and accounting, and can never be credited again;
- * 3. deletes `users/{uid}` and everything below it;
+ * 3. deletes `users/{uid}` and everything below it, and the traces of guest
+ *    accounts merged into it;
  * 4. deletes the sign-in account, last: every step can be repeated, so a
  *    failure is fixed by trying again.
  *
@@ -57,6 +60,9 @@ export async function deleteAccount(
   }
 
   await db.recursiveDelete(db.collection("users").doc(uid));
+  for (const id of [uid, ...(await guestsMergedInto(db, uid))]) {
+    await db.collection(MERGES).doc(id).delete();
+  }
   await directory.delete(uid);
   return { status: "deleted", appleAccess };
 }
