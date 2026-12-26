@@ -851,7 +851,7 @@ abstract class AppLocalizations {
   /// Shown when the account is linked.
   ///
   /// In en, this message translates to:
-  /// **'Your NEON TOWER account is linked to your Apple ID.'**
+  /// **'Your progress, Coins, Gems and skins are saved in your account. Sign in with Apple on another iPhone to find them there.'**
   String get accountSignedInExplanation;
 
   /// Label of the Sign in with Apple button (Apple's wording).
@@ -1013,7 +1013,7 @@ abstract class AppLocalizations {
   /// Dialog text before merging this guest into the existing account.
   ///
   /// In en, this message translates to:
-  /// **'This Apple ID already has a NEON TOWER account. Your purchases will be restored on this iPhone, and what you have here will be added to that account. Nothing is lost.'**
+  /// **'This Apple ID already has a NEON TOWER account. Its progress and purchases will be restored on this iPhone, and what you have here will be added to it. Nothing is lost.'**
   String get accountRestoreBody;
 
   /// Confirms restoring the existing account.
@@ -1031,7 +1031,7 @@ abstract class AppLocalizations {
   /// Shown while the server has not confirmed the merge.
   ///
   /// In en, this message translates to:
-  /// **'You are signed in. Restoring your purchases will finish as soon as you are online.'**
+  /// **'You are signed in. Restoring your progress and purchases will finish as soon as you are online.'**
   String get accountRestorePending;
 
   /// Shown when restoring failed before anything changed.
@@ -1039,6 +1039,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account could not be restored. Nothing has changed. Check your connection and try again.'**
   String get accountRestoreFailed;
+
+  /// Button; also confirms.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// Dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get accountSignOutTitle;
+
+  /// Dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress, Coins, Gems and skins stay saved in your account. This iPhone starts again as a new guest. Sign in with Apple to get everything back.'**
+  String get accountSignOutBody;
+
+  /// Shown after signing out.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out.'**
+  String get accountSignedOut;
+
+  /// Signing out needs a last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Your latest progress could not be saved, so you are still signed in. Check your connection and try again.'**
+  String get accountSignOutOffline;
+
+  /// Second dialog title.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything is saved yet'**
+  String get accountSignOutUnsavedTitle;
+
+  /// Second dialog text.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of the Coins, Gems or skins on this iPhone are not saved in your account yet. If you sign out now, they will be lost.'**
+  String get accountSignOutUnsavedBody;
+
+  /// Confirms losing what is not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out anyway'**
+  String get accountSignOutAnyway;
 }
 
 class _AppLocalizationsDelegate

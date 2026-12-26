@@ -63,6 +63,10 @@ class FunctionsBackendApi implements BackendApi {
         final grant? => PurchaseCredited(grant),
         null => const VerificationUnavailable('bad grant'),
       },
+      // Bought with another account of this player (signed out since): left
+      // unfinished, so the App Store delivers it again to the right one.
+      'rejected' when data['reason'] == 'other account' =>
+        const VerificationUnavailable('other account'),
       'rejected' => PurchaseRejected('${data['reason'] ?? 'rejected'}'),
       _ => const VerificationUnavailable('bad status'),
     };

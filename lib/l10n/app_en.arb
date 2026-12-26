@@ -617,7 +617,7 @@
   "@accountSignedIn": {
     "description": "Status of an account linked to Apple."
   },
-  "accountSignedInExplanation": "Your NEON TOWER account is linked to your Apple ID.",
+  "accountSignedInExplanation": "Your progress, Coins, Gems and skins are saved in your account. Sign in with Apple on another iPhone to find them there.",
   "@accountSignedInExplanation": {
     "description": "Shown when the account is linked."
   },
@@ -738,7 +738,7 @@
   "@accountRestoreTitle": {
     "description": "Dialog title when the Apple ID already has an account."
   },
-  "accountRestoreBody": "This Apple ID already has a NEON TOWER account. Your purchases will be restored on this iPhone, and what you have here will be added to that account. Nothing is lost.",
+  "accountRestoreBody": "This Apple ID already has a NEON TOWER account. Its progress and purchases will be restored on this iPhone, and what you have here will be added to it. Nothing is lost.",
   "@accountRestoreBody": {
     "description": "Dialog text before merging this guest into the existing account."
   },
@@ -750,12 +750,44 @@
   "@accountRestored": {
     "description": "Shown after the merge."
   },
-  "accountRestorePending": "You are signed in. Restoring your purchases will finish as soon as you are online.",
+  "accountRestorePending": "You are signed in. Restoring your progress and purchases will finish as soon as you are online.",
   "@accountRestorePending": {
     "description": "Shown while the server has not confirmed the merge."
   },
   "accountRestoreFailed": "Your account could not be restored. Nothing has changed. Check your connection and try again.",
   "@accountRestoreFailed": {
     "description": "Shown when restoring failed before anything changed."
+  },
+  "accountSignOut": "Sign out",
+  "@accountSignOut": {
+    "description": "Button; also confirms."
+  },
+  "accountSignOutTitle": "Sign out?",
+  "@accountSignOutTitle": {
+    "description": "Dialog title."
+  },
+  "accountSignOutBody": "Your progress, Coins, Gems and skins stay saved in your account. This iPhone starts again as a new guest. Sign in with Apple to get everything back.",
+  "@accountSignOutBody": {
+    "description": "Dialog text."
+  },
+  "accountSignedOut": "You are signed out.",
+  "@accountSignedOut": {
+    "description": "Shown after signing out."
+  },
+  "accountSignOutOffline": "Your latest progress could not be saved, so you are still signed in. Check your connection and try again.",
+  "@accountSignOutOffline": {
+    "description": "Signing out needs a last sync."
+  },
+  "accountSignOutUnsavedTitle": "Not everything is saved yet",
+  "@accountSignOutUnsavedTitle": {
+    "description": "Second dialog title."
+  },
+  "accountSignOutUnsavedBody": "Some of the Coins, Gems or skins on this iPhone are not saved in your account yet. If you sign out now, they will be lost.",
+  "@accountSignOutUnsavedBody": {
+    "description": "Second dialog text."
+  },
+  "accountSignOutAnyway": "Sign out anyway",
+  "@accountSignOutAnyway": {
+    "description": "Confirms losing what is not saved."
   }
 }

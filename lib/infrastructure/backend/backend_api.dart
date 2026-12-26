@@ -36,7 +36,7 @@ final class PurchaseCredited extends VerifyOutcome {
 }
 
 /// Definitively invalid (bad signature, wrong app, unknown product,
-/// revoked, other account): never credited.
+/// revoked): never credited.
 final class PurchaseRejected extends VerifyOutcome {
   const PurchaseRejected(this.reason);
 

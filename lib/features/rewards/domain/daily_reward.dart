@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../../wallet/domain/economy_config.dart';
 import '../../wallet/domain/wallet.dart';
 import 'reward_policy.dart';
@@ -13,6 +15,29 @@ class DailyRewardState {
 
   /// Days claimed in the current 7-day cycle (1–7 after a claim).
   final int streak;
+
+  /// Same rule as the server (functions/src/progress.ts): the latest claim
+  /// counts, and continues the streak of a claim made the day before.
+  DailyRewardState mergedWith(DailyRewardState other) {
+    final mine = lastClaim;
+    final theirs = other.lastClaim;
+    if (mine == null) return other;
+    if (theirs == null) return this;
+    if (mine == theirs) return streak >= other.streak ? this : other;
+    final (first, last) = mine.compareTo(theirs) < 0
+        ? (this, other)
+        : (other, this);
+    final day = DateTime.tryParse('${first.lastClaim}T00:00:00Z');
+    final next = day == null
+        ? null
+        : DailyRewardCalendar.dayKey(day.add(const Duration(days: 1)));
+    return next == last.lastClaim
+        ? DailyRewardState(
+            lastClaim: last.lastClaim,
+            streak: max(last.streak, first.streak % 7 + 1),
+          )
+        : last;
+  }
 
   @override
   bool operator ==(Object other) =>

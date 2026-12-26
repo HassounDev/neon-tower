@@ -17,6 +17,7 @@ import '../../wallet/domain/wallet.dart';
 import '../../wallet/presentation/wallet_providers.dart';
 import '../data/link_prompt_repository.dart';
 import '../domain/link_prompt_policy.dart';
+import 'cloud_sync.dart';
 
 final linkPromptRepositoryProvider = Provider<LinkPromptRepository>(
   (ref) => LinkPromptRepository(ref.watch(sharedPreferencesProvider)),
@@ -36,6 +37,18 @@ final linkPromptReasonProvider = Provider<LinkPromptReason?>((ref) {
     lastPromptAt: ref.watch(linkPromptRepositoryProvider).lastPromptAt(),
   );
 });
+
+/// How signing out ended.
+enum SignOutResult {
+  signedOut,
+
+  /// Still signed in: the latest changes could not be saved to the account.
+  offline,
+
+  /// Still signed in: the server doesn't accept some wallet lines yet; they
+  /// would be lost.
+  unsaved,
+}
 
 /// How a deletion request ended.
 enum DeletionResult { deleted, deletedAppleAccessRemains, cancelled, failed }
@@ -147,8 +160,27 @@ class AccountController extends Notifier<AccountUiState> {
     } on Object {
       // Offline since: the next start-up reconciles.
     }
-    await ref.read(walletSyncProvider).sync();
+    await ref.read(cloudSyncProvider).sync();
     return true;
+  }
+
+  /// Saves everything to the account, then starts again as a new guest on
+  /// this iPhone. [force] gives up what the server doesn't accept yet (after
+  /// [SignOutResult.unsaved] and the player's confirmation).
+  Future<SignOutResult> signOut({bool force = false}) async {
+    if (state.busy) return SignOutResult.offline;
+    state = const AccountUiState(busy: true);
+    try {
+      final sync = ref.read(cloudSyncProvider);
+      if (!await _finishMerge() || !await sync.sync()) {
+        return SignOutResult.offline;
+      }
+      if (!force && await sync.unsentCount() > 0) return SignOutResult.unsaved;
+      await sync.exclusive(_startAsNewGuest);
+      return SignOutResult.signedOut;
+    } finally {
+      if (ref.mounted) state = const AccountUiState();
+    }
   }
 
   /// Deletes the account on the server, then everything it left on this
@@ -162,7 +194,7 @@ class AccountController extends Notifier<AccountUiState> {
       // A guest still waiting to be merged would survive the deletion.
       if (!await _finishMerge()) return DeletionResult.failed;
       // No sync meanwhile: it could write to the account being deleted.
-      return await ref.read(walletSyncProvider).exclusive(() async {
+      return await ref.read(cloudSyncProvider).exclusive(() async {
         final result = await _deleteOnServer();
         if (result == DeletionResult.deleted ||
             result == DeletionResult.deletedAppleAccessRemains) {
@@ -213,6 +245,7 @@ class AccountController extends Notifier<AccountUiState> {
     await ref.read(dailyRewardControllerProvider.notifier).reset();
     await ref.read(equippedSkinProvider.notifier).reset();
     await ref.read(linkPromptRepositoryProvider).clear();
+    await ref.read(progressSyncRepositoryProvider).clear();
     ref
       ..invalidate(purchasedProductsProvider)
       ..invalidate(linkPromptReasonProvider)

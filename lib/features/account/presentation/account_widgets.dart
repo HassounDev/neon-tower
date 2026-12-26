@@ -47,7 +47,13 @@ Future<bool> linkWithAppleAndReport(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) return result is Linked;
   final l10n = context.l10n;
   if (result is AppleAccountInUse) {
-    if (!await _confirmRestore(context) || !context.mounted) return false;
+    final confirmed = await _confirm(
+      context,
+      title: l10n.accountRestoreTitle,
+      body: l10n.accountRestoreBody,
+      action: l10n.accountRestoreConfirm,
+    );
+    if (!confirmed || !context.mounted) return false;
     final messenger = ScaffoldMessenger.of(context);
     final restore = await controller.restoreAppleAccount(result);
     final message = switch (restore) {
@@ -79,22 +85,64 @@ Future<bool> linkWithAppleAndReport(BuildContext context, WidgetRef ref) async {
   return result is Linked;
 }
 
-Future<bool> _confirmRestore(BuildContext context) async {
+/// Asks for confirmation, signs out and shows the outcome.
+Future<void> signOutAndReport(BuildContext context, WidgetRef ref) async {
   final l10n = context.l10n;
+  final confirmed = await _confirm(
+    context,
+    title: l10n.accountSignOutTitle,
+    body: l10n.accountSignOutBody,
+    action: l10n.accountSignOut,
+  );
+  if (!confirmed || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final controller = ref.read(accountControllerProvider.notifier);
+  var result = await controller.signOut();
+  if (result == SignOutResult.unsaved) {
+    if (!context.mounted) return;
+    final anyway = await _confirm(
+      context,
+      title: l10n.accountSignOutUnsavedTitle,
+      body: l10n.accountSignOutUnsavedBody,
+      action: l10n.accountSignOutAnyway,
+    );
+    if (!anyway) return;
+    result = await controller.signOut(force: true);
+  }
+  if (!messenger.mounted) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(
+          result == SignOutResult.signedOut
+              ? l10n.accountSignedOut
+              : l10n.accountSignOutOffline,
+        ),
+      ),
+    );
+}
+
+Future<bool> _confirm(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String action,
+}) async {
   return await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           scrollable: true,
-          title: Text(l10n.accountRestoreTitle),
-          content: Text(l10n.accountRestoreBody),
+          title: Text(title),
+          content: Text(body),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.accountDeleteCancel),
+              child: Text(dialogContext.l10n.accountDeleteCancel),
             ),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.accountRestoreConfirm),
+              child: Text(action),
             ),
           ],
         ),

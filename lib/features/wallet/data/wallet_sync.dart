@@ -15,7 +15,9 @@ class WalletSync {
     required LedgerSyncApi Function() api,
     required String? Function() uid,
     required DateTime Function() now,
-  }) : _store = store,
+    Future<bool> Function(String uid)? then,
+  }) : _then = then,
+       _store = store,
        _api = api,
        _uid = uid,
        _now = now;
@@ -29,6 +31,9 @@ class WalletSync {
   /// The account to sync; null when there is none, or none for now.
   final String? Function() _uid;
   final DateTime Function() _now;
+
+  /// What else to sync once the wallet is up to date (the progress).
+  final Future<bool> Function(String uid)? _then;
 
   StreamSubscription<int>? _subscription;
   Timer? _timer;
@@ -50,6 +55,9 @@ class WalletSync {
     _waiting = null;
     return _run();
   });
+
+  /// Lines the account doesn't have (after a sync: the held ones).
+  Future<int> unsentCount() => _store.pendingCount();
 
   /// Runs [action] while no sync is in progress and none can start.
   Future<T> exclusive<T>(Future<T> Function() action) {
@@ -78,7 +86,7 @@ class WalletSync {
         more = page.more && page.cursor > cursor;
         cursor = page.cursor;
       } while (pending.isNotEmpty || more);
-      return true;
+      return await _then?.call(uid) ?? true;
     } on Object catch (e) {
       if (kDebugMode) debugPrint('Wallet sync failed: $e');
       return false;

@@ -117,6 +117,16 @@ class DailyRewardController extends Notifier<DailyRewardState> {
     await ref.read(dailyRewardRepositoryProvider).save(state);
   }
 
+  /// Takes over a claim made with the same account elsewhere.
+  Future<void> adopt(String lastClaim, int streak) async {
+    final next = state.mergedWith(
+      DailyRewardState(lastClaim: lastClaim, streak: streak.clamp(1, 7)),
+    );
+    if (next == state) return;
+    state = next;
+    await ref.read(dailyRewardRepositoryProvider).save(next);
+  }
+
   DailyRewardStatus get status => ref
       .read(dailyRewardCalendarProvider)
       .status(state, ref.read(clockProvider)());

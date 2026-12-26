@@ -17,6 +17,8 @@ import '../domain/economy_config.dart';
 import '../domain/wallet.dart';
 import '../domain/wallet_service.dart';
 
+export '../data/wallet_sync.dart' show WalletSync;
+
 // --- Dependencies ----------------------------------------------------------
 
 final ledgerRepositoryProvider = Provider<LedgerRepository>(
@@ -68,19 +70,22 @@ final walletServiceProvider = Provider<WalletService>(
   ),
 );
 
-final walletSyncProvider = Provider<WalletSync>((ref) {
-  final sync = WalletSync(
-    store: LedgerSyncStore(ref.watch(appDatabaseProvider)),
-    api: () => ref.read(ledgerSyncApiProvider),
-    // While a guest waits to be merged, its lines are still on their way.
-    uid: () => ref.read(pendingMergeProvider) == null
-        ? ref.read(authServiceProvider).current?.uid
-        : null,
-    now: ref.watch(clockProvider),
-  );
-  ref.onDispose(sync.dispose);
-  return sync;
-});
+/// Builds the wallet sync; `then` runs after it, with the same account
+/// (used by the account feature, which owns the instance).
+final walletSyncFactoryProvider =
+    Provider<WalletSync Function(Future<bool> Function(String uid) then)>(
+      (ref) =>
+          (then) => WalletSync(
+            store: LedgerSyncStore(ref.watch(appDatabaseProvider)),
+            api: () => ref.read(ledgerSyncApiProvider),
+            // While a guest waits to be merged, its lines are still on their way.
+            uid: () => ref.read(pendingMergeProvider) == null
+                ? ref.read(authServiceProvider).current?.uid
+                : null,
+            now: ref.watch(clockProvider),
+            then: then,
+          ),
+    );
 
 // --- State -----------------------------------------------------------------
 

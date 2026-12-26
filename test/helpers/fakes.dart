@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:neon_tower/features/profile/domain/player_stats.dart';
 import 'package:neon_tower/infrastructure/ads/ads_gateway.dart';
 import 'package:neon_tower/infrastructure/ads/consent_service.dart';
 import 'package:neon_tower/infrastructure/audio/sound_service.dart';
@@ -8,6 +9,7 @@ import 'package:neon_tower/infrastructure/backend/account_deletion_api.dart';
 import 'package:neon_tower/infrastructure/backend/account_merge_api.dart';
 import 'package:neon_tower/infrastructure/backend/backend_api.dart';
 import 'package:neon_tower/infrastructure/backend/ledger_sync_api.dart';
+import 'package:neon_tower/infrastructure/backend/progress_sync_api.dart';
 import 'package:neon_tower/infrastructure/haptics/haptics_service.dart';
 import 'package:neon_tower/infrastructure/links/external_links.dart';
 import 'package:neon_tower/infrastructure/store/store_gateway.dart';
@@ -295,6 +297,49 @@ class FakeLedgerServer implements LedgerSyncApi {
       cursor: cursor + news.length,
       held: heldNow,
       more: news.length == page,
+    );
+  }
+}
+
+/// One account's progress on the server, with the rules the tests need of
+/// functions/src/progress.ts (its own tests cover the rest).
+class FakeProgressServer implements ProgressSyncApi {
+  final received = <ProgressUpload>[];
+  final levels = <String, int>{};
+  int infinityBest = 0;
+  final stats = <String, PlayerStats>{};
+  String? skin;
+  DailyClaim? daily;
+
+  /// Account named in the answers (the token of the real server).
+  String uid = 'apple-1';
+  bool online = true;
+
+  /// Runs while the server handles a call.
+  Future<void> Function()? during;
+
+  @override
+  Future<AccountProgress?> sync(ProgressUpload p) async {
+    if (!online) return null;
+    received.add(p);
+    for (final MapEntry(:key, :value) in p.levels.entries) {
+      if (value > (levels[key] ?? 0)) levels[key] = value;
+    }
+    if (p.infinityBest > infinityBest) infinityBest = p.infinityBest;
+    stats[p.device] = PlayerStats.fromJson(p.stats);
+    if (skin == null || p.skinChanged) skin = p.equippedSkin;
+    daily ??= p.daily;
+    await during?.call();
+    return AccountProgress(
+      uid: uid,
+      levels: {...levels},
+      infinityBest: infinityBest,
+      otherStats: [
+        for (final e in stats.entries)
+          if (e.key != p.device) e.value,
+      ].fold(PlayerStats.zero, (a, b) => a + b).toJson(),
+      equippedSkin: skin,
+      daily: daily,
     );
   }
 }

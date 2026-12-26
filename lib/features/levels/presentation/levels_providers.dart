@@ -34,6 +34,17 @@ class LevelProgressController extends Notifier<LevelProgress> {
     await ref.read(levelProgressRepositoryProvider).save(state);
   }
 
+  /// Takes over the better results of the account.
+  Future<void> adopt(Map<String, int> stars) async {
+    final next = stars.entries.fold(
+      state,
+      (progress, e) => progress.withResult(e.key, e.value),
+    );
+    if (next == state) return;
+    state = next;
+    await ref.read(levelProgressRepositoryProvider).save(next);
+  }
+
   /// Returns whether the stars improved.
   Future<bool> record(String levelId, int stars) async {
     final next = state.withResult(levelId, stars);

@@ -11,8 +11,8 @@ import 'account_providers.dart';
 import 'account_widgets.dart';
 
 /// Settings › Account: guest or Sign in with Apple (docs/PHASE4_PLAN.md §1).
-/// Account deletion is offered to guests too (Guideline 5.1.1(v)). Sign out
-/// arrives with cloud sync (step 4.4).
+/// Account deletion is offered to guests too (Guideline 5.1.1(v)). Only a
+/// linked account can sign out: a guest could never come back.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
@@ -89,6 +89,14 @@ class AccountScreen extends ConsumerWidget {
                         ? null
                         : () => linkWithAppleAndReport(context, ref),
                   ),
+              ],
+              if (linked) ...[
+                const SizedBox(height: NeonSpacing.xl),
+                OutlinedButton.icon(
+                  onPressed: busy ? null : () => signOutAndReport(context, ref),
+                  icon: const Icon(Icons.logout),
+                  label: Text(l10n.accountSignOut),
+                ),
               ],
               if (account != null) ...[
                 const SizedBox(height: NeonSpacing.xl),

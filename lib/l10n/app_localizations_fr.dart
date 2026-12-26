@@ -450,7 +450,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountSignedInExplanation =>
-      'Votre compte NEON TOWER est lié à votre identifiant Apple.';
+      'Votre progression, vos pièces, vos gemmes et vos skins sont enregistrés dans votre compte. Connectez-vous avec Apple sur un autre iPhone pour les y retrouver.';
 
   @override
   String get accountSignInWithApple => 'Se connecter avec Apple';
@@ -546,7 +546,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountRestoreBody =>
-      'Cet identifiant Apple possède déjà un compte NEON TOWER. Vos achats seront restaurés sur cet iPhone, et ce que vous avez ici sera ajouté à ce compte. Rien n’est perdu.';
+      'Cet identifiant Apple possède déjà un compte NEON TOWER. Sa progression et ses achats seront restaurés sur cet iPhone, et ce que vous avez ici y sera ajouté. Rien n’est perdu.';
 
   @override
   String get accountRestoreConfirm => 'Restaurer';
@@ -556,9 +556,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountRestorePending =>
-      'Vous êtes connecté. La restauration de vos achats se terminera dès que vous serez en ligne.';
+      'Vous êtes connecté. La restauration de votre progression et de vos achats se terminera dès que vous serez en ligne.';
 
   @override
   String get accountRestoreFailed =>
       'Votre compte n’a pas pu être restauré. Rien n’a changé. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get accountSignOut => 'Se déconnecter';
+
+  @override
+  String get accountSignOutTitle => 'Se déconnecter ?';
+
+  @override
+  String get accountSignOutBody =>
+      'Votre progression, vos pièces, vos gemmes et vos skins restent enregistrés dans votre compte. Cet iPhone repart comme un nouvel invité. Connectez-vous avec Apple pour tout retrouver.';
+
+  @override
+  String get accountSignedOut => 'Vous êtes déconnecté.';
+
+  @override
+  String get accountSignOutOffline =>
+      'Votre progression récente n’a pas pu être enregistrée : vous êtes toujours connecté. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get accountSignOutUnsavedTitle => 'Tout n’est pas encore enregistré';
+
+  @override
+  String get accountSignOutUnsavedBody =>
+      'Une partie des pièces, gemmes ou skins de cet iPhone n’est pas encore enregistrée dans votre compte. Si vous vous déconnectez maintenant, elle sera perdue.';
+
+  @override
+  String get accountSignOutAnyway => 'Se déconnecter quand même';
 }

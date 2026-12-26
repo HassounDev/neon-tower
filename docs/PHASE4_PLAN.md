@@ -147,8 +147,7 @@ iPhone.* What differs from the plan above:
 - Deleting E also deletes these records; it waits for a pending merge.
 
 `completeMerge` moves what the server has: ledger lines, wallet and
-purchases. Level stars, best score and stats stay on the iPhone until step
-4.4, whose `progress` document must be added to this merge. Coins earned and
+purchases, and since step 4.4 the progress. Coins earned and
 Gems spent reach the server with step 4.3.
 
 Deploy together: `prepareMerge`, `completeMerge`, `verifyPurchase`. Until
@@ -223,8 +222,8 @@ differs from the plan above:
   only blocks spending.
 - `origin` was not needed: purchases and refunds are recognised by their kind.
 
-Not checked by the server yet: that a level or an Infinity score was really
-reached. That needs the progress document of step 4.4.
+Not checked by the server: that a level or an Infinity score was really
+reached (see the end of §4).
 
 ---
 
@@ -250,6 +249,30 @@ reached. That needs the progress document of step 4.4.
 - **Triggers:** the same as the wallet.
 - The owned skins already live in the ledger (`item:` entries), so wallet
   sync covers the inventory.
+
+*Written 2026-12-26, not deployed.* Server: `progress.ts`. App:
+`cloud_sync.dart` (runs after each wallet sync). Details the plan left open:
+
+- **Statistics are stored per installation** (`stats.{device}`), and the app
+  shows the sum. A plain sum would count again at every sync; a maximum would
+  lose what was played on a second iPhone. The device id is random, made by
+  the app, and new after a sign-out or a reinstall.
+- **Equipped skin:** a restored account keeps its own; after that the last
+  choice of the player wins.
+- **Daily reward:** the latest claim counts; when the other one was made the
+  day before, its streak continues.
+- **Limits:** levels after a gap, an Infinity score above 10,000 and a claim
+  dated in the future are ignored by the server and stay on the iPhone.
+- **Sign out** (linked accounts only) first saves everything and refuses when
+  offline. If the server still holds wallet lines, the player is asked again,
+  because those would be lost.
+- **Purchases of another account:** when the server answers `other account`
+  the app no longer finishes the transaction. The App Store delivers it again
+  once the player is back in the account that paid.
+
+Progress is reported by the app, like the ledger: the server checks that it is
+possible, not that it was played. App Check (step 4.5) is what keeps modified
+apps out.
 
 ---
 
@@ -290,7 +313,7 @@ reached. That needs the progress document of step 4.4.
 | **4.1** Accounts | Account screen, link prompts, `AccountService` (fake in tests), entitlements, sign-out | Capability on the App ID, Apple provider in Firebase dev (I fill in the forms; you confirm) |
 | **4.2** Migration (on dev, to test) | `prepareMerge` / `completeMerge`, merge engine (pure, unit-tested), client flow with rollback | — |
 | **4.3** Wallet sync (on dev, to test) | Drift v2 + migration, outbox, `syncLedger`, server validation + caps, download cursor, legacy import | — |
-| **4.4** Progress sync | Progress repositories behind a sync layer, `syncProgress`, merge | — |
+| **4.4** Progress sync and sign-out (code ready, to deploy and test) | Progress repositories behind a sync layer, `syncProgress`, merge | — |
 | **4.5** Security | App Check (monitor, then enforce), function hardening, rules, security review | App Attest capability, App Check registration |
 | **4.6** Account deletion (code ready, to deploy and test) | `deleteAccount`, Apple token revocation | Sign in with Apple key (.p8) → Secret Manager (P4-D5) |
 | **4.7** TestFlight + report | Builds on `main`; test matrix §7; Phase 4 report | Tests on your iPhone |

@@ -123,7 +123,7 @@ void main() {
       expect(
         FunctionsBackendApi.parseVerifyResult({
           'status': 'rejected',
-          'reason': 'other account',
+          'reason': 'revoked',
         }),
         isA<PurchaseRejected>(),
       );

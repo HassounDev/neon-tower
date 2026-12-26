@@ -15,19 +15,36 @@ final playerStatsControllerProvider =
       PlayerStatsController.new,
     );
 
+/// The account's statistics: this installation and the others together.
 class PlayerStatsController extends Notifier<PlayerStats> {
   @override
-  PlayerStats build() => ref.watch(playerStatsRepositoryProvider).load();
+  PlayerStats build() {
+    final repository = ref.watch(playerStatsRepositoryProvider);
+    return repository.load() + repository.loadOthers();
+  }
+
+  /// This installation only (what it sends to the account).
+  PlayerStats get own => ref.read(playerStatsRepositoryProvider).load();
+
+  /// Takes over what the account played elsewhere.
+  Future<void> adoptOthers(Map<String, Object?> json) async {
+    final others = PlayerStats.fromJson(json);
+    final repository = ref.read(playerStatsRepositoryProvider);
+    await repository.saveOthers(others);
+    if (ref.mounted) state = repository.load() + others;
+  }
 
   /// Back to a new player's state (account deletion).
   Future<void> reset() async {
     state = PlayerStats.zero;
     await ref.read(playerStatsRepositoryProvider).save(state);
+    await ref.read(playerStatsRepositoryProvider).saveOthers(state);
   }
 
   /// Adds a finished run (any mode).
   Future<void> record(RunResult run) async {
+    final next = own.withRun(run);
     state = state.withRun(run);
-    await ref.read(playerStatsRepositoryProvider).save(state);
+    await ref.read(playerStatsRepositoryProvider).save(next);
   }
 }

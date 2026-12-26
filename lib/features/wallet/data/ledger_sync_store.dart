@@ -16,12 +16,16 @@ class LedgerSyncStore {
       t.syncedAt.isNull() &
       t.kind.isNotIn([LedgerKind.purchase.name, LedgerKind.refund.name]);
 
-  Stream<int> watchPendingCount() {
+  Stream<int> watchPendingCount() => _pendingCount().watchSingle().distinct();
+
+  Future<int> pendingCount() => _pendingCount().getSingle();
+
+  Selectable<int> _pendingCount() {
     final count = _db.ledgerEntries.id.count();
     final query = _db.selectOnly(_db.ledgerEntries)
       ..addColumns([count])
       ..where(_pending(_db.ledgerEntries));
-    return query.watchSingle().map((row) => row.read(count) ?? 0).distinct();
+    return query.map((row) => row.read(count) ?? 0);
   }
 
   /// Lines to send, in the order they were written, and the cursor of [uid].

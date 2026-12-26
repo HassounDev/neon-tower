@@ -449,7 +449,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountSignedInExplanation =>
-      'Your NEON TOWER account is linked to your Apple ID.';
+      'Your progress, Coins, Gems and skins are saved in your account. Sign in with Apple on another iPhone to find them there.';
 
   @override
   String get accountSignInWithApple => 'Sign in with Apple';
@@ -543,7 +543,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountRestoreBody =>
-      'This Apple ID already has a NEON TOWER account. Your purchases will be restored on this iPhone, and what you have here will be added to that account. Nothing is lost.';
+      'This Apple ID already has a NEON TOWER account. Its progress and purchases will be restored on this iPhone, and what you have here will be added to it. Nothing is lost.';
 
   @override
   String get accountRestoreConfirm => 'Restore';
@@ -553,9 +553,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountRestorePending =>
-      'You are signed in. Restoring your purchases will finish as soon as you are online.';
+      'You are signed in. Restoring your progress and purchases will finish as soon as you are online.';
 
   @override
   String get accountRestoreFailed =>
       'Your account could not be restored. Nothing has changed. Check your connection and try again.';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSignOutTitle => 'Sign out?';
+
+  @override
+  String get accountSignOutBody =>
+      'Your progress, Coins, Gems and skins stay saved in your account. This iPhone starts again as a new guest. Sign in with Apple to get everything back.';
+
+  @override
+  String get accountSignedOut => 'You are signed out.';
+
+  @override
+  String get accountSignOutOffline =>
+      'Your latest progress could not be saved, so you are still signed in. Check your connection and try again.';
+
+  @override
+  String get accountSignOutUnsavedTitle => 'Not everything is saved yet';
+
+  @override
+  String get accountSignOutUnsavedBody =>
+      'Some of the Coins, Gems or skins on this iPhone are not saved in your account yet. If you sign out now, they will be lost.';
+
+  @override
+  String get accountSignOutAnyway => 'Sign out anyway';
 }

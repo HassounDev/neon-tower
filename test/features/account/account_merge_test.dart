@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:neon_tower/app/router/app_routes.dart';
 import 'package:neon_tower/features/account/presentation/account_providers.dart';
+import 'package:neon_tower/features/account/presentation/cloud_sync.dart';
 import 'package:neon_tower/features/infinity/presentation/infinity_providers.dart';
 import 'package:neon_tower/features/levels/presentation/levels_providers.dart';
 import 'package:neon_tower/features/wallet/domain/economy_config.dart';
@@ -15,6 +16,7 @@ import 'package:neon_tower/infrastructure/backend/account_deletion_api.dart';
 import 'package:neon_tower/infrastructure/backend/account_merge_api.dart';
 import 'package:neon_tower/infrastructure/backend/backend_api.dart';
 import 'package:neon_tower/infrastructure/backend/ledger_sync_api.dart';
+import 'package:neon_tower/infrastructure/backend/progress_sync_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fakes.dart';
@@ -53,6 +55,7 @@ void main() {
         accountDeletionApiProvider.overrideWithValue(deletion),
         backendApiProvider.overrideWithValue(backend),
         ledgerSyncApiProvider.overrideWithValue(ledgers),
+        progressSyncApiProvider.overrideWithValue(FakeProgressServer()),
       ],
     );
     addTearDown(c.dispose);
@@ -115,7 +118,7 @@ void main() {
           );
       api.outcome = MergeOutcome.unavailable;
       await restore(c);
-      expect(await c.read(walletSyncProvider).sync(), isFalse);
+      expect(await c.read(cloudSyncProvider).sync(), isFalse);
       expect(ledgers.received, isEmpty);
       api.outcome = MergeOutcome.merged;
       await c.read(accountControllerProvider.notifier).resumeMerge();

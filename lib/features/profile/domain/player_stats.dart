@@ -37,6 +37,15 @@ class PlayerStats {
     playTime: playTime + run.duration,
   );
 
+  /// Statistics of two installations together.
+  PlayerStats operator +(PlayerStats other) => PlayerStats(
+    runs: runs + other.runs,
+    blocks: blocks + other.blocks,
+    perfects: perfects + other.perfects,
+    bestCombo: max(bestCombo, other.bestCombo),
+    playTime: playTime + other.playTime,
+  );
+
   Map<String, Object> toJson() => {
     'runs': runs,
     'blocks': blocks,
@@ -75,6 +84,11 @@ class PlayerStats {
 }
 
 abstract interface class PlayerStatsRepository {
+  /// What was played on this installation.
   PlayerStats load();
   Future<void> save(PlayerStats stats);
+
+  /// What the account played on other installations.
+  PlayerStats loadOthers();
+  Future<void> saveOthers(PlayerStats stats);
 }
