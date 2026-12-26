@@ -198,7 +198,8 @@ outbox.
 - **Drift:** schema version 2 adds `syncedAt` and `origin` (local or server)
   to `ledger_entries`, with a migration test.
 
-*Written 2026-12-26, not deployed.* Server: `ledger_sync.ts`,
+*Written and deployed to `neon-tower-dev` on 2026-12-26; to test on an
+iPhone.* Server: `ledger_sync.ts`,
 `ledger_rules.ts`, `economy.json`. App: `WalletSync`, `LedgerSyncStore`. What
 differs from the plan above:
 
@@ -288,7 +289,7 @@ reached. That needs the progress document of step 4.4.
 |---|---|---|
 | **4.1** Accounts | Account screen, link prompts, `AccountService` (fake in tests), entitlements, sign-out | Capability on the App ID, Apple provider in Firebase dev (I fill in the forms; you confirm) |
 | **4.2** Migration (on dev, to test) | `prepareMerge` / `completeMerge`, merge engine (pure, unit-tested), client flow with rollback | — |
-| **4.3** Wallet sync (code ready, to deploy and test) | Drift v2 + migration, outbox, `syncLedger`, server validation + caps, download cursor, legacy import | — |
+| **4.3** Wallet sync (on dev, to test) | Drift v2 + migration, outbox, `syncLedger`, server validation + caps, download cursor, legacy import | — |
 | **4.4** Progress sync | Progress repositories behind a sync layer, `syncProgress`, merge | — |
 | **4.5** Security | App Check (monitor, then enforce), function hardening, rules, security review | App Attest capability, App Check registration |
 | **4.6** Account deletion (code ready, to deploy and test) | `deleteAccount`, Apple token revocation | Sign in with Apple key (.p8) → Secret Manager (P4-D5) |
