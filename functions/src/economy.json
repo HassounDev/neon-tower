@@ -1,0 +1,51 @@
+{
+  "_comment": "What the server accepts from the app. economies: every EconomyConfig in use, newest first; add the new one here and deploy BEFORE publishing it in Remote Config, and keep the old one for phones that were offline. Levels, skins and the first economy must match the app: test/features/wallet/economy_parity_test.dart.",
+  "economies": [
+    {
+      "coinsPerGem": 100,
+      "exchangeStepGems": 10,
+      "levelFirstClearCoinsPerWorld": 50,
+      "levelStarCoins": 25,
+      "levelThreeStarGems": 2,
+      "infinityMilestones": [
+        { "threshold": 25, "coins": 250, "gems": 0 },
+        { "threshold": 50, "coins": 500, "gems": 5 },
+        { "threshold": 100, "coins": 1000, "gems": 10 },
+        { "threshold": 200, "coins": 2000, "gems": 20 }
+      ],
+      "starMilestones": [
+        { "threshold": 30, "coins": 500, "gems": 5 },
+        { "threshold": 60, "coins": 1000, "gems": 10 },
+        { "threshold": 90, "coins": 2000, "gems": 20 }
+      ],
+      "dailyRewards": [
+        { "coins": 100, "gems": 0 },
+        { "coins": 150, "gems": 0 },
+        { "coins": 200, "gems": 0 },
+        { "coins": 250, "gems": 0 },
+        { "coins": 300, "gems": 0 },
+        { "coins": 400, "gems": 0 },
+        { "coins": 0, "gems": 5 }
+      ],
+      "secondChanceCoins": 300,
+      "secondChanceGems": 3,
+      "secondChancePriceGrowth": 2
+    }
+  ],
+  "secondChancesPerRun": 3,
+  "levelsPerWorld": [10, 10, 10],
+  "skins": {
+    "skin.sunset": { "coins": 2000, "gems": 0 },
+    "skin.ice": { "coins": 3000, "gems": 0 },
+    "skin.toxic": { "coins": 4500, "gems": 0 },
+    "skin.gold": { "coins": 8000, "gems": 0 },
+    "skin.prism": { "coins": 0, "gems": 60 },
+    "skin.aurora": { "coins": 0, "gems": 100 },
+    "skin.void": { "coins": 0, "gems": 150 }
+  },
+  "caps": {
+    "coinsPerRun": 3000,
+    "runCoinsPerDay": 5000,
+    "graceDays": 3
+  }
+}

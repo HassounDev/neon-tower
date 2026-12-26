@@ -1,8 +1,9 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
-import { FieldValue, Firestore } from "firebase-admin/firestore";
+import { Firestore } from "firebase-admin/firestore";
 
 import { AccountDirectory } from "./account";
+import { appendLines, readWallet } from "./ledger";
 
 /**
  * Merges a guest account into the Apple account the player already has
@@ -25,28 +26,6 @@ export const TICKET_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 
 const hash = (secret: string): Buffer =>
   createHash("sha256").update(secret).digest();
-
-export interface LedgerLine {
-  id: string;
-  coinsDelta: number;
-  gemsDelta: number;
-}
-
-/**
- * Which guest lines the target receives: the union by id. A line both
- * accounts have (a one-time reward) counts once.
- */
-export function planLedgerMerge<T extends LedgerLine>(
-  guest: readonly T[],
-  targetIds: ReadonlySet<string>,
-): { moved: T[]; coins: number; gems: number } {
-  const moved = guest.filter((line) => !targetIds.has(line.id));
-  return {
-    moved,
-    coins: moved.reduce((sum, line) => sum + line.coinsDelta, 0),
-    gems: moved.reduce((sum, line) => sum + line.gemsDelta, 0),
-  };
-}
 
 /** Guest accounts merged into [uid]. */
 export async function guestsMergedInto(db: Firestore, uid: string): Promise<string[]> {
@@ -132,33 +111,16 @@ export async function completeMerge(
       : await t.getAll(
           ...guestLedger.docs.map((d) => targetRef.collection("ledger").doc(d.id)),
         );
-    const { moved, coins, gems } = planLedgerMerge(
-      guestLedger.docs.map((d) => ({
-        id: d.id,
-        coinsDelta: (d.data().coinsDelta as number | undefined) ?? 0,
-        gemsDelta: (d.data().gemsDelta as number | undefined) ?? 0,
-        data: d.data(),
-      })),
-      new Set(targetLines.filter((d) => d.exists).map((d) => d.id)),
-    );
+    // The union by id: a one-time reward both accounts have counts once.
+    const known = new Set(targetLines.filter((d) => d.exists).map((d) => d.id));
+    const moved = guestLedger.docs
+      .filter((d) => !known.has(d.id))
+      .map((d) => ({ id: d.id, data: d.data() }));
+    const wallet = await readWallet(t, db, uid);
 
     const at = now();
-    for (const line of moved) {
-      t.create(targetRef.collection("ledger").doc(line.id), line.data);
-    }
+    appendLines(t, db, uid, wallet, moved, at);
     for (const purchase of purchases.docs) t.update(purchase.ref, { uid });
-    if (moved.length > 0) {
-      t.set(
-        targetRef.collection("wallet").doc("current"),
-        {
-          coins: FieldValue.increment(coins),
-          gems: FieldValue.increment(gems),
-          revision: FieldValue.increment(1),
-          updatedAt: at,
-        },
-        { merge: true },
-      );
-    }
     t.set(targetRef, { lastSeenAt: at }, { merge: true });
     t.update(mergeRef, { status: "merged", into: uid, mergedAt: at });
     return { status: "merged" };

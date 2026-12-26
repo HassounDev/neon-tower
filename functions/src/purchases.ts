@@ -1,8 +1,9 @@
-import { FieldValue, Firestore } from "firebase-admin/firestore";
+import { Firestore } from "firebase-admin/firestore";
 import { v5 as uuidv5 } from "uuid";
 
 import { MERGES, guestsMergedInto } from "./account_merge";
 import { BUNDLE_ID, Grant, grantFor } from "./catalog";
+import { appendLines, readWallet } from "./ledger";
 import {
   InvalidTransactionError,
   TransactionVerifier,
@@ -69,8 +70,6 @@ export async function verifyAndCredit(
 
   const txRef = db.collection("iapTransactions").doc(tx.transactionId);
   const userRef = db.collection("users").doc(uid);
-  const ledgerRef = userRef.collection("ledger").doc(`purchase:${tx.transactionId}`);
-  const walletRef = userRef.collection("wallet").doc("current");
 
   return db.runTransaction(async (t) => {
     // A late call of a guest merged meanwhile: retried as the Apple account.
@@ -92,6 +91,7 @@ export async function verifyAndCredit(
       }
       return { status: "credited", grant: data.grant as CreditedGrant, replay: true };
     }
+    const wallet = await readWallet(t, db, uid);
     const at = now();
     t.create(txRef, {
       uid,
@@ -102,24 +102,15 @@ export async function verifyAndCredit(
       status: "credited",
       creditedAt: at,
     });
-    t.create(ledgerRef, {
+    const line = {
       kind: "purchase",
       coinsDelta: grant.coins,
       gemsDelta: grant.gems,
       items: grant.items,
       sourceRef: tx.productId,
       createdAt: at,
-    });
-    t.set(
-      walletRef,
-      {
-        coins: FieldValue.increment(grant.coins),
-        gems: FieldValue.increment(grant.gems),
-        revision: FieldValue.increment(1),
-        updatedAt: at,
-      },
-      { merge: true },
-    );
+    };
+    appendLines(t, db, uid, wallet, [{ id: `purchase:${tx.transactionId}`, data: line }], at);
     t.set(userRef, { lastSeenAt: at }, { merge: true });
     return { status: "credited", grant: credited, replay: false };
   });
@@ -176,30 +167,22 @@ export async function reverseTransaction(
     if (!snap.exists) return "unknown";
     const data = snap.data()!;
     if (data.status !== "credited") return "already";
+    const uid = data.uid as string | null;
+    const wallet = uid === null ? null : await readWallet(t, db, uid);
     const at = now();
     t.update(txRef, { status: "reversed", reversedAt: at, reverseReason: reason });
     // The player deleted the account: no wallet left to correct.
-    if (data.uid === null) return "reversed";
+    if (uid === null || wallet === null) return "reversed";
     const grant = data.grant as CreditedGrant;
-    const userRef = db.collection("users").doc(data.uid as string);
-    t.create(userRef.collection("ledger").doc(`refund:${transactionId}`), {
+    const line = {
       kind: "refund",
       coinsDelta: -grant.coins,
       gemsDelta: -grant.gems,
       items: grant.items,
       sourceRef: grant.productId,
       createdAt: at,
-    });
-    t.set(
-      userRef.collection("wallet").doc("current"),
-      {
-        coins: FieldValue.increment(-grant.coins),
-        gems: FieldValue.increment(-grant.gems),
-        revision: FieldValue.increment(1),
-        updatedAt: at,
-      },
-      { merge: true },
-    );
+    };
+    appendLines(t, db, uid, wallet, [{ id: `refund:${transactionId}`, data: line }], at);
     return "reversed";
   });
 }

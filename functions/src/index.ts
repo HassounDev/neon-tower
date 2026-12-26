@@ -14,6 +14,8 @@ import { completeMerge as mergeInto, prepareMerge as openMerge } from "./account
 import { revokeAppleAccess } from "./apple_revocation";
 import { AppleTransactionVerifier } from "./apple_verifier";
 import { BUNDLE_ID } from "./catalog";
+import { ClientLine, MAX_LINES, parseLine } from "./ledger_rules";
+import { syncLedger as syncLines } from "./ledger_sync";
 import {
   creditedPurchases,
   reverseTransaction,
@@ -199,6 +201,46 @@ export const completeMerge = onCall({ timeoutSeconds: 120 }, async (request) => 
     return result;
   } catch (e) {
     logger.error("completeMerge failed", { uid, error: `${e}` });
+    throw new HttpsError("unavailable", "try again later");
+  }
+});
+
+/** Wallet sync: the device's new lines in, the account's new lines out. */
+export const syncLedger = onCall(async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "sign-in required");
+  const { lines, cursor } = (request.data ?? {}) as { lines?: unknown; cursor?: unknown };
+  if (
+    !Array.isArray(lines) ||
+    lines.length > MAX_LINES ||
+    !Number.isSafeInteger(cursor) ||
+    (cursor as number) < 0
+  ) {
+    throw new HttpsError("invalid-argument", "bad sync payload");
+  }
+  const parsed = lines.map(parseLine);
+  if (parsed.includes(null)) throw new HttpsError("invalid-argument", "bad ledger line");
+  let accountCreatedAt: Date;
+  try {
+    // Also refuses the still-valid token of an account deleted since.
+    accountCreatedAt = new Date((await getAuth().getUser(uid)).metadata.creationTime);
+  } catch (e) {
+    if (isMissingUser(e)) throw new HttpsError("unauthenticated", "no such account");
+    logger.error("syncLedger failed", { uid, error: `${e}` });
+    throw new HttpsError("unavailable", "try again later");
+  }
+  try {
+    const result = await syncLines(
+      getFirestore(),
+      uid,
+      { lines: parsed as ClientLine[], cursor: cursor as number },
+      { now: new Date(), accountCreatedAt },
+    );
+    const held = Object.keys(result.held).length;
+    if (held > 0) logger.warn("syncLedger held lines", { uid, held: result.held });
+    return result;
+  } catch (e) {
+    logger.error("syncLedger failed", { uid, error: `${e}` });
     throw new HttpsError("unavailable", "try again later");
   }
 });
