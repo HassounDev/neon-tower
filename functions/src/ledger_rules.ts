@@ -112,7 +112,7 @@ function allowed(line: ClientLine, e: Economy): Amount[] {
 }
 
 /** A real date, not in the future anywhere on Earth. */
-function validDay(day: string, now: Date): boolean {
+export function isPastDay(day: string, now: Date): boolean {
   const date = new Date(`${day}T00:00:00Z`);
   return (
     /^\d{4}-\d\d-\d\d$/.test(day) &&
@@ -155,7 +155,7 @@ export function holdReason(line: ClientLine, wallet: Wallet, c: Context): string
   if (!matches) return "unknown";
   if (isDaily(line.id)) {
     const day = line.id.slice("daily:".length);
-    if (!validDay(day, c.now)) return "date";
+    if (!isPastDay(day, c.now)) return "date";
     const oldest = c.accountCreatedAt.getTime() - (caps.graceDays + 1) * DAY_MS;
     if (new Date(`${day}T00:00:00Z`).getTime() < oldest) return "date";
     const weekly = Math.max(...economies.flatMap((e) => e.dailyRewards.map((r) => r.gems)));

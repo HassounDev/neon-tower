@@ -16,6 +16,7 @@ import { AppleTransactionVerifier } from "./apple_verifier";
 import { BUNDLE_ID } from "./catalog";
 import { ClientLine, MAX_LINES, parseLine } from "./ledger_rules";
 import { syncLedger as syncLines } from "./ledger_sync";
+import { parseSnapshot, syncProgress as syncSnapshot } from "./progress";
 import {
   creditedPurchases,
   reverseTransaction,
@@ -205,6 +206,35 @@ export const completeMerge = onCall({ timeoutSeconds: 120 }, async (request) => 
   }
 });
 
+/**
+ * When the caller's account was created. Refuses the still-valid token of an
+ * account deleted since: its data must not come back.
+ */
+async function accountCreation(uid: string): Promise<Date> {
+  try {
+    return new Date((await getAuth().getUser(uid)).metadata.creationTime);
+  } catch (e) {
+    if (isMissingUser(e)) throw new HttpsError("unauthenticated", "no such account");
+    logger.error("account lookup failed", { uid, error: `${e}` });
+    throw new HttpsError("unavailable", "try again later");
+  }
+}
+
+/** Progress sync: the device's progress in, the account's best out. */
+export const syncProgress = onCall(async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "sign-in required");
+  const snapshot = parseSnapshot(request.data);
+  if (!snapshot) throw new HttpsError("invalid-argument", "bad progress payload");
+  await accountCreation(uid);
+  try {
+    return await syncSnapshot(getFirestore(), uid, snapshot);
+  } catch (e) {
+    logger.error("syncProgress failed", { uid, error: `${e}` });
+    throw new HttpsError("unavailable", "try again later");
+  }
+});
+
 /** Wallet sync: the device's new lines in, the account's new lines out. */
 export const syncLedger = onCall(async (request) => {
   const uid = request.auth?.uid;
@@ -220,15 +250,7 @@ export const syncLedger = onCall(async (request) => {
   }
   const parsed = lines.map(parseLine);
   if (parsed.includes(null)) throw new HttpsError("invalid-argument", "bad ledger line");
-  let accountCreatedAt: Date;
-  try {
-    // Also refuses the still-valid token of an account deleted since.
-    accountCreatedAt = new Date((await getAuth().getUser(uid)).metadata.creationTime);
-  } catch (e) {
-    if (isMissingUser(e)) throw new HttpsError("unauthenticated", "no such account");
-    logger.error("syncLedger failed", { uid, error: `${e}` });
-    throw new HttpsError("unavailable", "try again later");
-  }
+  const accountCreatedAt = await accountCreation(uid);
   try {
     const result = await syncLines(
       getFirestore(),

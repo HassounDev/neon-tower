@@ -44,6 +44,7 @@
     "skin.void": { "coins": 0, "gems": 150 }
   },
   "caps": {
+    "infinityBest": 10000,
     "coinsPerRun": 3000,
     "runCoinsPerDay": 5000,
     "graceDays": 3

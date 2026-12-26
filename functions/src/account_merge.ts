@@ -4,6 +4,7 @@ import { Firestore } from "firebase-admin/firestore";
 
 import { AccountDirectory } from "./account";
 import { appendLines, readWallet } from "./ledger";
+import { mergeProgress, progressRef, readProgress } from "./progress";
 
 /**
  * Merges a guest account into the Apple account the player already has
@@ -117,9 +118,18 @@ export async function completeMerge(
       .filter((d) => !known.has(d.id))
       .map((d) => ({ id: d.id, data: d.data() }));
     const wallet = await readWallet(t, db, uid);
+    const guestProgress = await t.get(progressRef(db, guestUid));
+    const progress = await t.get(progressRef(db, uid));
 
     const at = now();
     appendLines(t, db, uid, wallet, moved, at);
+    if (guestProgress.exists) {
+      const merged = mergeProgress(
+        readProgress(progress.data()),
+        readProgress(guestProgress.data()),
+      );
+      t.set(progressRef(db, uid), { ...merged, updatedAt: at });
+    }
     for (const purchase of purchases.docs) t.update(purchase.ref, { uid });
     t.set(targetRef, { lastSeenAt: at }, { merge: true });
     t.update(mergeRef, { status: "merged", into: uid, mergedAt: at });
