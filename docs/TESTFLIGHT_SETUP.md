@@ -96,6 +96,24 @@ Testing) and install via the TestFlight app on the iPhone.
 The first upload may require answering export compliance: the app declares
 `ITSAppUsesNonExemptEncryption = NO` in Info.plist.
 
+## GitHub builds (one time)
+
+| Step | Status |
+|---|---|
+| `gh` installed, signed in with `gh auth login` | ☐ |
+| Four signing values sent to the GitHub secrets | ☐ |
+| Development Firebase file sent (`FIREBASE_IOS_DEV_PLIST_B64`) | ☐ |
+| First GitHub build opened on the iPhone | ☐ |
+
+```bash
+python3 ~/.claude/skills/new-mobile-app/scripts/accounts.py github --app neon-tower
+```
+
+Use the certificate key of step 4, so that GitHub reuses the same Apple
+certificate. Another key makes a second one, and Apple limits their number.
+Then `/build-mobile-app` in Claude Code, or GitHub → Actions → **iOS →
+TestFlight** → Run workflow.
+
 ## Later (Phase 3: economy & In-App Purchases)
 
 - Paid Applications Agreement, banking and tax (required before IAP testing).

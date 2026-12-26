@@ -1,0 +1,20 @@
+name: iOS → TestFlight
+
+# Signed build with the development backend (steps: ios-signed.yml).
+on:
+  workflow_dispatch:
+
+# One signed build at a time; a running one is never cancelled.
+concurrency:
+  group: ios-signed
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    uses: ./.github/workflows/ios-signed.yml
+    with:
+      app_env: dev
+    secrets: inherit

@@ -1,5 +1,6 @@
-# Codemagic: signed iOS builds → TestFlight (the primary channel for all
-# device testing: gameplay, UI, performance, sound, haptics, IAP sandbox).
+# Codemagic: signed iOS builds → TestFlight (all device
+# testing: gameplay, UI, performance, sound, haptics, IAP sandbox). GitHub
+# makes the same builds (.github/workflows/ios-signed.yml): change both together.
 # Setup: docs/CI_CD_ARCHITECTURE.md and docs/TESTFLIGHT_SETUP.md.
 #
 # Signing uses NEON TOWER's OWN App Store Connect API key and its own Apple
@@ -64,8 +65,11 @@ definitions:
     - &build_ipa
       name: Build signed IPA
       script: |
+        # The number is the UTC date and time, as in GitHub's ios-signed.yml:
+        # Apple refuses a number that isn't higher than the last one, and
+        # each service only counts its own builds.
         flutter build ipa --release \
-          --build-number="$BUILD_NUMBER" \
+          --build-number="$(date -u +%y%m%d%H%M)" \
           --dart-define=APP_ENV="$FIREBASE_TARGET" \
           --export-options-plist=/Users/builder/export_options.plist
 

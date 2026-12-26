@@ -10,7 +10,8 @@ No iOS build is possible on the development Mac (PROJECT_AUDIT.md §4.1). So:
 
 - **GitHub Actions** = quality gate on every push/PR (ubuntu) + unsigned iOS
   compile check (macOS runner).
-- **Codemagic** = every signed build, TestFlight, release candidates.
+- **Codemagic or GitHub Actions** = signed builds, TestFlight, release
+  candidates (GitHub added 2026-12-26, §2.5).
 
 ## 2. GitHub Actions
 
@@ -68,11 +69,29 @@ dedicated, least-privilege service account.
 
 ### 2.4 GitHub secrets
 
+Decided 2026-12-26: the Apple signing values also go to GitHub, because
+Codemagic's free minutes are not enough. This replaces "Apple credentials never
+go to GitHub".
+
 | Secret | Used by | Required |
 |---|---|---|
-| `FIREBASE_IOS_PROD_PLIST_B64` | ios-build | Optional (build works without Firebase) |
+| `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_IDENTIFIER`, `APP_STORE_CONNECT_PRIVATE_KEY`, `CERTIFICATE_PRIVATE_KEY` | ios-signed | Yes |
+| `FIREBASE_IOS_DEV_PLIST_B64` | ios-signed (TestFlight) | Without it the build has no Firebase |
+| `FIREBASE_IOS_PROD_PLIST_B64` | ios-signed (release), ios-build | Without it the build has no Firebase |
 
-Nothing else; Apple credentials never go to GitHub.
+### 2.5 Signed builds
+
+| Workflow | Trigger | Backend |
+|---|---|---|
+| `ios-testflight.yml` | manual | dev |
+| `ios-release.yml` | manual | prod |
+
+Both call `ios-signed.yml`, which does the same as `codemagic.yaml`: change them
+together. Pull requests can't start them, and only people who can write to this
+repository can. The repository is public, so its logs are too: no secret is
+printed and the IPA is not kept. Each build leaves the record
+`ios-build-<version>-<number>` for 90 days; `/publish-app-store` reads it to
+refuse development builds. `v*` tags start Codemagic only.
 
 ## 3. Codemagic
 
@@ -80,7 +99,7 @@ Nothing else; Apple credentials never go to GitHub.
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `ios-testflight` | tag `v*` or manual | pub get, analyze, test, Firebase plist (dev or prod by var), signing via ASC API, `flutter build ipa --build-number=$BUILD_NUMBER`, upload dSYMs (optional), publish to App Store Connect (internal TestFlight) |
+| `ios-testflight` | tag `v*` or manual | pub get, analyze, test, Firebase plist (dev or prod by var), signing via ASC API, `flutter build ipa` with the date as build number, upload dSYMs (optional), publish to App Store Connect (internal TestFlight) |
 | `ios-release` | manual only | Same build with prod config and `APP_ENV=prod`; uploads to ASC; **never** submits for review (`submit_to_app_store: false`) — submission stays a manual step in App Store Connect |
 
 Skeleton (adapted from Muslim Prayer):
@@ -116,7 +135,7 @@ workflows:
           xcode-project use-profiles
           grep -qF "$BUNDLE_ID" /Users/builder/export_options.plist
       - name: Build IPA
-        script: flutter build ipa --release --build-number="$BUILD_NUMBER" --dart-define=APP_ENV="$FIREBASE_TARGET" --export-options-plist=/Users/builder/export_options.plist
+        script: flutter build ipa --release --build-number="$(date -u +%y%m%d%H%M)" --dart-define=APP_ENV="$FIREBASE_TARGET" --export-options-plist=/Users/builder/export_options.plist
     artifacts: [build/ios/ipa/*.ipa, /tmp/xcodebuild_logs/*.log]
     publishing:
       app_store_connect:
@@ -146,8 +165,8 @@ workflows:
    version, metadata (the `publish-app-store` workflow/skill can help), manual
    submit.
 
-Versioning: `pubspec` `version: x.y.z+n`; Codemagic overrides the build number
-with `$BUILD_NUMBER`.
+Versioning: `pubspec` `version: x.y.z+n`; both services replace the build number
+with the UTC date and time (`2612261015`), so it always goes up.
 
 ## 4. Manual setup [Manual]
 

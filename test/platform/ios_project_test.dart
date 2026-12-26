@@ -172,6 +172,10 @@ void main() {
     final codemagic = File('codemagic.yaml').readAsStringSync();
     expect(codemagic, contains('FIREBASE_ENV: dev'));
     expect(codemagic, contains('FIREBASE_ENV: prod'));
+    expect(
+      File('.github/workflows/ios-signed.yml').readAsStringSync(),
+      contains(r'FIREBASE_ENV: ${{ inputs.app_env }}'),
+    );
   });
 
   test('Flutter pinned to the version CI and Codemagic use', () {
@@ -179,9 +183,36 @@ void main() {
     for (final file in [
       '.github/workflows/ci.yml',
       '.github/workflows/ios-build.yml',
+      '.github/workflows/ios-signed.yml',
       'codemagic.yaml',
     ]) {
       expect(File(file).readAsStringSync(), contains(pinned), reason: file);
+    }
+  });
+
+  test('only the owner can start a build that uses the signing keys', () {
+    String workflow(String name) =>
+        File('.github/workflows/$name.yml').readAsStringSync();
+    for (final name in ['ios-signed', 'ios-testflight', 'ios-release']) {
+      expect(
+        workflow(name),
+        isNot(matches(RegExp(r'^\s+pull_request', multiLine: true))),
+        reason: name,
+      );
+    }
+    expect(workflow('ios-testflight'), contains('app_env: dev'));
+    expect(workflow('ios-release'), contains('app_env: prod'));
+    expect(
+      workflow('ios-release'),
+      isNot(matches(RegExp(r'^\s+push:', multiLine: true))),
+    );
+  });
+
+  test('both build services number builds with the date', () {
+    for (final file in ['.github/workflows/ios-signed.yml', 'codemagic.yaml']) {
+      final text = File(file).readAsStringSync();
+      expect(text, contains(r'date -u +%y%m%d%H%M'), reason: file);
+      expect(text, isNot(contains(r'$BUILD_NUMBER')), reason: file);
     }
   });
 }

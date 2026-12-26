@@ -2,7 +2,7 @@ name: iOS build check
 
 # Compiles the iOS app without code signing to prove the iOS project builds
 # (the development Mac has no Xcode). Signed builds and TestFlight uploads
-# are done by Codemagic (codemagic.yaml, docs/CI_CD_ARCHITECTURE.md).
+# are done by ios-signed.yml or Codemagic (docs/CI_CD_ARCHITECTURE.md).
 #
 # Cost note: macOS runners count 10x against the GitHub Actions minutes of
 # private repositories, so this runs on pushes to main and manually — not

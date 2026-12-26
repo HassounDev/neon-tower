@@ -1,0 +1,164 @@
+name: iOS signed build
+
+# Called by ios-testflight.yml and ios-release.yml: tests, signs and uploads
+# one build to App Store Connect. Does the same as codemagic.yaml: change both
+# together (docs/CI_CD_ARCHITECTURE.md). It never submits the app for review.
+#
+# Never add a pull_request trigger to the three files: they can read the
+# signing keys. The IPA is not kept as an artifact, because anyone can download
+# the artifacts of a public repository.
+on:
+  workflow_call:
+    inputs:
+      app_env:
+        description: Backend of the app, dev or prod
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.38.10
+  BUNDLE_ID: com.allcomp.neontower
+  APP_ENV: ${{ inputs.app_env }}
+  # Read by ios/scripts/firebase_config.sh (Release would pick prod).
+  FIREBASE_ENV: ${{ inputs.app_env }}
+
+jobs:
+  # On Linux: a Mac minute costs about ten times more.
+  check:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  upload:
+    name: Sign and upload
+    needs: check
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      # Pinned to a commit: this job uses the signing keys.
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Check the signing secrets
+        env:
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+          API_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          CERTIFICATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+        run: |
+          for name in ISSUER_ID KEY_ID API_KEY CERTIFICATE_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is empty. Send the signing values to GitHub first (docs/TESTFLIGHT_SETUP.md, GitHub builds)."
+              exit 1
+            fi
+          done
+
+      # Same Xcode as codemagic.yaml.
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_27.2.app"
+          xcodebuild -version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # The file of this backend only. Without it the app is built without
+      # Firebase, which is supported.
+      - name: Firebase config (optional)
+        env:
+          DEV: ${{ secrets.FIREBASE_IOS_DEV_PLIST_B64 }}
+          PROD: ${{ secrets.FIREBASE_IOS_PROD_PLIST_B64 }}
+        run: |
+          set -euo pipefail
+          case "$APP_ENV" in
+            dev) value="$DEV" ;;
+            prod) value="$PROD" ;;
+            *) echo "::error::Unknown backend $APP_ENV"; exit 1 ;;
+          esac
+          if [ -n "$value" ]; then
+            mkdir -p "ios/Firebase/$APP_ENV"
+            echo "$value" | base64 --decode > "ios/Firebase/$APP_ENV/GoogleService-Info.plist"
+            echo "Firebase ($APP_ENV) configured."
+          else
+            echo "::warning::No Firebase config for $APP_ENV: building without Firebase."
+          fi
+
+      # Codemagic's own open-source signing tools; they also run here.
+      - name: Install the signing tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install --quiet codemagic-cli-tools==0.73.4
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+
+      - name: Set up code signing
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          keychain initialize
+          # Reuses the certificate and profile Codemagic uses, or creates them.
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+          xcode-project use-profiles
+          if ! grep -qF "$BUNDLE_ID" "$HOME/export_options.plist"; then
+            echo "::error::No App Store provisioning profile was applied for $BUNDLE_ID."
+            exit 1
+          fi
+
+      # The number is the UTC date and time, as on Codemagic: Apple refuses a
+      # number that isn't higher than the last one, whoever made it.
+      - name: Build signed IPA
+        id: build
+        run: |
+          set -euo pipefail
+          number="$(date -u +%y%m%d%H%M)"
+          version="$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)"
+          flutter build ipa --release \
+            --build-number="$number" \
+            --dart-define=APP_ENV="$APP_ENV" \
+            --export-options-plist="$HOME/export_options.plist"
+          printf '{"version": "%s", "number": "%s", "backend": "%s", "commit": "%s"}\n' \
+            "$version" "$number" "$APP_ENV" "$GITHUB_SHA" > "$RUNNER_TEMP/build.json"
+          echo "name=ios-build-$version-$number" >> "$GITHUB_OUTPUT"
+          echo "Build **$version ($number)**, $APP_ENV backend, commit \`${GITHUB_SHA:0:7}\`." >> "$GITHUB_STEP_SUMMARY"
+
+      # publish-app-store finds the workflow of a build by this name, and
+      # refuses to publish a development one. Kept as long as TestFlight keeps
+      # the build. Before the upload: no build at Apple without a record.
+      - name: Record the build
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.build.outputs.name }}
+          path: ${{ runner.temp }}/build.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Upload to App Store Connect
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: app-store-connect publish --path "build/ios/ipa/*.ipa"

@@ -1,0 +1,21 @@
+name: iOS → App Store Connect (release candidate)
+
+# Signed build with the PRODUCTION backend (steps: ios-signed.yml). By hand
+# only: never add a trigger. publish-app-store accepts only builds of this
+# workflow, or of the one with the same name on Codemagic.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-signed
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    uses: ./.github/workflows/ios-signed.yml
+    with:
+      app_env: prod
+    secrets: inherit
