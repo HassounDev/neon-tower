@@ -23,6 +23,9 @@ class LedgerEntries extends Table {
   TextColumn get sourceRef => text()();
   DateTimeColumn get createdAt => dateTime()();
 
+  /// When the account's ledger on the server had this line; null: to send.
+  DateTimeColumn get syncedAt => dateTime().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
@@ -53,9 +56,22 @@ class InventoryItems extends Table {
   Set<Column<Object>> get primaryKey => {itemId};
 }
 
+/// How far this device has read the server ledger of the account [uid]
+/// (one row at most).
+@DataClassName('SyncStateRow')
+class SyncStates extends Table {
+  TextColumn get uid => text()();
+  IntColumn get cursor => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {uid};
+}
+
 /// The app's local database. Schema changes bump [schemaVersion] and add a
 /// migration step (tested against the previous schema).
-@DriftDatabase(tables: [LedgerEntries, ProcessedPurchases, InventoryItems])
+@DriftDatabase(
+  tables: [LedgerEntries, ProcessedPurchases, InventoryItems, SyncStates],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -70,11 +86,19 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
-  MigrationStrategy get migration =>
-      MigrationStrategy(onCreate: (m) => m.createAll());
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // Existing lines stay "to send": the first sync uploads them all.
+        await m.addColumn(ledgerEntries, ledgerEntries.syncedAt);
+        await m.createTable(syncStates);
+      }
+    },
+  );
 
   /// Deletes every row (account deletion).
   Future<void> clearAll() => transaction(() async {

@@ -71,6 +71,17 @@ class $LedgerEntriesTable extends LedgerEntries
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
+    'synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -79,6 +90,7 @@ class $LedgerEntriesTable extends LedgerEntries
     gemsDelta,
     sourceRef,
     createdAt,
+    syncedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -137,6 +149,12 @@ class $LedgerEntriesTable extends LedgerEntries
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -170,6 +188,10 @@ class $LedgerEntriesTable extends LedgerEntries
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}synced_at'],
+      ),
     );
   }
 
@@ -186,6 +208,9 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
   final int gemsDelta;
   final String sourceRef;
   final DateTime createdAt;
+
+  /// When the account's ledger on the server had this line; null: to send.
+  final DateTime? syncedAt;
   const LedgerRow({
     required this.id,
     required this.kind,
@@ -193,6 +218,7 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
     required this.gemsDelta,
     required this.sourceRef,
     required this.createdAt,
+    this.syncedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -203,6 +229,9 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
     map['gems_delta'] = Variable<int>(gemsDelta);
     map['source_ref'] = Variable<String>(sourceRef);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || syncedAt != null) {
+      map['synced_at'] = Variable<DateTime>(syncedAt);
+    }
     return map;
   }
 
@@ -214,6 +243,9 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
       gemsDelta: Value(gemsDelta),
       sourceRef: Value(sourceRef),
       createdAt: Value(createdAt),
+      syncedAt: syncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAt),
     );
   }
 
@@ -229,6 +261,7 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
       gemsDelta: serializer.fromJson<int>(json['gemsDelta']),
       sourceRef: serializer.fromJson<String>(json['sourceRef']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      syncedAt: serializer.fromJson<DateTime?>(json['syncedAt']),
     );
   }
   @override
@@ -241,6 +274,7 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
       'gemsDelta': serializer.toJson<int>(gemsDelta),
       'sourceRef': serializer.toJson<String>(sourceRef),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'syncedAt': serializer.toJson<DateTime?>(syncedAt),
     };
   }
 
@@ -251,6 +285,7 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
     int? gemsDelta,
     String? sourceRef,
     DateTime? createdAt,
+    Value<DateTime?> syncedAt = const Value.absent(),
   }) => LedgerRow(
     id: id ?? this.id,
     kind: kind ?? this.kind,
@@ -258,6 +293,7 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
     gemsDelta: gemsDelta ?? this.gemsDelta,
     sourceRef: sourceRef ?? this.sourceRef,
     createdAt: createdAt ?? this.createdAt,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
   );
   LedgerRow copyWithCompanion(LedgerEntriesCompanion data) {
     return LedgerRow(
@@ -269,6 +305,7 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
       gemsDelta: data.gemsDelta.present ? data.gemsDelta.value : this.gemsDelta,
       sourceRef: data.sourceRef.present ? data.sourceRef.value : this.sourceRef,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
     );
   }
 
@@ -280,14 +317,22 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
           ..write('coinsDelta: $coinsDelta, ')
           ..write('gemsDelta: $gemsDelta, ')
           ..write('sourceRef: $sourceRef, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('syncedAt: $syncedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, kind, coinsDelta, gemsDelta, sourceRef, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    kind,
+    coinsDelta,
+    gemsDelta,
+    sourceRef,
+    createdAt,
+    syncedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -297,7 +342,8 @@ class LedgerRow extends DataClass implements Insertable<LedgerRow> {
           other.coinsDelta == this.coinsDelta &&
           other.gemsDelta == this.gemsDelta &&
           other.sourceRef == this.sourceRef &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.syncedAt == this.syncedAt);
 }
 
 class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
@@ -307,6 +353,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
   final Value<int> gemsDelta;
   final Value<String> sourceRef;
   final Value<DateTime> createdAt;
+  final Value<DateTime?> syncedAt;
   final Value<int> rowid;
   const LedgerEntriesCompanion({
     this.id = const Value.absent(),
@@ -315,6 +362,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
     this.gemsDelta = const Value.absent(),
     this.sourceRef = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LedgerEntriesCompanion.insert({
@@ -324,6 +372,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
     required int gemsDelta,
     required String sourceRef,
     required DateTime createdAt,
+    this.syncedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        kind = Value(kind),
@@ -338,6 +387,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
     Expression<int>? gemsDelta,
     Expression<String>? sourceRef,
     Expression<DateTime>? createdAt,
+    Expression<DateTime>? syncedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -347,6 +397,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
       if (gemsDelta != null) 'gems_delta': gemsDelta,
       if (sourceRef != null) 'source_ref': sourceRef,
       if (createdAt != null) 'created_at': createdAt,
+      if (syncedAt != null) 'synced_at': syncedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -358,6 +409,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
     Value<int>? gemsDelta,
     Value<String>? sourceRef,
     Value<DateTime>? createdAt,
+    Value<DateTime?>? syncedAt,
     Value<int>? rowid,
   }) {
     return LedgerEntriesCompanion(
@@ -367,6 +419,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
       gemsDelta: gemsDelta ?? this.gemsDelta,
       sourceRef: sourceRef ?? this.sourceRef,
       createdAt: createdAt ?? this.createdAt,
+      syncedAt: syncedAt ?? this.syncedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -392,6 +445,9 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<DateTime>(syncedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -407,6 +463,7 @@ class LedgerEntriesCompanion extends UpdateCompanion<LedgerRow> {
           ..write('gemsDelta: $gemsDelta, ')
           ..write('sourceRef: $sourceRef, ')
           ..write('createdAt: $createdAt, ')
+          ..write('syncedAt: $syncedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1015,6 +1072,214 @@ class InventoryItemsCompanion extends UpdateCompanion<InventoryRow> {
   }
 }
 
+class $SyncStatesTable extends SyncStates
+    with TableInfo<$SyncStatesTable, SyncStateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _uidMeta = const VerificationMeta('uid');
+  @override
+  late final GeneratedColumn<String> uid = GeneratedColumn<String>(
+    'uid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cursorMeta = const VerificationMeta('cursor');
+  @override
+  late final GeneratedColumn<int> cursor = GeneratedColumn<int>(
+    'cursor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [uid, cursor];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_states';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncStateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('uid')) {
+      context.handle(
+        _uidMeta,
+        uid.isAcceptableOrUnknown(data['uid']!, _uidMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_uidMeta);
+    }
+    if (data.containsKey('cursor')) {
+      context.handle(
+        _cursorMeta,
+        cursor.isAcceptableOrUnknown(data['cursor']!, _cursorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cursorMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {uid};
+  @override
+  SyncStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncStateRow(
+      uid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uid'],
+      )!,
+      cursor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cursor'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncStatesTable createAlias(String alias) {
+    return $SyncStatesTable(attachedDatabase, alias);
+  }
+}
+
+class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
+  final String uid;
+  final int cursor;
+  const SyncStateRow({required this.uid, required this.cursor});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['uid'] = Variable<String>(uid);
+    map['cursor'] = Variable<int>(cursor);
+    return map;
+  }
+
+  SyncStatesCompanion toCompanion(bool nullToAbsent) {
+    return SyncStatesCompanion(uid: Value(uid), cursor: Value(cursor));
+  }
+
+  factory SyncStateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncStateRow(
+      uid: serializer.fromJson<String>(json['uid']),
+      cursor: serializer.fromJson<int>(json['cursor']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'uid': serializer.toJson<String>(uid),
+      'cursor': serializer.toJson<int>(cursor),
+    };
+  }
+
+  SyncStateRow copyWith({String? uid, int? cursor}) =>
+      SyncStateRow(uid: uid ?? this.uid, cursor: cursor ?? this.cursor);
+  SyncStateRow copyWithCompanion(SyncStatesCompanion data) {
+    return SyncStateRow(
+      uid: data.uid.present ? data.uid.value : this.uid,
+      cursor: data.cursor.present ? data.cursor.value : this.cursor,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncStateRow(')
+          ..write('uid: $uid, ')
+          ..write('cursor: $cursor')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(uid, cursor);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncStateRow &&
+          other.uid == this.uid &&
+          other.cursor == this.cursor);
+}
+
+class SyncStatesCompanion extends UpdateCompanion<SyncStateRow> {
+  final Value<String> uid;
+  final Value<int> cursor;
+  final Value<int> rowid;
+  const SyncStatesCompanion({
+    this.uid = const Value.absent(),
+    this.cursor = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncStatesCompanion.insert({
+    required String uid,
+    required int cursor,
+    this.rowid = const Value.absent(),
+  }) : uid = Value(uid),
+       cursor = Value(cursor);
+  static Insertable<SyncStateRow> custom({
+    Expression<String>? uid,
+    Expression<int>? cursor,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (uid != null) 'uid': uid,
+      if (cursor != null) 'cursor': cursor,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncStatesCompanion copyWith({
+    Value<String>? uid,
+    Value<int>? cursor,
+    Value<int>? rowid,
+  }) {
+    return SyncStatesCompanion(
+      uid: uid ?? this.uid,
+      cursor: cursor ?? this.cursor,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (uid.present) {
+      map['uid'] = Variable<String>(uid.value);
+    }
+    if (cursor.present) {
+      map['cursor'] = Variable<int>(cursor.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncStatesCompanion(')
+          ..write('uid: $uid, ')
+          ..write('cursor: $cursor, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1022,6 +1287,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ProcessedPurchasesTable processedPurchases =
       $ProcessedPurchasesTable(this);
   late final $InventoryItemsTable inventoryItems = $InventoryItemsTable(this);
+  late final $SyncStatesTable syncStates = $SyncStatesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1030,6 +1296,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ledgerEntries,
     processedPurchases,
     inventoryItems,
+    syncStates,
   ];
 }
 
@@ -1041,6 +1308,7 @@ typedef $$LedgerEntriesTableCreateCompanionBuilder =
       required int gemsDelta,
       required String sourceRef,
       required DateTime createdAt,
+      Value<DateTime?> syncedAt,
       Value<int> rowid,
     });
 typedef $$LedgerEntriesTableUpdateCompanionBuilder =
@@ -1051,6 +1319,7 @@ typedef $$LedgerEntriesTableUpdateCompanionBuilder =
       Value<int> gemsDelta,
       Value<String> sourceRef,
       Value<DateTime> createdAt,
+      Value<DateTime?> syncedAt,
       Value<int> rowid,
     });
 
@@ -1090,6 +1359,11 @@ class $$LedgerEntriesTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1132,6 +1406,11 @@ class $$LedgerEntriesTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LedgerEntriesTableAnnotationComposer
@@ -1162,6 +1441,9 @@ class $$LedgerEntriesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
 }
 
 class $$LedgerEntriesTableTableManager
@@ -1201,6 +1483,7 @@ class $$LedgerEntriesTableTableManager
                 Value<int> gemsDelta = const Value.absent(),
                 Value<String> sourceRef = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LedgerEntriesCompanion(
                 id: id,
@@ -1209,6 +1492,7 @@ class $$LedgerEntriesTableTableManager
                 gemsDelta: gemsDelta,
                 sourceRef: sourceRef,
                 createdAt: createdAt,
+                syncedAt: syncedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1219,6 +1503,7 @@ class $$LedgerEntriesTableTableManager
                 required int gemsDelta,
                 required String sourceRef,
                 required DateTime createdAt,
+                Value<DateTime?> syncedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LedgerEntriesCompanion.insert(
                 id: id,
@@ -1227,6 +1512,7 @@ class $$LedgerEntriesTableTableManager
                 gemsDelta: gemsDelta,
                 sourceRef: sourceRef,
                 createdAt: createdAt,
+                syncedAt: syncedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -1618,6 +1904,145 @@ typedef $$InventoryItemsTableProcessedTableManager =
       InventoryRow,
       PrefetchHooks Function()
     >;
+typedef $$SyncStatesTableCreateCompanionBuilder =
+    SyncStatesCompanion Function({
+      required String uid,
+      required int cursor,
+      Value<int> rowid,
+    });
+typedef $$SyncStatesTableUpdateCompanionBuilder =
+    SyncStatesCompanion Function({
+      Value<String> uid,
+      Value<int> cursor,
+      Value<int> rowid,
+    });
+
+class $$SyncStatesTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncStatesTable> {
+  $$SyncStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cursor => $composableBuilder(
+    column: $table.cursor,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncStatesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncStatesTable> {
+  $$SyncStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get uid => $composableBuilder(
+    column: $table.uid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cursor => $composableBuilder(
+    column: $table.cursor,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncStatesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncStatesTable> {
+  $$SyncStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get uid =>
+      $composableBuilder(column: $table.uid, builder: (column) => column);
+
+  GeneratedColumn<int> get cursor =>
+      $composableBuilder(column: $table.cursor, builder: (column) => column);
+}
+
+class $$SyncStatesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncStatesTable,
+          SyncStateRow,
+          $$SyncStatesTableFilterComposer,
+          $$SyncStatesTableOrderingComposer,
+          $$SyncStatesTableAnnotationComposer,
+          $$SyncStatesTableCreateCompanionBuilder,
+          $$SyncStatesTableUpdateCompanionBuilder,
+          (
+            SyncStateRow,
+            BaseReferences<_$AppDatabase, $SyncStatesTable, SyncStateRow>,
+          ),
+          SyncStateRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncStatesTableTableManager(_$AppDatabase db, $SyncStatesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncStatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> uid = const Value.absent(),
+                Value<int> cursor = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStatesCompanion(uid: uid, cursor: cursor, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String uid,
+                required int cursor,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncStatesCompanion.insert(
+                uid: uid,
+                cursor: cursor,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncStatesTable,
+      SyncStateRow,
+      $$SyncStatesTableFilterComposer,
+      $$SyncStatesTableOrderingComposer,
+      $$SyncStatesTableAnnotationComposer,
+      $$SyncStatesTableCreateCompanionBuilder,
+      $$SyncStatesTableUpdateCompanionBuilder,
+      (
+        SyncStateRow,
+        BaseReferences<_$AppDatabase, $SyncStatesTable, SyncStateRow>,
+      ),
+      SyncStateRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1628,4 +2053,6 @@ class $AppDatabaseManager {
       $$ProcessedPurchasesTableTableManager(_db, _db.processedPurchases);
   $$InventoryItemsTableTableManager get inventoryItems =>
       $$InventoryItemsTableTableManager(_db, _db.inventoryItems);
+  $$SyncStatesTableTableManager get syncStates =>
+      $$SyncStatesTableTableManager(_db, _db.syncStates);
 }

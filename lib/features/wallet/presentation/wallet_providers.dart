@@ -3,11 +3,16 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/time/clock.dart';
+import '../../../infrastructure/auth/auth_service.dart';
+import '../../../infrastructure/auth/pending_merge.dart';
+import '../../../infrastructure/backend/ledger_sync_api.dart';
 import '../../../infrastructure/database/app_database.dart';
 import '../../../infrastructure/remote_config/remote_config_service.dart';
 import '../../../infrastructure/storage/shared_preferences_provider.dart';
 import '../data/drift_ledger_repository.dart';
 import '../data/economy_config_repository.dart';
+import '../data/ledger_sync_store.dart';
+import '../data/wallet_sync.dart';
 import '../domain/economy_config.dart';
 import '../domain/wallet.dart';
 import '../domain/wallet_service.dart';
@@ -62,6 +67,20 @@ final walletServiceProvider = Provider<WalletService>(
     newId: ref.watch(idGeneratorProvider),
   ),
 );
+
+final walletSyncProvider = Provider<WalletSync>((ref) {
+  final sync = WalletSync(
+    store: LedgerSyncStore(ref.watch(appDatabaseProvider)),
+    api: () => ref.read(ledgerSyncApiProvider),
+    // While a guest waits to be merged, its lines are still on their way.
+    uid: () => ref.read(pendingMergeProvider) == null
+        ? ref.read(authServiceProvider).current?.uid
+        : null,
+    now: ref.watch(clockProvider),
+  );
+  ref.onDispose(sync.dispose);
+  return sync;
+});
 
 // --- State -----------------------------------------------------------------
 

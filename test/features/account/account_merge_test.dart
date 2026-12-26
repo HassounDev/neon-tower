@@ -14,6 +14,7 @@ import 'package:neon_tower/infrastructure/auth/pending_merge.dart';
 import 'package:neon_tower/infrastructure/backend/account_deletion_api.dart';
 import 'package:neon_tower/infrastructure/backend/account_merge_api.dart';
 import 'package:neon_tower/infrastructure/backend/backend_api.dart';
+import 'package:neon_tower/infrastructure/backend/ledger_sync_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fakes.dart';
@@ -25,6 +26,7 @@ void main() {
   late FakeAccountMergeApi api;
   late FakeAccountDeletionApi deletion;
   late FakeBackendApi backend;
+  late FakeLedgerServer ledgers;
   late SharedPreferences prefs;
 
   setUp(() async {
@@ -36,6 +38,9 @@ void main() {
       ..credited.add(
         const PurchaseGrant(transactionId: 'old', productId: 'p', gems: 100),
       );
+    ledgers = FakeLedgerServer()
+      ..uid = 'apple-1'
+      ..add('apple-1', 'run:old', 'reward', coins: 30);
     prefs = await testPreferences();
   });
 
@@ -47,6 +52,7 @@ void main() {
         accountMergeApiProvider.overrideWithValue(api),
         accountDeletionApiProvider.overrideWithValue(deletion),
         backendApiProvider.overrideWithValue(backend),
+        ledgerSyncApiProvider.overrideWithValue(ledgers),
       ],
     );
     addTearDown(c.dispose);
@@ -94,6 +100,29 @@ void main() {
     expect(await c.read(authUidProvider.future), 'apple-1');
     await expectState(c, uid: 'apple-1', gems: 150, pending: false);
   });
+
+  test(
+    'the wallet of the Apple account arrives once the merge is done',
+    () async {
+      final c = await guest();
+      await c
+          .read(walletServiceProvider)
+          .grant(
+            id: 'run:mine',
+            kind: LedgerKind.reward,
+            reward: const Reward(coins: 5),
+            sourceRef: 'infinity',
+          );
+      api.outcome = MergeOutcome.unavailable;
+      await restore(c);
+      expect(await c.read(walletSyncProvider).sync(), isFalse);
+      expect(ledgers.received, isEmpty);
+      api.outcome = MergeOutcome.merged;
+      await c.read(accountControllerProvider.notifier).resumeMerge();
+      expect((await c.read(ledgerRepositoryProvider).balance()).coins, 35);
+      expect(ledgers.ids('apple-1'), ['run:old', 'run:mine']);
+    },
+  );
 
   test('the ticket is on the iPhone before the account changes', () async {
     final c = await guest();

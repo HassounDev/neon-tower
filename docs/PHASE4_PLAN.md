@@ -146,11 +146,10 @@ iPhone.* What differs from the plan above:
   App Store keeps them.
 - Deleting E also deletes these records; it waits for a pending merge.
 
-`completeMerge` moves what the server has today: ledger lines, wallet and
+`completeMerge` moves what the server has: ledger lines, wallet and
 purchases. Level stars, best score and stats stay on the iPhone until step
 4.4, whose `progress` document must be added to this merge. Coins earned and
-Gems spent reach the server with step 4.3; until then a restore on another
-iPhone brings back purchases in full, without what was spent.
+Gems spent reach the server with step 4.3.
 
 Deploy together: `prepareMerge`, `completeMerge`, `verifyPurchase`. Until
 `APPLE_SIGN_IN_KEY` exists, `firebase deploy` fails even with `--only`: it
@@ -198,6 +197,33 @@ outbox.
   predates the caps, and the TestFlight testers' data is small.
 - **Drift:** schema version 2 adds `syncedAt` and `origin` (local or server)
   to `ledger_entries`, with a migration test.
+
+*Written 2026-12-26, not deployed.* Server: `ledger_sync.ts`,
+`ledger_rules.ts`, `economy.json`. App: `WalletSync`, `LedgerSyncStore`. What
+differs from the plan above:
+
+- **One call does both directions.** `syncLedger(lines, cursor)` takes the new
+  lines and returns those the device is missing, so the app needs no Firestore
+  SDK. The cursor is a revision number that every line gets in its
+  transaction, not a time: nothing can be skipped or read twice.
+- **Lines the server doesn't accept are held, not removed.** They stay on the
+  iPhone and are sent again; the player never sees Coins disappear because the
+  server is behind the app or a cap is reached. They are not in the cloud
+  until accepted, so held Coins cannot be used on another device.
+- **Caps grow with the account's age** (server time): 5,000 run Coins per day
+  plus 3 days of grace, 3,000 per run, one 5-Gem daily reward per week. Days
+  played offline are therefore never lost, changing the iPhone's date doesn't
+  help, and no special rule is needed for the first upload of old history.
+- **Economy changes: server first.** Add the new economy to `economy.json`
+  (keep the old one), deploy, then publish it in Remote Config. The same goes
+  for new levels and skins: deploy before releasing the app.
+- **Refunds** take back the Coins, the Gems and the pack's item (unless the
+  player also bought it in the game). The balance can become negative, which
+  only blocks spending.
+- `origin` was not needed: purchases and refunds are recognised by their kind.
+
+Not checked by the server yet: that a level or an Infinity score was really
+reached. That needs the progress document of step 4.4.
 
 ---
 
@@ -262,7 +288,7 @@ outbox.
 |---|---|---|
 | **4.1** Accounts | Account screen, link prompts, `AccountService` (fake in tests), entitlements, sign-out | Capability on the App ID, Apple provider in Firebase dev (I fill in the forms; you confirm) |
 | **4.2** Migration (on dev, to test) | `prepareMerge` / `completeMerge`, merge engine (pure, unit-tested), client flow with rollback | — |
-| **4.3** Wallet sync | Drift v2 + migration, outbox, `syncLedger`, server validation + caps, download cursor, legacy import | — |
+| **4.3** Wallet sync (code ready, to deploy and test) | Drift v2 + migration, outbox, `syncLedger`, server validation + caps, download cursor, legacy import | — |
 | **4.4** Progress sync | Progress repositories behind a sync layer, `syncProgress`, merge | — |
 | **4.5** Security | App Check (monitor, then enforce), function hardening, rules, security review | App Attest capability, App Check registration |
 | **4.6** Account deletion (code ready, to deploy and test) | `deleteAccount`, Apple token revocation | Sign in with Apple key (.p8) → Secret Manager (P4-D5) |

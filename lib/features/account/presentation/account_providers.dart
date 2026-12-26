@@ -147,6 +147,7 @@ class AccountController extends Notifier<AccountUiState> {
     } on Object {
       // Offline since: the next start-up reconciles.
     }
+    await ref.read(walletSyncProvider).sync();
     return true;
   }
 
@@ -158,20 +159,23 @@ class AccountController extends Notifier<AccountUiState> {
     if (state.busy) return DeletionResult.cancelled;
     state = const AccountUiState(busy: true);
     try {
-      final result = await _deleteOnServer();
-      if (result == DeletionResult.deleted ||
-          result == DeletionResult.deletedAppleAccessRemains) {
-        await _startAsNewGuest();
-      }
-      return result;
+      // A guest still waiting to be merged would survive the deletion.
+      if (!await _finishMerge()) return DeletionResult.failed;
+      // No sync meanwhile: it could write to the account being deleted.
+      return await ref.read(walletSyncProvider).exclusive(() async {
+        final result = await _deleteOnServer();
+        if (result == DeletionResult.deleted ||
+            result == DeletionResult.deletedAppleAccessRemains) {
+          await _startAsNewGuest();
+        }
+        return result;
+      });
     } finally {
       if (ref.mounted) state = const AccountUiState();
     }
   }
 
   Future<DeletionResult> _deleteOnServer() async {
-    // A guest still waiting to be merged would survive the deletion.
-    if (!await _finishMerge()) return DeletionResult.failed;
     final auth = ref.read(authServiceProvider);
     final account = auth.current;
     if (account == null) return DeletionResult.failed;

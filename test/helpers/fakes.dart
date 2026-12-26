@@ -7,6 +7,7 @@ import 'package:neon_tower/infrastructure/auth/auth_service.dart';
 import 'package:neon_tower/infrastructure/backend/account_deletion_api.dart';
 import 'package:neon_tower/infrastructure/backend/account_merge_api.dart';
 import 'package:neon_tower/infrastructure/backend/backend_api.dart';
+import 'package:neon_tower/infrastructure/backend/ledger_sync_api.dart';
 import 'package:neon_tower/infrastructure/haptics/haptics_service.dart';
 import 'package:neon_tower/infrastructure/links/external_links.dart';
 import 'package:neon_tower/infrastructure/store/store_gateway.dart';
@@ -220,6 +221,81 @@ class FakeAccountMergeApi implements AccountMergeApi {
     completed.add(ticket);
     onComplete?.call();
     return outcome;
+  }
+}
+
+/// The server ledgers of all accounts, like functions/src/ledger_sync.ts.
+class FakeLedgerServer implements LedgerSyncApi {
+  final _ledgers = <String, List<SyncLine>>{};
+
+  /// Ids of each call.
+  final received = <List<String>>[];
+  final held = <String>{};
+  bool online = true;
+  bool loseNextAnswer = false;
+
+  /// Runs while the server handles a call.
+  Future<void> Function()? during;
+
+  /// Account named in the answers (default: the caller's).
+  String? answerAs;
+
+  /// Account that calls (the token of the real server).
+  String uid = 'alice';
+  static const page = 300;
+
+  List<String> ids(String uid) => [for (final l in _of(uid)) l.id];
+
+  List<SyncLine> _of(String uid) => _ledgers.putIfAbsent(uid, () => []);
+
+  void add(
+    String uid,
+    String id,
+    String kind, {
+    int coins = 0,
+    int gems = 0,
+    List<String> items = const [],
+  }) => _of(uid).add(
+    SyncLine(
+      id: id,
+      kind: kind,
+      coinsDelta: coins,
+      gemsDelta: gems,
+      sourceRef: 'test',
+      createdAt: DateTime(2026),
+      items: items,
+    ),
+  );
+
+  @override
+  Future<SyncPage?> sync({
+    required List<SyncLine> lines,
+    required int cursor,
+  }) async {
+    if (!online) return null;
+    received.add([for (final l in lines) l.id]);
+    final ledger = _of(uid);
+    final heldNow = <String>{};
+    for (final line in lines) {
+      if (held.contains(line.id)) {
+        heldNow.add(line.id);
+      } else if (!ledger.any((l) => l.id == line.id)) {
+        ledger.add(line);
+      }
+    }
+    await during?.call();
+    if (loseNextAnswer) {
+      loseNextAnswer = false;
+      return null;
+    }
+    final news = ledger.skip(cursor).take(page).toList();
+    return SyncPage(
+      uid: answerAs ?? uid,
+      lines: news,
+      cursor: cursor + news.length,
+      held: heldNow,
+      more: news.length == page,
+    );
   }
 }
 

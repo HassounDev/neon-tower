@@ -55,6 +55,8 @@ Future<void> main() async {
   );
 
   AppLifecycleListener(
+    // Leaving the game: what was just earned goes to the server now.
+    onPause: () => unawaited(container.read(walletSyncProvider).sync()),
     onResume: () {
       // Interstitials never appear right after a return from the background.
       container.read(adsControllerProvider.notifier).notifyResumed();
@@ -72,10 +74,11 @@ Future<void> main() async {
 /// After the first frame, never awaited by the UI: Firebase → anonymous
 /// sign-in → remote values (economy, promotions, purchase switch, ads) →
 /// unfinished account merge →
-/// reconciliation of server-credited purchases, then ads (UMP consent → SDK
+/// reconciliation of server-credited purchases → wallet sync, then ads (UMP consent → SDK
 /// → preload; docs/ADS_PLAN.md). Each step degrades to the local behaviour
 /// when it cannot run; ads start even when Firebase is unavailable.
 Future<void> _startOnline(ProviderContainer container) async {
+  container.read(walletSyncProvider).start();
   try {
     final status = await container.read(firebaseStatusProvider.future);
     if (kDebugMode && !status.available) {
@@ -85,6 +88,7 @@ Future<void> _startOnline(ProviderContainer container) async {
     await container.read(economyConfigProvider.notifier).refresh();
     await container.read(accountControllerProvider.notifier).resumeMerge();
     await container.read(purchaseCoordinatorProvider).reconcile();
+    await container.read(walletSyncProvider).sync();
   } on Object catch (e) {
     if (kDebugMode) debugPrint('Online start-up step failed: $e');
   }
